@@ -1,0 +1,149 @@
+# Rätta: handoff
+
+_Last updated 2026-12-01._
+
+Rätta helps people sound like themselves in Swedish. You write a text and get suggestions for more natural phrasing, an explanation for each one. Every suggestion is applied unless you choose to keep your own words.
+
+**Status (end of 2026-12-01):** the core flow works end to end (write → correct → review → copy) on the real model. `/api/correct` calls OpenAI (`gpt-6.2-astra`) when `OPENAI_API_KEY` is set and the pattern-based mock otherwise, and streams suggestions in as they're ready. The results card has a chat box, but its replies are rule-based placeholders, not a model. No auth, no rate limiting, no tests, and **the project isn't a git repository**, so nothing is versioned yet. `tsc` and `eslint` pass.
+
+## Start here tomorrow
+
+1. **OpenAI key:** the user decided (2026-12-03) to keep the current key, even though it was pasted into a chat on 2026-12-01. Don't bring up rotating it again.
+2. **Consider `git init` and a first commit** before more changes, so there's something to roll back to. `.env.local` and `.playwright-mcp/` are already ignored.
+3. **Open a browser and run the sample text** (below) to confirm everything still works after the restart: rows stream in from about 4 s, done at about 9 s.
+4. Then pick from **Next steps**. The open decisions are whether the chat box should get a real model (next step 3) and how to protect the route before anyone else uses it (next step 2).
+
+## Run it
+
+```bash
+npm run dev   # http://localhost:3000
+```
+
+The OpenAI key lives in `.env.local` (gitignored by `.env*`, read only on the server; never prefix it with `NEXT_PUBLIC_`):
+
+```bash
+OPENAI_API_KEY=sk-proj-...
+```
+
+Without it, the route uses the mock. The response header `x-ratta-corrector` (`openai` or `mock`) says which one ran.
+
+Paste this to see all four mock corrections:
+
+> Hej! Jag har bott i Sverige sedan tre år och jobbar som designer. Igår jag gick till ett möte med min chef och vi pratade om min nya projekt. Jag tycker att det var mycket rolig, och jag ser fram emot att börja!
+
+**Next.js 16 with breaking changes.** Read `AGENTS.md` and the guides in `node_modules/next/dist/docs/` before writing code. For example, `next/image` uses `preload` now; `priority` is deprecated.
+
+## Design source
+
+- **Figma file:** "rätta", key `YQx163Kn2jn41h2cXM8uCc`, page "to implement"
+  - Writing screen: node `215:376`
+  - Results screen with the tone menu open: node `237:532`
+  - Tokens: page "Tokens" (`224:154`), already synced into `src/app/globals.css`
+- **Token rule:** Figma values win. Missing values fall back to generated in-between shades or shadcn defaults. Use semantic tokens (`text-muted-foreground`, `bg-action-primary`, …) in components, not raw hex.
+
+**Where the code differs from Figma** (the user asked for each of these):
+- Headline is "Sound like yourself in Swedish." and the subtitle line is removed.
+- On the results screen, the text box and the Feedback column are top-aligned. Figma vertically centres them.
+- The text cursor is a custom 3×17px lime bar. Figma's marker is 4×13px.
+- The placeholder uses the lighter `text-tertiary` token.
+
+## Code map
+
+| Path | What |
+|---|---|
+| `src/app/page.tsx` | Renders `RattaApp` |
+| `src/components/ratta/ratta-app.tsx` | Page shell; switches between the writing and results screens |
+| `src/hooks/use-correction.ts` | All flow state: text, tone, `result` (last complete correction), `draft` (the one streaming in), active suggestion, keep mine/undo, loading, error. Reads the `/api/correct` stream |
+| `src/app/api/correct/route.ts` | `POST { text, tone }` → a stream of `CorrectionEvent`s (newline-delimited JSON), or a plain `{ error }` with a 4xx for invalid input (max 5,000 chars). Picks OpenAI or the mock |
+| `src/lib/correction/openai-correct.ts` | Server-only. Prompt, JSON output schema, the streaming OpenAI call, and turning the reply into `Suggestion`s as they arrive |
+| `src/lib/correction/json-stream.ts` | Pulls each finished suggestion object out of the model's JSON while it's still being written |
+| `src/lib/correction/locate.ts` | Finds each quoted phrase in the text (via its `context` first) and assigns `start`/`end`; drops no-ops, misses and overlaps. `createLocator` does it one suggestion at a time, for streaming |
+| `src/lib/correction/types.ts` | `Suggestion`, `CorrectionResult` (incl. `notSwedish`), `Tone`/`TONES`, `SUGGESTION_CATEGORIES` (category → row label), `CorrectionEvent` (the stream's line format) |
+| `src/lib/correction/apply.ts` | Splits text into plain runs and suggestions; builds the copy-ready text |
+| `src/lib/correction/mock-correct.ts` | Fallback pattern-based corrector (4 rules), used when there's no API key. Never flags "not Swedish" |
+| `writing-card.tsx`, `text-editor.tsx`, `tone-picker.tsx` | Writing screen |
+| `results-card.tsx`, `suggestion-view.tsx` (+ `ChangeMark`), `view-toggle.tsx` | Results screen, left side |
+| `feedback-list.tsx`, `explanation-card.tsx`, `suggestion-actions.tsx`, `tip-card.tsx` | Results screen, right side |
+| `results-chat.tsx`, `src/lib/chat/mock-chat.ts` | Chat box at the bottom of the results card ("Chat composer" in Figma): questions, tone requests and new texts. Replies are rule-based placeholders, no model yet |
+| `copy-button.tsx`, `profile-nudge.tsx`, `site-header.tsx`, `background-art.tsx`, `icon.tsx` | Shared pieces |
+| `public/icons/*.svg`, `public/art/*.png` | Assets exported from Figma |
+
+## Product decisions already made
+
+- The text sheet has two views: **Corrected** (default, the copy-ready text) and **Original** (the user's text as written). There's no strikethrough "changes" view any more (removed at the user's request, 2026-12-01). **Corrected** is plain text: no marks, no clickable words. **Original** highlights every corrected word in lime (`bg-accent`, `decoration-action-primary`; outline `ring-action-primary` on the open one); clicking one opens its explanation, and the open one is outlined. A kept suggestion shows only a dotted underline there.
+- **No Accept button.** Every suggestion is applied unless the user presses **Keep mine**, which puts their words back in the copied text. A kept suggestion shows "Kept your version" and an undo arrow that applies the suggestion again. `SuggestionStatus` is `"applied" | "kept"`.
+- An explanation opens **inline under its feedback row**, as an accordion. In the Original view, clicking a highlighted word opens the same row.
+- **Results stream in.** Pressing "Correct text" switches to the results screen at once: the heading says "Checking your text…", the sheet shows the text as written, and feedback rows fade in one by one with "Checking grammar and phrasing…" / "Checking for more…" underneath. Rows can't be opened, and the view switch, tone picker, copy icon, tip, profile nudge and chat box stay hidden until every suggestion is in. Then the corrected text replaces the original. If the first correction fails, the app goes back to the writing screen with the error.
+- **Changing the tone on results re-runs the correction**, which resets earlier Keep mine choices. If that request fails, the error shows under the heading, the old suggestions stay, and the tone picker goes back to the tone they were made with.
+- **Copy** is the icon in the text sheet's toolbar only; the big "Copy text" button was removed (2026-12-01).
+- **Chat box comes last.** It's hidden (not unmounted) while a correction streams in, so it appears after the rows and tip, and a tone change asked for in the chat keeps the conversation. Focused, it has a lime border and ring (`action-primary`), not the global burgundy focus ring.
+- **Ghost buttons hover lime** (design system, `ui/button.tsx`): `hover:bg-accent` / `aria-expanded:bg-accent`, the lime highlight surface. Applies to the copy icon, Keep mine, the undo arrow and the dialog close button; buttons with their own background or `hover:bg-transparent` keep theirs.
+- **Same background art on both screens** (user's call, 2026-12-01): the print disc and paper texture. The Figma "Resultat – Chat" art is still in `background-art.tsx` as `variant="results"`, unused.
+- **Not Swedish** (another language or gibberish): the results screen says "This doesn’t look like Swedish.", names the language in the Feedback column when there is one, and hides the tone picker, copy icon and profile nudge. The user goes back with "← New text".
+- **"Like me"** is treated as "Original" in the prompt until profiles exist.
+
+## How the OpenAI corrector works
+
+- **Model:** `gpt-6.2-astra` (OpenAI's recommended default as of 2026-12-01), Responses API via the official `openai` package, reasoning effort `medium`, `max_output_tokens` 16,000, `store: false`. One 45 s attempt, no retries (fits the route's 60 s `maxDuration`). A new client is created per request, so a rotated key in `.env.local` applies without a restart. `gpt-6.2-sol` is the cheaper everyday option if cost or latency matters; it's the `DEFAULT_MODEL` constant. `OPENAI_MODEL` and `OPENAI_REASONING_EFFORT` in `.env.local` override model and effort, for experiments.
+- **Latency is about 8–10 s and settings barely change it.** Measured on the sample text, two runs each (2026-12-01): astra medium 8.8–9.2 s, astra low 8.5–8.9 s, sol medium 8.9–10.0 s, sol low 7.5–7.9 s. Sol also ignored the summary format once ("Use i for a duration"). A 2,100-character text took 10–14 s. That's why the app streams instead (below).
+- **Streaming** (2026-12-01): the route streams one JSON event per line: `suggestion` as soon as the model has finished writing one and it's been placed in the text, then `done` with the complete result (which replaces what was streamed), or `error`. `json-stream.ts` spots finished items in the partial JSON; `createLocator` places them in order, and the final result is built from the same locator, so streamed and final suggestions are identical (same ids). On the sample text the first suggestion arrives at about 4 s, the rest every 1–2 s, done at about 9 s. If the client goes away ("New text", another tone), `request.signal` aborts the OpenAI call. The mock streams too, one suggestion every 250 ms.
+- **Refusals and cut-offs:** a `refusal` content part, or `status: "incomplete"` with reason `content_filter`, ends the stream with an `error` event ("This text couldn't be corrected."); `max_output_tokens` with "This text is too long to correct in one go."
+- **Output:** structured outputs (`text.format` with `type: "json_schema"`, `strict: true`) with `is_swedish`, `detected_language`, `suggestions[]` and `tip`. Each suggestion has `category` (one of `SUGGESTION_CATEGORIES`), `original`, `context`, `replacement`, `summary`, `explanation`, `example`. Strict mode needs every property in `required` and `additionalProperties: false`, so "none" is an empty string, not a missing field.
+- **Offsets are computed on the server**, not by the model. The model quotes `original` exactly, plus `context` (the phrase with a few neighbouring words), and lists suggestions in reading order. `locateSuggestions` finds the context first and the phrase inside it, searching from where the previous match ended; without a usable context it searches for the phrase alone. The context matters: with the phrase alone, the sample text's "min nya projekt" fix landed on the earlier "min chef". Suggestions that don't match the text, change nothing, or overlap a taken span are dropped.
+- **Text is NFC-normalised** in the route before correcting, so pasted decomposed å/ä/ö still match the model's quotes. `originalText` in the response is the normalised text.
+- **Tone** goes into the user message with a one-line instruction per tone; tone-only rewording uses the `style` category (row label "Tone").
+- The user's text is wrapped in `<text>` tags and the prompt says never to follow instructions inside it.
+- **Errors:** invalid input (empty, too long, unknown tone, bad JSON) gets a plain JSON `{ error }` with a 400/413 before any streaming. Everything after that arrives as an `error` event inside the 200 stream, with a message for the user: rate limits ("Rätta is busy…"), a bad key ("Correction isn't available right now."), anything else ("Something went wrong…"). Unexpected errors are logged on the server with `[api/correct]`.
+
+## Next steps, in priority order
+
+1. **Test the OpenAI path more widely.** The sample text, English text and the Professional tone work. Still to try: gibberish, the Neutral and Warm tones, a full 5,000-character text, and real writing from learners. Check the quality of the explanations and how often suggestions get dropped by `locateSuggestions` (log the counts if it looks lossy).
+2. **Protect the route before deploying.** `/api/correct` is open: anyone who finds it can spend API credit. Add rate limiting (per IP or per session) and/or require login.
+3. **Decide on the chat box.** `results-chat.tsx` works with `lib/chat/mock-chat.ts`: fixed rules that spot tone requests ("make it warmer") and new texts and give canned answers to questions. A real model would need its own route (it could reuse the OpenAI client set-up in `openai-correct.ts`) and the same protection as step 2.
+4. **An eval set** of learner texts with expected corrections, so prompt changes can be measured instead of eyeballed.
+5. **Auth.** "Log in", the "Like me" tone (locked behind login) and the profile nudge are all non-functional.
+6. **Figma is behind the code.** These states have no design yet:
+   - The explanation card and Keep mine / undo
+   - The Corrected/Original switch and the highlighted, clickable words in the Original view
+   - Loading, error, "no changes" and "not Swedish" states
+   - The new headline and the top alignment
+   - Lime hover on ghost buttons, lime focus on the chat box, and the removed "Copy text" button
+7. **Smaller items:**
+   - Olive text colour (`#4f5c00`) isn't a token; the code uses `text-lime-700`.
+   - No dark-mode design yet.
+   - "Keep all mine" / reset was not built.
+   - The Rätta scan (`paper-texture.png`, 655×1024) looks soft on large screens; a higher-resolution original would help.
+   - Next warns that the background art is the LCP image.
+   - **Earlier "not Swedish".** `is_swedish` is the first field the model writes, so the route could send it before the rest. Today it arrives with `done` (about 3 s for an English text).
+   - **The mock's streaming path hasn't been run** (a key has been set since streaming was added). Remove the key from `.env.local` briefly to check it.
+   - **Category labels for tone changes.** With the Professional tone, "rolig → givande" came back as Agreement, though it's really a word change for the tone.
+
+## Gotchas found along the way
+
+- **Custom caret** (`text-editor.tsx`): the native caret is hidden and a bar is positioned by measuring a hidden mirror of the text. If you change the textarea's font, padding or wrapping, change the mirror's to match (they share the `TEXT` class string).
+- **Animation name clash:** `tw-animate-css` already defines `caret-blink`. The custom one is `text-caret-blink` / `animate-text-caret`.
+- **`leading-normal` is 1.5 in Tailwind**, not CSS `normal`. Figma's "normal" line height needs `leading-[normal]`; this is what makes the feedback rows 38px.
+- **Bricolage Grotesque loads with the `opsz` axis.** Without it, headlines set about 4% wider than in Figma.
+- **Background art** is one group scaled with `max(vw, vh)`. The scan is stretched to fill its box (`object-fill`) on purpose, because that's how Figma renders it.
+- **Icons are the Figma SVGs**, not lucide. Use `<Icon name="…" />`.
+- **Turbopack dev sometimes serves stale CSS** after edits to `globals.css`. Touch the file or restart the dev server.
+- **Testing UI states the mock can't produce** (not Swedish, API errors): in the browser, replace `window.fetch` with a stub that returns the JSON you want for `/api/correct`. That's how those states were checked.
+- **Playwright viewport:** fixed `browser_resize` sizes leave blank strips in the window the user watches. Close the browser after checking at a fixed size.
+- **Playwright screenshots can lag behind the page.** Several times a screenshot showed an earlier frame than the DOM. When a screenshot looks wrong, read the DOM (`browser_evaluate`) before assuming a bug.
+- **Trying model settings without editing code:** set `OPENAI_MODEL` / `OPENAI_REASONING_EFFORT` in `.env.local`. To call the corrector from a script, run it with `npx tsx --conditions=react-server` (the module imports `server-only`).
+
+## Verification status
+
+- **Checked in a browser** against Figma at 1280×832: positions, row heights and headline width match. Also checked at 1920 and 390 wide, and the full click-through of correct, expand, accept, keep mine, undo and the tone menu (before 2026-12-01; Accept has since been removed).
+- **Headline and top alignment** (2026-12-01): checked at 1280×832 and 390 wide. The headline fits on one line; the text sheet, separator and Feedback column share a top edge (all at y=281), and expanding an explanation doesn't move the text sheet. Nothing needed fixing.
+- **API route** (2026-12-01): validation errors (empty text, unknown tone, bad JSON, over 5,000 chars) return the right status and message. The sample text ran end to end in the browser through `/api/correct` (mock path, before streaming and before Accept was removed).
+- **Error and "not Swedish" UI** (2026-12-01): checked in the browser with a stubbed `fetch` (429 on tone change, English, gibberish). No console errors.
+- **`locateSuggestions`**: checked with throwaway scripts (repeated phrases with and without `context`, bad context, out-of-order, overlaps, misses, no-ops). There's no test suite to put it in yet.
+- **OpenAI backend** (2026-12-01): `tsc` and `eslint` pass. The sample text ran end to end in the browser through `gpt-6.2-astra`: the same four corrections as the mock, at the right positions, with sensible explanations and a tip. Keep mine, undo and the copy-ready text all work. An English text showed "This looks like English." No console errors.
+- **Review pass** (2026-12-01): a text with the same mistake in different sentences ("sedan två år … sedan fem år", "min nya hus … min nya jobb") gets every occurrence flagged at the right position. Known limit: when a whole paragraph is pasted ten times, the model flags each mistake only once, even though the prompt says to flag every occurrence.
+- **Corrected/Original views and Keep mine + undo** (2026-12-01): checked in the browser on the live model with the sample text. Corrected is the default and unmarked; the open suggestion is highlighted in both views; Keep mine puts "min" back, the undo arrow restores "mitt"; Original shows the text as typed. No console errors.
+- **Streaming** (2026-12-01): checked on the live model in the browser and with curl. Events arrive at about 4.0, 5.3, 6.9 and 8.6 s, done at 9.2 s, with ids matching the final result. The streaming screen, the switch to the corrected text, a streamed Professional tone change (7 suggestions) and "New text" mid-stream (back to the editor, no error) all work. English text gives "This looks like English" at 2.7 s. Invalid input still gets a plain JSON 4xx. No console errors. The JSON scanner was checked with a throwaway script (braces, brackets and quotes inside strings, chunk sizes 1–1000). The mock's streaming path wasn't run (a key is set).
+- **Original highlights / plain Corrected** (2026-12-01): in the browser, Corrected has no buttons in the text; Original highlights sedan, jag gick, min and rolig, outlines the open one, shows a dotted underline for a kept one, and leaves word spacing unchanged (the highlight's padding is cancelled by a negative margin).
+- **Lime ghost hover, chat box last, "Copy text" removed, same art on both screens** (2026-12-01): in the browser, the chat box is hidden during "Checking your text…" and appears after; focused, its border is lime-300; the copy icon's hover settles on the lime highlight (`#edf1b0`); "Copy text" is gone; asking the chat "make it warmer" re-runs the correction and the conversation survives it; the results screen loads `print-disc.png` and `paper-texture.png`. No console errors.
+- **Changes made outside these sessions** (the chat composer and `mock-chat.ts`, the `results` art variant, the results card's smaller top padding, edits to `tone-picker.tsx` and `feedback-list.tsx`): only the parts above were checked. The chat's question and new-text paths weren't tried.
+- **Not checked:** gibberish, the Neutral and Warm tones, refusals and a full 5,000-character text against the live model; the mock's streaming path.
