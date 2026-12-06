@@ -19,7 +19,8 @@ export function ViewToggle({ value, onChange }: { value: ViewMode; onChange: (mo
       value={[value]}
       // Single choice that can't be cleared: ignore clicks on the active item.
       onValueChange={(next) => next[0] && onChange(next[0] as ViewMode)}
-      className="h-[26px] gap-0 rounded-md border border-foreground/15 bg-card p-0.5 text-xs font-semibold"
+      // Taller on touch screens so each half is easy to tap (F18).
+      className="h-[26px] gap-0 rounded-md pointer-coarse:h-9 border border-foreground/15 bg-card p-0.5 text-xs font-semibold"
     >
       {OPTIONS.map((option) => (
         <ToggleGroupItem

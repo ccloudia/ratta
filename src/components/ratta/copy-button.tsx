@@ -38,7 +38,7 @@ export function CopyButton({ text }: { text: string }) {
     <Button
       variant="ghost"
       onClick={copy}
-      className="h-8 cursor-pointer gap-1.5 rounded-lg px-2.5 text-[13px] font-semibold text-foreground"
+      className="h-8 cursor-pointer gap-1.5 pointer-coarse:h-10 rounded-lg px-2.5 text-[13px] font-semibold text-foreground"
     >
       <Icon name={copied ? "check-16" : "copy-16"} />
       {/* Announced when it changes, so screen readers hear "Copied". */}

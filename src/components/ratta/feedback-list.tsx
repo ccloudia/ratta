@@ -1,5 +1,7 @@
 "use client"
 
+import { useEffect, useRef } from "react"
+
 import { ExplanationCard } from "@/components/ratta/explanation-card"
 import { Icon } from "@/components/ratta/icon"
 import {
@@ -30,6 +32,21 @@ export function FeedbackList({
   onKeep,
   onUndo,
 }: FeedbackListProps) {
+  const listRef = useRef<HTMLDivElement>(null)
+
+  // When a row opens (often from a word in the text, far above it on a
+  // phone), bring its explanation into view. The rows' scroll margin keeps
+  // it clear of the sticky chat bar (F5 in the 2026-12-06 critique).
+  useEffect(() => {
+    if (!activeId) return
+    const timer = setTimeout(() => {
+      const row = listRef.current?.querySelector<HTMLElement>(`[data-suggestion-id="${CSS.escape(activeId)}"]`)
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      row?.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" })
+    }, 250) // after the explanation has finished opening, so its full height counts
+    return () => clearTimeout(timer)
+  }, [activeId])
+
   if (suggestions.length === 0 && !streaming) {
     return (
       <p className="text-sm text-muted-foreground">
@@ -39,7 +56,7 @@ export function FeedbackList({
   }
 
   return (
-    <div>
+    <div ref={listRef}>
       <Accordion
         disabled={streaming}
         value={activeId ? [activeId] : []}
@@ -78,13 +95,15 @@ export function FeedbackRow({ suggestion, onKeep, onUndo }: FeedbackRowProps) {
   return (
     <AccordionItem
       value={suggestion.id}
+      data-suggestion-id={suggestion.id}
       // Rows fade in as they stream; React keeps them (same key) when the final result lands.
-      className="animate-in border-border duration-300 fade-in-0 slide-in-from-bottom-1"
+      // scroll-m: room for the sticky chat bar (about 100px) when scrolled into view.
+      className="animate-in scroll-mt-6 scroll-mb-32 border-border duration-300 fade-in-0 slide-in-from-bottom-1"
     >
       <AccordionTrigger
         hideIcon
         // While rows stream in they can't be opened yet, so they don't look clickable (F12).
-        className="group cursor-pointer items-center gap-3 rounded-none border-0 leading-[normal] hover:no-underline data-disabled:pointer-events-none"
+        className="group cursor-pointer items-center gap-3 rounded-md border-0 leading-[normal] hover:no-underline data-disabled:pointer-events-none pointer-coarse:py-3.5"
       >
         <span className="flex items-center gap-2">
           <Icon name="dot" />

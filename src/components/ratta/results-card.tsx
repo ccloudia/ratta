@@ -69,7 +69,7 @@ export function ResultsCard({
             <Button
               variant="ghost"
               onClick={onBack}
-              className="h-auto w-fit cursor-pointer gap-2 rounded-sm p-0 font-medium text-muted-foreground hover:bg-transparent hover:text-foreground"
+              className="h-auto w-fit cursor-pointer gap-2 rounded-sm p-0 font-medium pointer-coarse:-my-3 pointer-coarse:py-3 text-muted-foreground hover:bg-transparent hover:text-foreground"
             >
               <Icon name="arrow-left" />
               New text
@@ -79,7 +79,7 @@ export function ResultsCard({
               <Button
                 variant="ghost"
                 onClick={onEdit}
-                className="h-auto w-fit cursor-pointer rounded-sm p-0 font-medium text-muted-foreground hover:bg-transparent hover:text-foreground"
+                className="h-auto w-fit cursor-pointer rounded-sm p-0 font-medium pointer-coarse:-my-3 pointer-coarse:py-3 text-muted-foreground hover:bg-transparent hover:text-foreground"
               >
                 Edit this text
               </Button>

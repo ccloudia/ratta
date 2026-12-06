@@ -110,7 +110,7 @@ export function ChangeMark({ suggestion, mode, active, onClick }: ChangeMarkProp
         kept
           ? "underline decoration-muted-foreground decoration-dotted underline-offset-4 hover:bg-transparent aria-expanded:bg-transparent"
           : // -mx cancels the px, so the highlight doesn't push words apart.
-            "-mx-0.5 px-0.5 underline decoration-action-primary decoration-2 underline-offset-4",
+            "-mx-0.5 px-0.5 underline decoration-lime-500 decoration-2 underline-offset-4",
         !kept &&
           (mode === "original"
             ? "bg-accent text-accent-foreground hover:bg-accent aria-expanded:bg-accent"
