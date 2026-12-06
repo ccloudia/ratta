@@ -43,30 +43,38 @@ export function SuggestionView({
       aria-busy={busy}
       className="w-full gap-4 rounded-[18px] bg-surface-sheet px-4 py-5 ring-0 [--card-spacing:0px] sm:px-6"
     >
-      <div className="flex items-center justify-between gap-2">
-        <div>{toolbarStart}</div>
-        <div className="flex items-center gap-1.5">{toolbarEnd}</div>
-      </div>
-      <p lang="sv" className="text-base leading-[1.75] whitespace-pre-wrap text-foreground">
-        {toSegments(originalText, suggestions).map((segment, index) =>
-          segment.kind === "text" ? (
-            segment.text
-          ) : mode === "corrected" ? (
-            segment.suggestion.status === "kept" ? (
-              segment.suggestion.original
+      {toolbarStart && (
+        <div className="flex items-center justify-between gap-2">
+          <div>{toolbarStart}</div>
+          <div className="flex items-center gap-1.5">{toolbarEnd}</div>
+        </div>
+      )}
+      {/* Without a view switch there's no toolbar row: the end items sit beside the text. */}
+      <div className="flex items-start gap-2">
+        <p lang="sv" className="flex-1 text-base leading-[1.75] whitespace-pre-wrap text-foreground">
+          {toSegments(originalText, suggestions).map((segment, index) =>
+            segment.kind === "text" ? (
+              segment.text
+            ) : mode === "corrected" ? (
+              segment.suggestion.status === "kept" ? (
+                segment.suggestion.original
+              ) : (
+                segment.suggestion.replacement
+              )
             ) : (
-              segment.suggestion.replacement
+              <ChangeMark
+                key={segment.suggestion.id ?? index}
+                suggestion={segment.suggestion}
+                active={segment.suggestion.id === activeId}
+                onClick={() => onSelect(segment.suggestion.id)}
+              />
             )
-          ) : (
-            <ChangeMark
-              key={segment.suggestion.id ?? index}
-              suggestion={segment.suggestion}
-              active={segment.suggestion.id === activeId}
-              onClick={() => onSelect(segment.suggestion.id)}
-            />
-          )
+          )}
+        </p>
+        {!toolbarStart && toolbarEnd && (
+          <div className="-my-0.5 flex items-center gap-1.5">{toolbarEnd}</div>
         )}
-      </p>
+      </div>
     </Card>
   )
 }

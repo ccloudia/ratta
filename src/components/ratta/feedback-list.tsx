@@ -33,8 +33,8 @@ export function FeedbackList({
 }: FeedbackListProps) {
   if (suggestions.length === 0 && !streaming) {
     return (
-      <p className="py-2.5 text-sm text-muted-foreground">
-        No changes needed. This already sounds natural.
+      <p className="text-sm text-muted-foreground">
+        No changes needed - well done!
       </p>
     )
   }
