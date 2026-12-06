@@ -108,10 +108,11 @@ export function ResultsChat({
   }
 
   return (
-    // Last child of the results card, pushed to its bottom. Sticky, so on a
-    // long page it stays at the bottom of the screen while the card scrolls
-    // under it, and comes to rest inside the card at the end.
-    <div hidden={hidden} className="sticky bottom-6 z-10 mx-auto mt-auto w-full max-w-[620px] pt-4">
+    // Last child of the results card, right under the content (the card hugs
+    // its content since 2026-12-06, F7). Sticky, so on a long page it stays
+    // at the bottom of the screen while the card scrolls under it, and comes
+    // to rest inside the card at the end.
+    <div hidden={hidden} className="sticky bottom-6 z-10 mx-auto w-full max-w-[620px] pt-4">
       <form
         aria-busy={thinking}
         onSubmit={(event) => {

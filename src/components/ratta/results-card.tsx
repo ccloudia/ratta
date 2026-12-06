@@ -59,7 +59,7 @@ export function ResultsCard({
   // inside (has-data-[slot=card-footer]:pb-0). An open explanation card has
   // one, so the has-data overrides keep the bottom padding equal to the top.
   return (
-    <Card className="w-full max-w-[1040px] flex-1 gap-5 rounded-[28px] px-6 py-8 shadow-[0px_30px_70px_-16px_rgba(20,20,26,0.08),0px_6px_24px_0px_rgba(0,0,0,0.06)] overflow-visible ring-0 [--card-spacing:0px] sm:px-11 sm:py-9 has-data-[slot=card-footer]:pb-8 sm:has-data-[slot=card-footer]:pb-9">
+    <Card className="w-full max-w-[1040px] gap-5 rounded-[28px] px-6 py-8 shadow-[0px_30px_70px_-16px_rgba(20,20,26,0.08),0px_6px_24px_0px_rgba(0,0,0,0.06)] overflow-visible ring-0 [--card-spacing:0px] sm:px-11 sm:py-9 has-data-[slot=card-footer]:pb-8 sm:has-data-[slot=card-footer]:pb-9">
       <CardHeader className="gap-1">
         {/* On wide screens the nudge sits on the back link's line, right-aligned
             with the Feedback column. On phones it moves to the end of the
@@ -149,7 +149,7 @@ export function ResultsCard({
       </CardContent>
 
       {/* The chat box comes last: it appears once every suggestion is in, and
-          sits at the bottom of the card (which fills the screen's height). Hidden rather than
+          sits right under the content: the card hugs its content (F7, 2026-12-06). Hidden rather than
           unmounted, so a tone change asked for in the chat survives while the
           new correction streams in. */}
       <ResultsChat
