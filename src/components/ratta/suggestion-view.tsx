@@ -55,6 +55,15 @@ export function SuggestionView({
           {toSegments(originalText, suggestions).map((segment, index) =>
             segment.kind === "text" ? (
               segment.text
+            ) : busy ? (
+              // Streaming (F30): the word as written lights up softly as its
+              // suggestion arrives. Not clickable until every suggestion is in.
+              <span
+                key={segment.suggestion.id ?? index}
+                className="-mx-0.5 rounded-[4px] bg-accent px-0.5 animate-in duration-700 fade-in-0 motion-reduce:animate-none"
+              >
+                {segment.suggestion.original}
+              </span>
             ) : (
               <ChangeMark
                 key={segment.suggestion.id ?? index}

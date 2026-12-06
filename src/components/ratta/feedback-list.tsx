@@ -3,7 +3,6 @@
 import { useEffect, useRef } from "react"
 
 import { ExplanationCard } from "@/components/ratta/explanation-card"
-import { Icon } from "@/components/ratta/icon"
 import {
   Accordion,
   AccordionContent,
@@ -47,13 +46,8 @@ export function FeedbackList({
     return () => clearTimeout(timer)
   }, [activeId])
 
-  if (suggestions.length === 0 && !streaming) {
-    return (
-      <p className="text-sm text-muted-foreground">
-        No changes needed - well done!
-      </p>
-    )
-  }
+  // With no changes the results card leaves this column out altogether.
+  if (suggestions.length === 0 && !streaming) return null
 
   return (
     <div ref={listRef}>
@@ -105,11 +99,9 @@ export function FeedbackRow({ suggestion, onKeep, onUndo }: FeedbackRowProps) {
         // While rows stream in they can't be opened yet, so they don't look clickable (F12).
         className="group cursor-pointer items-center gap-3 rounded-md border-0 leading-[normal] hover:no-underline data-disabled:pointer-events-none pointer-coarse:py-3.5"
       >
-        <span className="flex items-center gap-2">
-          <Icon name="dot" />
-          <span className="text-sm leading-[normal] font-medium text-foreground group-hover:underline group-hover:underline-offset-4">
-            {suggestion.label}
-          </span>
+        {/* No bullet in front: a red-family dot read as "error" and said nothing (F24). */}
+        <span className="text-sm leading-[normal] font-medium text-foreground group-hover:underline group-hover:underline-offset-4">
+          {suggestion.label}
         </span>
         <span className="flex items-center gap-1.5">
           <Summary suggestion={suggestion} />

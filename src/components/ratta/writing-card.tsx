@@ -1,5 +1,7 @@
 "use client"
 
+import { useSyncExternalStore } from "react"
+
 import { TextEditor } from "@/components/ratta/text-editor"
 import { TonePicker } from "@/components/ratta/tone-picker"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -7,6 +9,15 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
 import { Spinner } from "@/components/ui/spinner"
 import { MAX_TEXT_LENGTH, type Tone } from "@/lib/correction/types"
+
+/** "⌘" on Apple devices, "Ctrl" elsewhere; null on the server, so nothing renders until it's known. */
+function useShortcutKey(): string | null {
+  return useSyncExternalStore(
+    () => () => {},
+    () => (/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl"),
+    () => null
+  )
+}
 
 type WritingCardProps = {
   text: string
@@ -29,6 +40,7 @@ export function WritingCard({
 }: WritingCardProps) {
   // Only shown once the text is over the limit (F11; user's call, 2026-12-06).
   const over = text.length - MAX_TEXT_LENGTH
+  const shortcutKey = useShortcutKey()
 
   return (
     <Card className="w-full max-w-[780px] gap-7 rounded-[28px] px-6 py-8 shadow-[0px_6px_24px_0px_rgba(20,20,26,0.06)] ring-0 [--card-spacing:0px] has-data-[slot=card-footer]:pb-8 sm:px-[60px] sm:py-14 sm:has-data-[slot=card-footer]:pb-14">
@@ -66,6 +78,15 @@ export function WritingCard({
         <Button size="cta" onClick={onSubmit} disabled={loading || !text.trim() || over > 0}>
           {loading && <Spinner aria-hidden />}
           {loading ? "Correcting…" : "Correct text"}
+          {/* The shortcut, quietly (F26); hidden on touch screens, which have no keyboard. */}
+          {shortcutKey && !loading && (
+            <kbd
+              aria-label={`${shortcutKey === "⌘" ? "Command" : "Control"} Enter`}
+              className="font-sans text-xs font-medium opacity-55 pointer-coarse:hidden"
+            >
+              {shortcutKey} ↵
+            </kbd>
+          )}
         </Button>
       </CardFooter>
     </Card>

@@ -3,7 +3,6 @@ import {
   ArrowUpIcon,
   CheckIcon,
   ChevronDownIcon,
-  CircleIcon,
   CopyIcon,
   InfoIcon,
   SlidersHorizontalIcon,
@@ -31,29 +30,22 @@ const ICONS = {
   check: { icon: CheckIcon, size: 14, sizeClass: "size-3.5" },
   "check-16": { icon: CheckIcon, size: 16, sizeClass: "size-4" },
   info: { icon: InfoIcon, size: 14, sizeClass: "size-3.5" },
-  /** The burgundy bullet in front of each feedback row. */
-  dot: {
-    icon: CircleIcon,
-    size: 6,
-    sizeClass: "size-1.5",
-    className: "fill-current stroke-0 text-text-correction",
-  },
 } satisfies Record<
   string,
-  { icon: LucideIcon; size: number; sizeClass: string; className?: string }
+  { icon: LucideIcon; size: number; sizeClass: string }
 >
 
 export type IconName = keyof typeof ICONS
 
 export function Icon({ name, className }: { name: IconName; className?: string }) {
-  const { icon: LucideIcon, size, sizeClass, ...rest } = ICONS[name]
+  const { icon: LucideIcon, size, sizeClass } = ICONS[name]
   return (
     <LucideIcon
       aria-hidden
       size={size}
       // The size class also stops shadcn's "[&_svg]:size-4" defaults in
       // Button, Alert and Select from resizing the icon.
-      className={cn("shrink-0", sizeClass, "className" in rest && rest.className, className)}
+      className={cn("shrink-0", sizeClass, className)}
     />
   )
 }

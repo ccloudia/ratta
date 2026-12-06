@@ -85,7 +85,8 @@ export function ResultsCard({
               </Button>
             )}
           </div>
-          {!notSwedish && !streaming && (
+          {/* No feedback to save when nothing changed, so no note then either. */}
+          {!notSwedish && !streaming && hasChanges && (
             <ProfileNudge className="hidden lg:flex" />
           )}
         </div>
@@ -94,7 +95,7 @@ export function ResultsCard({
             ? "Checking your text…"
             : notSwedish
               ? "This doesn’t look like Swedish."
-              : "Your text, corrected."}
+              : headline(result.suggestions.length)}
         </h1>
       </CardHeader>
 
@@ -110,9 +111,10 @@ export function ResultsCard({
         <div className="min-w-0 flex-1">
           <SuggestionView
             originalText={result.originalText}
-            // While streaming, the sheet shows the text as written; the corrected
+            // While streaming, the sheet shows the text as written, and each word
+            // lights up softly as its suggestion arrives (F30); the corrected
             // text replaces it once every suggestion is in.
-            suggestions={streaming ? [] : result.suggestions}
+            suggestions={result.suggestions}
             mode={hasChanges && !streaming ? mode : "corrected"}
             activeId={activeId}
             onSelect={onSelect}
@@ -127,25 +129,32 @@ export function ResultsCard({
           />
         </div>
 
-        <Separator orientation="vertical" className="hidden self-stretch lg:block" />
+        {/* Nothing to fix: the headline says so, and the Feedback column is
+            left out so the text stands alone (user's call, 2026-12-06). */}
+        {(streaming || notSwedish || hasChanges) && (
+          <>
+            <Separator orientation="vertical" className="hidden self-stretch lg:block" />
 
-        <div className="flex w-full shrink-0 flex-col gap-4 lg:w-[340px]">
-          <h2 className="font-sans text-[13px] font-semibold text-foreground">Feedback</h2>
-          {notSwedish ? (
-            <NotSwedishNotice language={notSwedish.language} />
-          ) : (
-            <FeedbackList
-              suggestions={result.suggestions}
-              streaming={streaming}
-              activeId={activeId}
-              onSelect={onSelect}
-              onKeep={onKeep}
-              onUndo={onUndo}
-            />
-          )}
-          {result.tip && !streaming && <TipCard body={result.tip} />}
-          {!notSwedish && !streaming && <ProfileNudge className="lg:hidden" />}
-        </div>
+            <div className="flex w-full shrink-0 flex-col gap-4 lg:w-[340px]">
+              {/* At least as large as the rows it heads (F23). No count: the headline already says how many. */}
+              <h2 className="font-sans text-[15px] font-semibold text-foreground">Feedback</h2>
+              {notSwedish ? (
+                <NotSwedishNotice language={notSwedish.language} />
+              ) : (
+                <FeedbackList
+                  suggestions={result.suggestions}
+                  streaming={streaming}
+                  activeId={activeId}
+                  onSelect={onSelect}
+                  onKeep={onKeep}
+                  onUndo={onUndo}
+                />
+              )}
+              {result.tip && !streaming && <TipCard body={result.tip} />}
+              {!notSwedish && !streaming && <ProfileNudge className="lg:hidden" />}
+            </div>
+          </>
+        )}
       </CardContent>
 
       {/* The chat box comes last: it appears once every suggestion is in, and
@@ -178,4 +187,10 @@ function NotSwedishNotice({ language }: { language?: string }) {
       </AlertDescription>
     </Alert>
   )
+}
+
+/** Says what the correction found (F28 in the 2026-12-06 critique). */
+function headline(changes: number) {
+  if (changes === 0) return "Looks good: no changes needed."
+  return `${changes} ${changes === 1 ? "change" : "changes"} to sound natural.`
 }

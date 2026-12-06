@@ -68,7 +68,10 @@ export function TextEditor({
     // The marker's box is the glyph area of the line; centre the caret on it.
     setPosition({
       top: marker.offsetTop - textarea.scrollTop + (marker.offsetHeight - CARET_HEIGHT) / 2,
-      left: Math.max(0, marker.offsetLeft - 1),
+      // At the start of a line the caret sits just left of the text, so it
+      // doesn't cover the first letter (F27). An empty box keeps it at 0, in
+      // front of the placeholder's indent.
+      left: marker.offsetLeft === 0 ? (textarea.value ? -5 : 0) : marker.offsetLeft - 1,
     })
   }, [])
 
@@ -127,7 +130,8 @@ export function TextEditor({
           style={{ top: position.top, left: position.left, height: CARET_HEIGHT }}
           className={cn(
             "pointer-events-none absolute w-[3px] rounded-[1px] bg-action-primary",
-            focused && "animate-text-caret motion-reduce:animate-none"
+            // Blinks only while you can type; otherwise a dim, still "ready" marker (F27).
+            focused ? "animate-text-caret motion-reduce:animate-none" : "opacity-40"
           )}
         />
       )}
