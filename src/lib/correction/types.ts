@@ -8,8 +8,8 @@ export type Tone = (typeof TONES)[number]
 export const SUGGESTION_CATEGORIES = {
   preposition: "Preposition",
   "word-order": "Word order",
-  gender: "Gender",
-  agreement: "Agreement",
+  gender: "En/ett word",
+  agreement: "Word ending",
   "verb-form": "Verb form",
   spelling: "Spelling",
   "word-choice": "Word choice",

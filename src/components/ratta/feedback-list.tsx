@@ -10,7 +10,6 @@ import {
 } from "@/components/ui/accordion"
 import { Spinner } from "@/components/ui/spinner"
 import type { Suggestion } from "@/lib/correction/types"
-import { cn } from "@/lib/utils"
 
 type FeedbackListProps = {
   suggestions: Suggestion[]
@@ -93,7 +92,7 @@ export function FeedbackRow({ suggestion, onKeep, onUndo }: FeedbackRowProps) {
           </span>
         </span>
         <span className="flex items-center gap-1.5">
-          <Summary summary={suggestion.summary} kept={suggestion.status === "kept"} />
+          <Summary suggestion={suggestion} />
         </span>
       </AccordionTrigger>
       <AccordionContent className="[&_p:not(:last-child)]:mb-0">
@@ -103,25 +102,38 @@ export function FeedbackRow({ suggestion, onKeep, onUndo }: FeedbackRowProps) {
   )
 }
 
-/** "sedan → i": the old word in grey, the new one dark. Struck through once kept. */
-function Summary({ summary, kept }: { summary: string; kept: boolean }) {
-  const arrow = summary.indexOf(" → ")
+/** Longer than this, "old → new" won't fit the row; the model's short summary is used instead. */
+const MAX_ARROW_LENGTH = 32
+
+/**
+ * "sedan → i": the old words in grey, the new ones dark, built from the
+ * suggestion itself so every row has the same shape. Once kept, the row
+ * shows the user's own words and "kept", never struck through.
+ */
+function Summary({ suggestion }: { suggestion: Suggestion }) {
+  const { original, replacement, summary, status } = suggestion
+
+  if (status === "kept") {
+    return (
+      <span className="text-[13px] leading-[normal] text-muted-foreground">
+        <span lang="sv" className="font-semibold">{original}</span> · kept
+      </span>
+    )
+  }
+
+  const fits = original.length + replacement.length + 3 <= MAX_ARROW_LENGTH
+  const [from, to] = fits ? [original, replacement] : splitSummary(summary)
+
   return (
-    <span
-      lang="sv"
-      className={cn(
-        "text-[13px] leading-[normal] font-semibold text-foreground",
-        kept && "text-muted-foreground line-through"
-      )}
-    >
-      {arrow === -1 ? (
-        summary
-      ) : (
-        <>
-          <span className="text-muted-foreground">{summary.slice(0, arrow)}</span>
-          {summary.slice(arrow)}
-        </>
-      )}
+    <span lang="sv" className="text-[13px] leading-[normal] font-semibold text-foreground">
+      {from !== null && <span className="text-muted-foreground">{from} → </span>}
+      {to}
     </span>
   )
+}
+
+/** The model's summary, split at its arrow when it has one. */
+function splitSummary(summary: string): [string | null, string] {
+  const arrow = summary.indexOf(" → ")
+  return arrow === -1 ? [null, summary] : [summary.slice(0, arrow), summary.slice(arrow + 3)]
 }

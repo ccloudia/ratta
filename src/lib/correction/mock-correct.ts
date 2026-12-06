@@ -1,3 +1,4 @@
+import { SUGGESTION_CATEGORIES } from "./types"
 import type { CorrectionResult, Suggestion, SuggestionCategory, Tone } from "./types"
 
 /*
@@ -74,7 +75,7 @@ const rules: Rule[] = [
   },
   {
     category: "gender",
-    label: "Gender",
+    label: SUGGESTION_CATEGORIES.gender,
     explanation:
       "This noun is an ett-word, so the possessive takes the ett-form: mitt, ditt, sitt.",
     example: "Det är mitt projekt.",
@@ -98,7 +99,7 @@ const rules: Rule[] = [
   },
   {
     category: "agreement",
-    label: "Agreement",
+    label: SUGGESTION_CATEGORIES.agreement,
     explanation:
       "After “det är” or “det var”, the adjective agrees with “det” and takes the neuter -t ending.",
     example: "Det var roligt.",

@@ -22,9 +22,9 @@ type SuggestionViewProps = {
 }
 
 /**
- * The grey text sheet. "corrected" shows the copy-ready text as plain text,
- * with no marks or links. "original" shows the user's own text with every
- * corrected word highlighted in lime; those words open their explanation on
+ * The grey text sheet. "corrected" shows the copy-ready text, with changed
+ * words underlined. "original" shows the user's own text with every
+ * corrected word highlighted in lime. In both, a changed word opens its explanation on
  * click.
  */
 export function SuggestionView({
@@ -55,16 +55,11 @@ export function SuggestionView({
           {toSegments(originalText, suggestions).map((segment, index) =>
             segment.kind === "text" ? (
               segment.text
-            ) : mode === "corrected" ? (
-              segment.suggestion.status === "kept" ? (
-                segment.suggestion.original
-              ) : (
-                segment.suggestion.replacement
-              )
             ) : (
               <ChangeMark
                 key={segment.suggestion.id ?? index}
                 suggestion={segment.suggestion}
+                mode={mode}
                 active={segment.suggestion.id === activeId}
                 onClick={() => onSelect(segment.suggestion.id)}
               />
@@ -81,21 +76,27 @@ export function SuggestionView({
 
 type ChangeMarkProps = {
   suggestion: Suggestion
+  mode: ViewMode
   active: boolean
   onClick: () => void
 }
 
 /**
- * One corrected word in the Original view, highlighted in lime. A kept
- * suggestion ("Keep mine") gets only a light dotted underline. While its
- * explanation is open, it's outlined.
+ * One changed word in the text sheet; clicking it opens its explanation.
+ * Original view: the user's word, highlighted in lime. Corrected view: the
+ * new word with the same lime line and no fill, not even on hover,
+ * so the copy-ready text stays calm. A kept suggestion ("Keep mine") shows
+ * the user's word with a light dotted underline in both views. The open one
+ * looks the same as the rest: the open Feedback row marks it.
  */
-export function ChangeMark({ suggestion, active, onClick }: ChangeMarkProps) {
+export function ChangeMark({ suggestion, mode, active, onClick }: ChangeMarkProps) {
   const { original, replacement, status, label } = suggestion
   const kept = status === "kept"
   const description = kept
     ? `${label}: kept “${original}”`
-    : `${label}: “${original}”, suggested “${replacement}”`
+    : mode === "corrected"
+      ? `${label}: “${replacement}”, was “${original}”`
+      : `${label}: “${original}”, suggested “${replacement}”`
 
   return (
     <Button
@@ -109,11 +110,14 @@ export function ChangeMark({ suggestion, active, onClick }: ChangeMarkProps) {
         kept
           ? "underline decoration-muted-foreground decoration-dotted underline-offset-4 hover:bg-transparent aria-expanded:bg-transparent"
           : // -mx cancels the px, so the highlight doesn't push words apart.
-            "-mx-0.5 bg-accent px-0.5 text-accent-foreground underline decoration-action-primary decoration-2 underline-offset-4 hover:bg-accent aria-expanded:bg-accent",
-        active && "ring-2 ring-action-primary"
+            "-mx-0.5 px-0.5 underline decoration-action-primary decoration-2 underline-offset-4",
+        !kept &&
+          (mode === "original"
+            ? "bg-accent text-accent-foreground hover:bg-accent aria-expanded:bg-accent"
+            : "text-foreground hover:bg-transparent aria-expanded:bg-transparent")
       )}
     >
-      {original}
+      {kept || mode === "original" ? original : replacement}
     </Button>
   )
 }
