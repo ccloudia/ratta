@@ -2,12 +2,17 @@ import OpenAI from "openai"
 
 import { mockCorrect } from "@/lib/correction/mock-correct"
 import { CorrectionError, openaiCorrect } from "@/lib/correction/openai-correct"
-import { TONES, type CorrectionEvent, type Suggestion, type Tone } from "@/lib/correction/types"
+import {
+  MAX_TEXT_LENGTH,
+  TONES,
+  type CorrectionEvent,
+  type Suggestion,
+  type Tone,
+} from "@/lib/correction/types"
+import { openaiKey } from "@/lib/openai/client"
 
 // A correction usually takes 8–10 s; leave room for a slow one.
 export const maxDuration = 60
-
-const MAX_LENGTH = 5000
 
 // Spacing between mock suggestions, so the streaming UI is visible without a key.
 const MOCK_STEP_MS = 250
@@ -20,8 +25,9 @@ const MOCK_STEP_MS = 250
  * suggestion as soon as it's ready, then `done` with the full result, or
  * `error` with a message that is safe to show.
  *
- * Uses OpenAI when OPENAI_API_KEY is set, and the pattern-based mock
- * otherwise. The `x-ratta-corrector` response header says which one ran.
+ * Uses OpenAI when OPENAI_API_KEY is set, and the pattern-based mock otherwise
+ * or when RATTA_MOCK=1. The `x-ratta-corrector` response header says which
+ * one ran.
  */
 export async function POST(request: Request) {
   let body: unknown
@@ -33,8 +39,8 @@ export async function POST(request: Request) {
 
   const { text, tone } = (body ?? {}) as { text?: unknown; tone?: unknown }
   if (typeof text !== "string" || !text.trim()) return fail("Write some text first.", 400)
-  if (text.length > MAX_LENGTH) {
-    return fail(`Texts can be up to ${MAX_LENGTH.toLocaleString("en")} characters.`, 413)
+  if (text.length > MAX_TEXT_LENGTH) {
+    return fail(`Texts can be up to ${MAX_TEXT_LENGTH.toLocaleString("en")} characters.`, 413)
   }
   if (typeof tone !== "string" || !TONES.includes(tone as Tone)) return fail("Unknown tone.", 400)
 
@@ -42,7 +48,7 @@ export async function POST(request: Request) {
   // so normalise before matching phrases back to offsets. The client
   // normalises the same way, so streamed offsets match its copy of the text.
   const input = text.normalize("NFC")
-  const apiKey = process.env.OPENAI_API_KEY
+  const apiKey = openaiKey()
   const encoder = new TextEncoder()
 
   const stream = new ReadableStream<Uint8Array>({
@@ -58,7 +64,10 @@ export async function POST(request: Request) {
 
       try {
         const result = apiKey
-          ? await openaiCorrect(input, tone as Tone, apiKey, { onSuggestion, signal: request.signal })
+          ? await openaiCorrect(input, tone as Tone, apiKey, {
+              onSuggestion,
+              signal: request.signal,
+            })
           : await streamMock(input, tone as Tone, onSuggestion)
         send({ type: "done", result })
       } catch (error) {

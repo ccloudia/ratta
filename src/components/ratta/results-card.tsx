@@ -3,16 +3,16 @@
 import { useState } from "react"
 
 import { CopyButton } from "@/components/ratta/copy-button"
+import { Icon } from "@/components/ratta/icon"
 import { FeedbackList } from "@/components/ratta/feedback-list"
 import { ProfileNudge } from "@/components/ratta/profile-nudge"
 import { ResultsChat } from "@/components/ratta/results-chat"
 import { SuggestionView } from "@/components/ratta/suggestion-view"
 import { TipCard } from "@/components/ratta/tip-card"
-import { TonePicker } from "@/components/ratta/tone-picker"
 import { ViewToggle, type ViewMode } from "@/components/ratta/view-toggle"
-import { Alert, AlertDescription } from "@/components/ui/alert"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
+import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import type { CorrectionResult, Tone } from "@/lib/correction/types"
 
@@ -28,7 +28,7 @@ type ResultsCardProps = {
   onKeep: (id: string) => void
   onUndo: (id: string) => void
   onBack: () => void
-  onNewText: (text: string) => void
+  onNewText: (text: string, tone?: Tone) => void
   loading: boolean
   error?: string | null
 }
@@ -52,16 +52,30 @@ export function ResultsCard({
   const hasChanges = result.suggestions.length > 0
   const { notSwedish } = result
 
+  // ui/card drops its bottom padding when it contains a card footer anywhere
+  // inside (has-data-[slot=card-footer]:pb-0). An open explanation card has
+  // one, so the has-data overrides keep the bottom padding equal to the top.
   return (
-    <Card className="w-full max-w-[1040px] gap-5 rounded-[28px] px-6 py-8 shadow-[0px_30px_70px_-16px_rgba(20,20,26,0.08),0px_6px_24px_0px_rgba(0,0,0,0.06)] ring-0 [--card-spacing:0px] has-data-[slot=card-footer]:pb-8 sm:px-11 sm:py-9 sm:has-data-[slot=card-footer]:pb-9">
+    <Card className="w-full max-w-[1040px] flex-1 gap-5 rounded-[28px] px-6 py-8 shadow-[0px_30px_70px_-16px_rgba(20,20,26,0.08),0px_6px_24px_0px_rgba(0,0,0,0.06)] overflow-visible ring-0 [--card-spacing:0px] sm:px-11 sm:py-9 has-data-[slot=card-footer]:pb-8 sm:has-data-[slot=card-footer]:pb-9">
       <CardHeader className="gap-1">
-        <Button
-          variant="ghost"
-          onClick={onBack}
-          className="h-auto w-fit cursor-pointer rounded-sm p-0 font-medium whitespace-pre text-muted-foreground hover:bg-transparent hover:text-foreground"
-        >
-          {"←  New text"}
-        </Button>
+        {/* The nudge sits on the back link's line, right-aligned with the
+            Feedback column. Negative margins keep it from making the line
+            taller, so the headline doesn't move when it appears. */}
+        <div className="flex items-center justify-between gap-3">
+          <Button
+            variant="ghost"
+            onClick={onBack}
+            className="h-auto w-fit cursor-pointer gap-2 rounded-sm p-0 font-medium text-muted-foreground hover:bg-transparent hover:text-foreground"
+          >
+            <Icon name="arrow-left" />
+            New text
+          </Button>
+          {!notSwedish && !streaming && (
+            <div className="-my-2">
+              <ProfileNudge />
+            </div>
+          )}
+        </div>
         <h1 className="text-[32px] leading-tight font-bold tracking-[-0.02em] text-foreground sm:text-[42px]">
           {streaming
             ? "Checking your text…"
@@ -90,16 +104,12 @@ export function ResultsCard({
             activeId={activeId}
             onSelect={onSelect}
             busy={streaming}
-            toolbarStart={hasChanges && !streaming && <ViewToggle value={mode} onChange={setMode} />}
+            toolbarStart={
+              hasChanges && !streaming && <ViewToggle value={mode} onChange={setMode} />
+            }
             toolbarEnd={
               // Nothing to re-tone or copy when the text isn't Swedish.
-              !notSwedish &&
-              !streaming && (
-                <>
-                  <TonePicker value={tone} onChange={onToneChange} variant="chip" disabled={loading} />
-                  <CopyButton text={appliedText} />
-                </>
-              )
+              !notSwedish && !streaming && <CopyButton text={appliedText} />
             }
           />
         </div>
@@ -124,37 +134,34 @@ export function ResultsCard({
         </div>
       </CardContent>
 
-      {!notSwedish && !streaming && (
-        <CardFooter className="flex-wrap justify-between gap-3 rounded-none border-t-0 bg-transparent">
-          <ProfileNudge />
-        </CardFooter>
-      )}
-
-      {/* The chat box comes last: it appears once every suggestion is in.
-          Hidden rather than unmounted, so a tone change asked for in the chat
-          keeps the conversation while the new correction streams in. */}
-      <div hidden={streaming}>
-        <ResultsChat
-          result={result}
-          activeId={activeId}
-          onToneChange={onToneChange}
-          onNewText={onNewText}
-          busy={loading}
-        />
-      </div>
+      {/* The chat box comes last: it appears once every suggestion is in, and
+          sits at the bottom of the card (which fills the screen's height). Hidden rather than
+          unmounted, so a tone change asked for in the chat survives while the
+          new correction streams in. */}
+      <ResultsChat
+        hidden={streaming}
+        tone={tone}
+        onToneChange={onToneChange}
+        onNewText={onNewText}
+        busy={loading}
+        // Nothing to re-tone when the text isn't Swedish.
+        showTone={!notSwedish}
+      />
     </Card>
   )
 }
 
 function NotSwedishNotice({ language }: { language?: string }) {
   return (
-    <div className="flex flex-col gap-1.5 py-2.5 text-sm">
-      <p className="font-medium text-foreground">
-        {language ? `This looks like ${language}.` : "This doesn’t look like a language Rätta can read."}
-      </p>
-      <p className="text-muted-foreground">
+    <Alert className="border-0 bg-transparent px-0 py-2.5 text-sm">
+      <AlertTitle className="font-medium text-foreground">
+        {language
+          ? `This looks like ${language}.`
+          : "This doesn’t look like a language Rätta can read."}
+      </AlertTitle>
+      <AlertDescription className="text-muted-foreground">
         Rätta corrects Swedish text. Go back, write in Swedish, and try again.
-      </p>
-    </div>
+      </AlertDescription>
+    </Alert>
   )
 }

@@ -129,6 +129,8 @@
   --surface-highlight: var(--color-lime-100);
   --surface-brand: var(--color-burgundy-700);
   --surface-inverse: var(--color-neutral-900);
+  /* Not in Figma: user's pick, 2026-12-03. The results text sheet. */
+  --surface-sheet: #f4f3ef;
 
   /* border */
   --border-default: var(--color-neutral-200);
@@ -180,6 +182,8 @@
   --surface-highlight: var(--color-lime-900);
   --surface-brand: var(--color-burgundy-700);
   --surface-inverse: var(--color-neutral-50);
+  /* No dark design yet; closest existing dark surfaces. */
+  --surface-sheet: var(--color-neutral-800);
 
   --border-default: var(--color-neutral-800);
   --border-strong: var(--color-neutral-700);
@@ -305,6 +309,7 @@
   --color-surface-highlight: var(--surface-highlight);
   --color-surface-brand: var(--surface-brand);
   --color-surface-inverse: var(--surface-inverse);
+  --color-surface-sheet: var(--surface-sheet);
   --color-border-default: var(--border-default);
   --color-border-strong: var(--border-strong);
   --color-border-focus: var(--border-focus);
@@ -351,6 +356,15 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+  /* Tailwind v4 leaves buttons on the default cursor; show the hand on every
+     clickable button, and "not allowed" on disabled ones. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
   }
   html {
     @apply font-sans;

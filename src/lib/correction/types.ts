@@ -1,3 +1,6 @@
+/** Longest text Rätta corrects in one go. */
+export const MAX_TEXT_LENGTH = 5000
+
 export const TONES = ["original", "like-me", "neutral", "warm", "professional"] as const
 
 export type Tone = (typeof TONES)[number]

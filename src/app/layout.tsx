@@ -18,7 +18,7 @@ const bricolage = Bricolage_Grotesque({
 
 export const metadata: Metadata = {
   title: "Rätta",
-  description: "Sound like yourself in Swedish.",
+  description: "Find the right (Swedish) words.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

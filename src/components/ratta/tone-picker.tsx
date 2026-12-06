@@ -21,6 +21,9 @@ type TonePickerProps = {
   variant?: "field" | "chip"
   isLoggedIn?: boolean
   disabled?: boolean
+  /** Which way the menu opens; "top" when the picker sits at the bottom of the screen. */
+  menuSide?: "top" | "bottom"
+  className?: string
 }
 
 /*
@@ -33,6 +36,8 @@ export function TonePicker({
   variant = "field",
   isLoggedIn = false,
   disabled,
+  menuSide = "bottom",
+  className,
 }: TonePickerProps) {
   const current = TONE_OPTIONS.find((option) => option.tone === value)
   const isField = variant === "field"
@@ -57,7 +62,8 @@ export function TonePicker({
           isField
             ? "gap-2 border-foreground/15 bg-card pr-3 pl-3.5 text-sm hover:bg-background data-[size=default]:h-11 dark:bg-card dark:hover:bg-background"
             : // Borderless on the grey sheet; the card colour only on hover/open.
-              "gap-1.5 border-transparent bg-transparent px-2.5 text-xs font-semibold text-foreground hover:bg-card data-popup-open:bg-card data-[size=sm]:h-[26px] data-[size=sm]:rounded-lg dark:bg-transparent dark:hover:bg-card"
+              "gap-1.5 border-transparent bg-transparent px-2.5 text-xs font-semibold text-foreground hover:bg-card data-popup-open:bg-card data-[size=sm]:h-[26px] data-[size=sm]:rounded-lg dark:bg-transparent dark:hover:bg-card",
+          className
         )}
       >
         <Icon name={isField ? "sliders-16" : "sliders"} />
@@ -72,7 +78,7 @@ export function TonePicker({
       </SelectTrigger>
 
       <SelectContent
-        side="bottom"
+        side={menuSide}
         align={isField ? "start" : "end"}
         sideOffset={6}
         alignItemWithTrigger={false}

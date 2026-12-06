@@ -22,9 +22,11 @@ export function RattaApp() {
       <main
         className={cn(
           "relative z-10 flex flex-1 justify-center px-4 pt-8 pb-16 sm:px-6",
-          // Vertical position as in the Figma frames. Results are top-anchored
-          // so the card doesn't jump when an explanation expands.
-          showResults ? "items-start sm:pt-[18px]" : "items-center sm:pb-[162px]"
+          // Vertical position as in the Figma frames. The results card is
+          // top-anchored and grows (flex-1 in a column) to the bottom of the
+          // screen, so the chat bar at its end sits at the bottom. Unlike
+          // stretch, flex-1 never makes the card shorter than its content.
+          showResults ? "flex-col items-center pb-6 sm:pt-[18px]" : "items-center sm:pb-[162px]"
         )}
       >
         {showResults ? (

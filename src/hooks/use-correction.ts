@@ -133,12 +133,23 @@ export function useCorrection() {
     if (text.trim()) void run(text, tone, "writing")
   }, [run, text, tone])
 
-  /** A new text sent from the results screen (the chat box): correct it in place. */
+  /**
+   * A new text sent from the results screen (the chat box): correct it in
+   * place, in the tone asked for if there is one. If that fails, the picker
+   * goes back to the tone the suggestions on screen were made with.
+   */
   const correctNew = useCallback(
-    (next: string) => {
+    (next: string, withTone?: Tone) => {
       if (!next.trim()) return
+      const previous = tone
+      const nextTone = withTone ?? tone
       setText(next)
-      void run(next, tone, "results")
+      setTone(nextTone)
+      const request = run(next, nextTone, "results")
+      const id = requestId.current
+      void request.then((applied) => {
+        if (!applied && requestId.current === id) setTone(previous)
+      })
     },
     [run, tone]
   )

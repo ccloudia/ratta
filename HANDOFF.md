@@ -1,15 +1,15 @@
 # Rätta: handoff
 
-_Last updated 2026-12-01._
+_Last updated 2026-12-06._
 
 Rätta helps people sound like themselves in Swedish. You write a text and get suggestions for more natural phrasing, an explanation for each one. Every suggestion is applied unless you choose to keep your own words.
 
-**Status (end of 2026-12-01):** the core flow works end to end (write → correct → review → copy) on the real model. `/api/correct` calls OpenAI (`gpt-6.2-astra`) when `OPENAI_API_KEY` is set and the pattern-based mock otherwise, and streams suggestions in as they're ready. The results card has a chat box, but its replies are rule-based placeholders, not a model. No auth, no rate limiting, no tests, and **the project isn't a git repository**, so nothing is versioned yet. `tsc` and `eslint` pass.
+**Status (end of 2026-12-01):** the core flow works end to end (write → correct → review → copy) on the real model. `/api/correct` calls OpenAI (`gpt-6.2-astra`) when `OPENAI_API_KEY` is set and the pattern-based mock otherwise, and streams suggestions in as they're ready. The results card has a chat box backed by the same model (2026-12-03): it takes a new text (optionally with a tone) or a tone change; anything else gets a "for now I can…" reply. No auth, no rate limiting, no tests. The project is in git (local only, no remote); the chat box was committed on 2026-12-06. `tsc` and `eslint` pass.
 
 ## Start here tomorrow
 
 1. **OpenAI key:** the user decided (2026-12-03) to keep the current key, even though it was pasted into a chat on 2026-12-01. Don't bring up rotating it again.
-2. **Consider `git init` and a first commit** before more changes, so there's something to roll back to. `.env.local` and `.playwright-mcp/` are already ignored.
+2. **Commit before bigger changes** so there's something to roll back to. `.env.local` and `.playwright-mcp/` are ignored.
 3. **Open a browser and run the sample text** (below) to confirm everything still works after the restart: rows stream in from about 4 s, done at about 9 s.
 4. Then pick from **Next steps**. The open decisions are whether the chat box should get a real model (next step 3) and how to protect the route before anyone else uses it (next step 2).
 
@@ -25,7 +25,7 @@ The OpenAI key lives in `.env.local` (gitignored by `.env*`, read only on the se
 OPENAI_API_KEY=sk-proj-...
 ```
 
-Without it, the route uses the mock. The response header `x-ratta-corrector` (`openai` or `mock`) says which one ran.
+Without it, the routes use the mock. **`RATTA_MOCK=1` in `.env.local` forces the mock for both `/api/correct` and `/api/chat` while keeping the key**, so you can test without spending tokens (added 2026-12-03, and on by default since then; remove the line or set it to `0` for the real model, no restart needed). The response headers `x-ratta-corrector` and `x-ratta-chat` (`openai` or `mock`) say which one ran. The mock only knows 4 rules (see the sample text below), never says "not Swedish", and ignores the tone.
 
 Paste this to see all four mock corrections:
 
@@ -42,7 +42,7 @@ Paste this to see all four mock corrections:
 - **Token rule:** Figma values win. Missing values fall back to generated in-between shades or shadcn defaults. Use semantic tokens (`text-muted-foreground`, `bg-action-primary`, …) in components, not raw hex.
 
 **Where the code differs from Figma** (the user asked for each of these):
-- Headline is "Sound like yourself in Swedish." and the subtitle line is removed.
+- Headline is "Find the right (Swedish) words" (user's wording, 2026-12-03; was "Sound like yourself in Swedish.") and the subtitle line is removed.
 - On the results screen, the text box and the Feedback column are top-aligned. Figma vertically centres them.
 - The text cursor is a custom 3×17px lime bar. Figma's marker is 4×13px.
 - The placeholder uses the lighter `text-tertiary` token.
@@ -64,9 +64,12 @@ Paste this to see all four mock corrections:
 | `writing-card.tsx`, `text-editor.tsx`, `tone-picker.tsx` | Writing screen |
 | `results-card.tsx`, `suggestion-view.tsx` (+ `ChangeMark`), `view-toggle.tsx` | Results screen, left side |
 | `feedback-list.tsx`, `explanation-card.tsx`, `suggestion-actions.tsx`, `tip-card.tsx` | Results screen, right side |
-| `results-chat.tsx`, `src/lib/chat/mock-chat.ts` | Chat box at the bottom of the results card ("Chat composer" in Figma): questions, tone requests and new texts. Replies are rule-based placeholders, no model yet |
+| `results-chat.tsx` | Chat box at the bottom of the results card ("Chat composer" in Figma). Sends each message to `/api/chat`, shows "Thinking…", then calls `onNewText(text, tone?)` or `onToneChange`. Blocks "Like me" when logged out |
+| `src/app/api/chat/route.ts` | `POST { message, tone }` → `ChatReply` (`{ reply, action }`, see `lib/chat/types.ts`) or `{ error }`. OpenAI with a key, `lib/chat/mock-chat.ts` rules otherwise; header `x-ratta-chat` |
+| `src/lib/chat/openai-chat.ts` | Server-only. Chat prompt and schema: `action` new_text / set_tone / none, `text_source` whole_message / extracted (the model copies the text only when the message wraps it in a request) |
+| `src/lib/openai/client.ts` | Shared client set-up and model (`gpt-6.2-astra`, `OPENAI_MODEL` override) for the corrector and the chat |
 | `copy-button.tsx`, `profile-nudge.tsx`, `site-header.tsx`, `background-art.tsx`, `icon.tsx` | Shared pieces |
-| `public/icons/*.svg`, `public/art/*.png` | Assets exported from Figma |
+| `public/art/*.png` | Art exported from Figma (`public/icons/*.svg` is unused since the switch to Lucide) |
 
 ## Product decisions already made
 
@@ -81,6 +84,9 @@ Paste this to see all four mock corrections:
 - **Same background art on both screens** (user's call, 2026-12-01): the print disc and paper texture. The Figma "Resultat – Chat" art is still in `background-art.tsx` as `variant="results"`, unused.
 - **Not Swedish** (another language or gibberish): the results screen says "This doesn’t look like Swedish.", names the language in the Feedback column when there is one, and hides the tone picker, copy icon and profile nudge. The user goes back with "← New text".
 - **"Like me"** is treated as "Original" in the prompt until profiles exist.
+- **Results layout** (user's sketches, 2026-12-03): the results card grows to the bottom of the screen (main is `flex-col pb-6`, card `flex-1`; `items-stretch` was tried but made the card shorter than its content) and the chat bar is its last child, pushed down with `mt-auto` (620px, centred). The bar is `sticky bottom-6`, so on a long page it floats at the bottom of the screen over the card and comes to rest inside it at the end. (A `position: fixed` bar outside the card was tried and rejected.) "Change tone" lives in the bar (menu opens upward), not in the text sheet. The text sheet has equal 20px top and bottom padding and hugs its text. The profile nudge ("To save all feedback log in", with an info icon) sits top right, on the "← New text" line, right-aligned with the Feedback column.
+- **Icons are Lucide** (2026-12-03, user's rule): every icon goes through `icon.tsx`, which maps names to `lucide-react` icons with explicit `size-*` classes (shadcn's `[&_svg]:size-4` would otherwise resize them). Icons use `currentColor`. `public/icons/*.svg` is no longer used.
+- **No conversation in the chat** (2026-12-03): a new text just replaces the one in the text sheet and a tone change shows in the picker. While /api/chat decides, the message stays in the input and the send button spins. A message the chat can't act on just stays in the box (the "for now I can…" line under the bar was removed at the user's request); errors and the "Like me" login message show as a toast.
 
 ## How the OpenAI corrector works
 
@@ -99,7 +105,7 @@ Paste this to see all four mock corrections:
 
 1. **Test the OpenAI path more widely.** The sample text, English text and the Professional tone work. Still to try: gibberish, the Neutral and Warm tones, a full 5,000-character text, and real writing from learners. Check the quality of the explanations and how often suggestions get dropped by `locateSuggestions` (log the counts if it looks lossy).
 2. **Protect the route before deploying.** `/api/correct` is open: anyone who finds it can spend API credit. Add rate limiting (per IP or per session) and/or require login.
-3. **Decide on the chat box.** `results-chat.tsx` works with `lib/chat/mock-chat.ts`: fixed rules that spot tone requests ("make it warmer") and new texts and give canned answers to questions. A real model would need its own route (it could reuse the OpenAI client set-up in `openai-correct.ts`) and the same protection as step 2.
+3. **Chat box: UI polish next** (decided 2026-12-03), then rate limiting (step 2) on both `/api/correct` and `/api/chat`. The chat answers no questions about corrections yet (out of scope for now).
 4. **An eval set** of learner texts with expected corrections, so prompt changes can be measured instead of eyeballed.
 5. **Auth.** "Log in", the "Like me" tone (locked behind login) and the profile nudge are all non-functional.
 6. **Figma is behind the code.** These states have no design yet:
@@ -110,6 +116,7 @@ Paste this to see all four mock corrections:
    - Lime hover on ghost buttons, lime focus on the chat box, and the removed "Copy text" button
 7. **Smaller items:**
    - Olive text colour (`#4f5c00`) isn't a token; the code uses `text-lime-700`.
+   - **`--surface-sheet` (`#f4f3ef`, the results text sheet) isn't in Figma yet** (user's pick 2026-12-03), in `globals.css`. Add it to the Figma Semantic collection; its dark value is a placeholder. The tip card is white with the `border` token, like the explanation card (a blush `#fbefef` tip was tried and replaced the same day).
    - No dark-mode design yet.
    - "Keep all mine" / reset was not built.
    - The Rätta scan (`paper-texture.png`, 655×1024) looks soft on large screens; a higher-resolution original would help.
@@ -120,12 +127,14 @@ Paste this to see all four mock corrections:
 
 ## Gotchas found along the way
 
+- **`ui/card` drops its bottom padding** when any descendant is a card footer (`has-data-[slot=card-footer]:pb-0`). The open explanation card has one, so the results card overrides it with `has-data-[slot=card-footer]:pb-8 sm:…:pb-9`. Removing that override makes the chat bar sit on the card's bottom edge whenever an explanation is open.
+
 - **Custom caret** (`text-editor.tsx`): the native caret is hidden and a bar is positioned by measuring a hidden mirror of the text. If you change the textarea's font, padding or wrapping, change the mirror's to match (they share the `TEXT` class string).
 - **Animation name clash:** `tw-animate-css` already defines `caret-blink`. The custom one is `text-caret-blink` / `animate-text-caret`.
 - **`leading-normal` is 1.5 in Tailwind**, not CSS `normal`. Figma's "normal" line height needs `leading-[normal]`; this is what makes the feedback rows 38px.
 - **Bricolage Grotesque loads with the `opsz` axis.** Without it, headlines set about 4% wider than in Figma.
 - **Background art** is one group scaled with `max(vw, vh)`. The scan is stretched to fill its box (`object-fill`) on purpose, because that's how Figma renders it.
-- **Icons are the Figma SVGs**, not lucide. Use `<Icon name="…" />`.
+- **Icons are Lucide**, via `<Icon name="…" />`. Add new ones to the map in `icon.tsx` with a size class.
 - **Turbopack dev sometimes serves stale CSS** after edits to `globals.css`. Touch the file or restart the dev server.
 - **Testing UI states the mock can't produce** (not Swedish, API errors): in the browser, replace `window.fetch` with a stub that returns the JSON you want for `/api/correct`. That's how those states were checked.
 - **Playwright viewport:** fixed `browser_resize` sizes leave blank strips in the window the user watches. Close the browser after checking at a fixed size.
@@ -147,3 +156,4 @@ Paste this to see all four mock corrections:
 - **Lime ghost hover, chat box last, "Copy text" removed, same art on both screens** (2026-12-01): in the browser, the chat box is hidden during "Checking your text…" and appears after; focused, its border is lime-300; the copy icon's hover settles on the lime highlight (`#edf1b0`); "Copy text" is gone; asking the chat "make it warmer" re-runs the correction and the conversation survives it; the results screen loads `print-disc.png` and `paper-texture.png`. No console errors.
 - **Changes made outside these sessions** (the chat composer and `mock-chat.ts`, the `results` art variant, the results card's smaller top padding, edits to `tone-picker.tsx` and `feedback-list.tsx`): only the parts above were checked. The chat's question and new-text paths weren't tried.
 - **Not checked:** gibberish, the Neutral and Warm tones, refusals and a full 5,000-character text against the live model; the mock's streaming path.
+- **Chat on the live model** (2026-12-03): curl and browser. "make it warmer" (3.7 s), "kan du göra det mer formellt?" → professional, a pasted text → new text unchanged, "check this one in a professional tone: …" → only the text extracted and corrected in Professional, a question and a prompt injection → "for now I can…", empty → 400. In the browser the tone change keeps the conversation, the new text resets it and the picker shows the new tone. Chat calls take 2–4 s (once 6 s), effort `low`. No console errors. Not checked: the mock path, the "Like me" block, chat errors in the UI.

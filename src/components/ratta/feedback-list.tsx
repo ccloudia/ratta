@@ -1,7 +1,5 @@
 "use client"
 
-import { Loader2Icon } from "lucide-react"
-
 import { ExplanationCard } from "@/components/ratta/explanation-card"
 import { Icon } from "@/components/ratta/icon"
 import {
@@ -10,6 +8,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion"
+import { Spinner } from "@/components/ui/spinner"
 import type { Suggestion } from "@/lib/correction/types"
 import { cn } from "@/lib/utils"
 
@@ -62,7 +61,7 @@ export function FeedbackList({
       </Accordion>
       {streaming && (
         <p role="status" className="flex items-center gap-2 py-2.5 text-sm text-muted-foreground">
-          <Loader2Icon className="size-3.5 animate-spin" />
+          <Spinner aria-hidden className="size-3.5" />
           {suggestions.length === 0 ? "Checking grammar and phrasing…" : "Checking for more…"}
         </p>
       )}

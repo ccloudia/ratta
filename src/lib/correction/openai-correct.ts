@@ -1,6 +1,8 @@
 import "server-only"
 
-import OpenAI from "openai"
+import type OpenAI from "openai"
+
+import { openaiClient, openaiModel } from "@/lib/openai/client"
 
 import { createSuggestionScanner } from "./json-stream"
 import { createLocator, type Located } from "./locate"
@@ -12,9 +14,6 @@ import {
   type Tone,
 } from "./types"
 
-// OpenAI's recommended default. `gpt-6.2-sol` is the cheaper everyday option
-// if cost or latency becomes a problem.
-const DEFAULT_MODEL = "gpt-6.2-astra"
 const DEFAULT_EFFORT: OpenAI.ReasoningEffort = "medium"
 
 const TONE_INSTRUCTIONS: Record<Tone, string> = {
@@ -122,11 +121,8 @@ export async function openaiCorrect(
   apiKey: string,
   { onSuggestion, signal }: { onSuggestion?: (suggestion: Suggestion) => void; signal?: AbortSignal } = {}
 ): Promise<CorrectionResult> {
-  // Created per request so a rotated key in .env.local takes effect without
-  // a restart. One 45 s attempt, no retry, stays under the route's
-  // maxDuration (60 s); the SDK default is 10 minutes with 2 retries.
-  // Typical texts take 8–10 s.
-  const client = new OpenAI({ apiKey, timeout: 45_000, maxRetries: 0 })
+  // 45 s stays under the route's maxDuration (60 s). Typical texts take 8–10 s.
+  const client = openaiClient(apiKey, 45_000)
 
   // Suggestions are placed as they arrive; streamed and final results share
   // this one locator, so they can't disagree.
@@ -139,9 +135,9 @@ export async function openaiCorrect(
 
   const stream = client.responses.stream(
     {
-      // Optional overrides in .env.local, for trying other settings.
-      model: process.env.OPENAI_MODEL || DEFAULT_MODEL,
+      model: openaiModel(),
       max_output_tokens: 16000,
+      // OPENAI_REASONING_EFFORT in .env.local overrides it, for experiments.
       reasoning: {
         effort: (process.env.OPENAI_REASONING_EFFORT as OpenAI.ReasoningEffort) || DEFAULT_EFFORT,
       },

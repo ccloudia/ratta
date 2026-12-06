@@ -4,6 +4,7 @@ import type { ReactNode } from "react"
 
 import type { ViewMode } from "@/components/ratta/view-toggle"
 import { Button } from "@/components/ui/button"
+import { Card } from "@/components/ui/card"
 import { toSegments } from "@/lib/correction/apply"
 import type { Suggestion } from "@/lib/correction/types"
 import { cn } from "@/lib/utils"
@@ -37,18 +38,16 @@ export function SuggestionView({
   busy,
 }: SuggestionViewProps) {
   return (
-    <div
+    // ui/card, restyled as the grey sheet: no ring, sheet colour, own spacing.
+    <Card
       aria-busy={busy}
-      className="flex w-full flex-col gap-4 rounded-[18px] bg-background px-4 pt-5 pb-6 sm:px-6"
+      className="w-full gap-4 rounded-[18px] bg-surface-sheet px-4 py-5 ring-0 [--card-spacing:0px] sm:px-6"
     >
       <div className="flex items-center justify-between gap-2">
         <div>{toolbarStart}</div>
         <div className="flex items-center gap-1.5">{toolbarEnd}</div>
       </div>
-      <p
-        lang="sv"
-        className="text-base leading-[1.75] whitespace-pre-wrap text-foreground"
-      >
+      <p lang="sv" className="text-base leading-[1.75] whitespace-pre-wrap text-foreground">
         {toSegments(originalText, suggestions).map((segment, index) =>
           segment.kind === "text" ? (
             segment.text
@@ -68,7 +67,7 @@ export function SuggestionView({
           )
         )}
       </p>
-    </div>
+    </Card>
   )
 }
 
