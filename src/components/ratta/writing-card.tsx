@@ -6,7 +6,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
 import { Spinner } from "@/components/ui/spinner"
-import type { Tone } from "@/lib/correction/types"
+import { MAX_TEXT_LENGTH, type Tone } from "@/lib/correction/types"
 
 type WritingCardProps = {
   text: string
@@ -27,6 +27,9 @@ export function WritingCard({
   loading,
   error,
 }: WritingCardProps) {
+  // Only shown once the text is over the limit (F11; user's call, 2026-12-06).
+  const over = text.length - MAX_TEXT_LENGTH
+
   return (
     <Card className="w-full max-w-[780px] gap-7 rounded-[28px] px-6 py-8 shadow-[0px_6px_24px_0px_rgba(20,20,26,0.06)] ring-0 [--card-spacing:0px] has-data-[slot=card-footer]:pb-8 sm:px-[60px] sm:py-14 sm:has-data-[slot=card-footer]:pb-14">
       <CardHeader>
@@ -45,6 +48,13 @@ export function WritingCard({
         />
       </CardContent>
 
+      {over > 0 && (
+        <p aria-live="polite" className="-mt-4 text-right text-[13px] font-medium text-destructive tabular-nums">
+          {over.toLocaleString("en")} {over === 1 ? "character" : "characters"} over the{" "}
+          {MAX_TEXT_LENGTH.toLocaleString("en")} limit
+        </p>
+      )}
+
       {error && (
         <Alert variant="destructive" className="-mt-4 border-0 bg-transparent p-0">
           <AlertDescription>{error}</AlertDescription>
@@ -53,7 +63,7 @@ export function WritingCard({
 
       <CardFooter className="justify-between gap-3 rounded-none border-t-0 bg-transparent">
         <TonePicker value={tone} onChange={onToneChange} disabled={loading} />
-        <Button size="cta" onClick={onSubmit} disabled={loading || !text.trim()}>
+        <Button size="cta" onClick={onSubmit} disabled={loading || !text.trim() || over > 0}>
           {loading && <Spinner aria-hidden />}
           {loading ? "Correcting…" : "Correct text"}
         </Button>

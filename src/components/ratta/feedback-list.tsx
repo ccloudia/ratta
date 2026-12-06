@@ -83,7 +83,8 @@ export function FeedbackRow({ suggestion, onKeep, onUndo }: FeedbackRowProps) {
     >
       <AccordionTrigger
         hideIcon
-        className="group cursor-pointer items-center gap-3 rounded-none border-0 leading-[normal] hover:no-underline"
+        // While rows stream in they can't be opened yet, so they don't look clickable (F12).
+        className="group cursor-pointer items-center gap-3 rounded-none border-0 leading-[normal] hover:no-underline data-disabled:pointer-events-none"
       >
         <span className="flex items-center gap-2">
           <Icon name="dot" />

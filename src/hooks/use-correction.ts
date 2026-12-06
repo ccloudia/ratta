@@ -3,6 +3,7 @@
 import { useCallback, useMemo, useRef, useState } from "react"
 
 import { applySuggestions } from "@/lib/correction/apply"
+import { MAX_TEXT_LENGTH } from "@/lib/correction/types"
 import type {
   CorrectionEvent,
   CorrectionResult,
@@ -62,6 +63,25 @@ async function streamCorrection(
   throw new CorrectionRequestError(GENERIC_ERROR)
 }
 
+/**
+ * Carries "Keep mine" choices over to a new result for the same text (a tone
+ * change, F9 in the 2026-12-06 critique): a new suggestion for exactly the
+ * same words in the same place stays kept. Anything else starts applied.
+ */
+function carryKept(next: CorrectionResult, previous: CorrectionResult | null): CorrectionResult {
+  if (!previous || previous.originalText !== next.originalText) return next
+  const kept = new Set(
+    previous.suggestions.filter((s) => s.status === "kept").map((s) => `${s.start}:${s.end}`)
+  )
+  if (kept.size === 0) return next
+  return {
+    ...next,
+    suggestions: next.suggestions.map((s) =>
+      kept.has(`${s.start}:${s.end}`) ? { ...s, status: "kept" } : s
+    ),
+  }
+}
+
 /** All state for the write → correct → review flow. Components stay presentational. */
 export function useCorrection() {
   const [phase, setPhase] = useState<CorrectionPhase>("writing")
@@ -87,7 +107,13 @@ export function useCorrection() {
    * Resolves to whether this request's result was applied.
    */
   const run = useCallback(
-    async (input: string, withTone: Tone, from: CorrectionPhase): Promise<boolean> => {
+    async (
+      input: string,
+      withTone: Tone,
+      from: CorrectionPhase,
+      /** A tone change on the same text: carry "Keep mine" choices over. */
+      keepChoices = false
+    ): Promise<boolean> => {
       const id = ++requestId.current
       const isCurrent = () => id === requestId.current
       inFlight.current?.abort()
@@ -111,7 +137,7 @@ export function useCorrection() {
           )
         })
         if (!isCurrent()) return false // a newer request won
-        setResult(next)
+        setResult((previous) => (keepChoices ? carryKept(next, previous) : next))
         return true
       } catch (err) {
         if (isCurrent()) {
@@ -129,9 +155,12 @@ export function useCorrection() {
     []
   )
 
+  /** Checked here too, so an over-long text never leaves the writing screen (F11). */
+  const tooLong = text.length > MAX_TEXT_LENGTH
+
   const submit = useCallback(() => {
-    if (text.trim()) void run(text, tone, "writing")
-  }, [run, text, tone])
+    if (text.trim() && !tooLong) void run(text, tone, "writing")
+  }, [run, text, tone, tooLong])
 
   /**
    * A new text sent from the results screen (the chat box): correct it in
@@ -155,8 +184,9 @@ export function useCorrection() {
   )
 
   /**
-   * On the results screen a new tone produces new suggestions, so earlier
-   * choices reset. If that fails, the picker goes back to the tone the
+   * On the results screen a new tone produces new suggestions. Words you
+   * kept stay kept when the new tone suggests a change to the same words
+   * (carryKept); other choices reset. If that fails, the picker goes back to the tone the
    * suggestions on screen were made with.
    */
   const changeTone = useCallback(
@@ -164,7 +194,7 @@ export function useCorrection() {
       const previous = tone
       setTone(next)
       if (phase !== "results") return
-      const request = run(text, next, "results")
+      const request = run(text, next, "results", true)
       const id = requestId.current // run() bumps it before its first await
       void request.then((applied) => {
         // Only if no newer request (another tone, "New text") has taken over.
@@ -193,6 +223,17 @@ export function useCorrection() {
     setActiveId(null)
   }, [])
 
+  /**
+   * "Edit this text" on results (F21): back to the editor with the corrected
+   * text, Keep mine choices included, so one more word can be changed and
+   * the text corrected again.
+   */
+  const editCorrected = useCallback(() => {
+    if (!result) return
+    setText(applySuggestions(result.originalText, result.suggestions))
+    backToWriting()
+  }, [backToWriting, result])
+
   const appliedText = useMemo(
     () => (result ? applySuggestions(result.originalText, result.suggestions) : ""),
     [result]
@@ -213,6 +254,7 @@ export function useCorrection() {
     undo: (id: string) => setStatus(id, "applied"),
     submit,
     correctNew,
+    editCorrected,
     loading,
     error,
     backToWriting,

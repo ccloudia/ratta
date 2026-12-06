@@ -41,6 +41,7 @@ export function RattaApp() {
             onKeep={correction.keep}
             onUndo={correction.undo}
             onBack={correction.backToWriting}
+            onEdit={correction.editCorrected}
             onNewText={correction.correctNew}
             loading={correction.loading}
             error={correction.error}

@@ -1,7 +1,5 @@
 "use client"
 
-import { Undo2Icon } from "lucide-react"
-
 import { Button } from "@/components/ui/button"
 import type { SuggestionStatus } from "@/lib/correction/types"
 
@@ -13,7 +11,9 @@ type SuggestionActionsProps = {
 
 /**
  * Suggestions are applied by default, so the only choice is "Keep mine".
- * After that, an undo arrow brings the suggestion back.
+ * After that, "Use suggestion" brings the suggestion back: a text button
+ * right after "Kept your version", not a small icon at the far end (F8 in
+ * the 2026-12-06 critique).
  */
 export function SuggestionActions({ status, onKeep, onUndo }: SuggestionActionsProps) {
   if (status === "applied") {
@@ -25,17 +25,10 @@ export function SuggestionActions({ status, onKeep, onUndo }: SuggestionActionsP
   }
 
   return (
-    <div className="flex items-center justify-between gap-2 text-[13px]">
-      <span className="font-medium text-foreground">Kept your version</span>
-      <Button
-        size="icon-sm"
-        variant="ghost"
-        onClick={onUndo}
-        aria-label="Undo, use the suggestion"
-        title="Undo"
-        className="text-muted-foreground"
-      >
-        <Undo2Icon />
+    <div className="flex flex-wrap items-center gap-x-1 text-[13px]">
+      <span className="font-medium text-foreground">Kept your version ·</span>
+      <Button size="sm" variant="ghost" onClick={onUndo} className="-ml-1.5">
+        Use suggestion
       </Button>
     </div>
   )
