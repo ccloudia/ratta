@@ -1,19 +1,23 @@
 import { Icon } from "@/components/ratta/icon"
-import { Alert, AlertDescription } from "@/components/ui/alert"
+import { cn } from "@/lib/utils"
 
+/**
+ * A quiet note that logging in saves feedback. Plain muted text, not a lime
+ * box, so it doesn't look like a button or compete with the work (F16 in the
+ * 2026-12-06 critique). Not a link yet: there's no login to go to.
+ */
 export function ProfileNudge({
-  message = "To save all feedback log in",
+  message = "Log in to save this feedback",
+  className,
 }: {
   message?: string
+  className?: string
 }) {
   return (
-    // A standing hint, not an urgent message: role="note" instead of Alert's role="alert".
-    <Alert
-      role="note"
-      className="flex w-fit items-center gap-1.5 *:[svg]:translate-y-0 rounded-[10px] border-0 bg-action-primary/25 py-[7px] pr-3.5 pl-2.5 text-lime-700"
-    >
+    // A standing hint, not an urgent message.
+    <p role="note" className={cn("flex w-fit items-center gap-1.5 text-[13px] text-muted-foreground", className)}>
       <Icon name="info" />
-      <AlertDescription className="text-[13px] font-medium text-lime-700">{message}</AlertDescription>
-    </Alert>
+      {message}
+    </p>
   )
 }

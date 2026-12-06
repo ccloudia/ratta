@@ -6,7 +6,8 @@ export type ViewMode = "corrected" | "original"
 
 const OPTIONS: { value: ViewMode; label: string }[] = [
   { value: "corrected", label: "Corrected" },
-  { value: "original", label: "Original" },
+  // "As written", not "Original": "Original" is also a tone (F15).
+  { value: "original", label: "As written" },
 ]
 
 /** Not in Figma yet: switches the text sheet between the corrected text and the user's own. */

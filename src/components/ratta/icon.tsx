@@ -29,6 +29,7 @@ const ICONS = {
   "arrow-up": { icon: ArrowUpIcon, size: 18, sizeClass: "size-[18px]" },
   "arrow-left": { icon: ArrowLeftIcon, size: 16, sizeClass: "size-4" },
   check: { icon: CheckIcon, size: 14, sizeClass: "size-3.5" },
+  "check-16": { icon: CheckIcon, size: 16, sizeClass: "size-4" },
   info: { icon: InfoIcon, size: 14, sizeClass: "size-3.5" },
   /** The burgundy bullet in front of each feedback row. */
   dot: {

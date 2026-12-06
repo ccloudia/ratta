@@ -58,9 +58,9 @@ export function ResultsCard({
   return (
     <Card className="w-full max-w-[1040px] flex-1 gap-5 rounded-[28px] px-6 py-8 shadow-[0px_30px_70px_-16px_rgba(20,20,26,0.08),0px_6px_24px_0px_rgba(0,0,0,0.06)] overflow-visible ring-0 [--card-spacing:0px] sm:px-11 sm:py-9 has-data-[slot=card-footer]:pb-8 sm:has-data-[slot=card-footer]:pb-9">
       <CardHeader className="gap-1">
-        {/* The nudge sits on the back link's line, right-aligned with the
-            Feedback column. Negative margins keep it from making the line
-            taller, so the headline doesn't move when it appears. */}
+        {/* On wide screens the nudge sits on the back link's line, right-aligned
+            with the Feedback column. On phones it moves to the end of the
+            Feedback column instead, so it doesn't crowd the headline. */}
         <div className="flex items-center justify-between gap-3">
           <Button
             variant="ghost"
@@ -71,9 +71,7 @@ export function ResultsCard({
             New text
           </Button>
           {!notSwedish && !streaming && (
-            <div className="-my-2">
-              <ProfileNudge />
-            </div>
+            <ProfileNudge className="hidden lg:flex" />
           )}
         </div>
         <h1 className="text-[32px] leading-tight font-bold tracking-[-0.02em] text-foreground sm:text-[42px]">
@@ -131,6 +129,7 @@ export function ResultsCard({
             />
           )}
           {result.tip && !streaming && <TipCard body={result.tip} />}
+          {!notSwedish && !streaming && <ProfileNudge className="lg:hidden" />}
         </div>
       </CardContent>
 

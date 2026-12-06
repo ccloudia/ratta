@@ -2,22 +2,39 @@
 
 import { Icon } from "@/components/ratta/icon"
 import { Badge } from "@/components/ui/badge"
-import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectSeparator,
+  SelectTrigger,
+} from "@/components/ui/select"
 import type { Tone } from "@/lib/correction/types"
 import { cn } from "@/lib/utils"
 
-export const TONE_OPTIONS: { tone: Tone; label: string; requiresLogin?: boolean }[] = [
-  { tone: "original", label: "Original" },
-  { tone: "like-me", label: "Like me", requiresLogin: true },
-  { tone: "neutral", label: "Neutral" },
-  { tone: "warm", label: "Warm" },
-  { tone: "professional", label: "Professional" },
+/**
+ * Each tone with a one-line description in plain words (F10 in the
+ * 2026-12-06 critique); the descriptions follow TONE_INSTRUCTIONS in
+ * lib/correction/openai-correct.ts. "Like me" is last: it's locked until
+ * profiles exist.
+ */
+export const TONE_OPTIONS: {
+  tone: Tone
+  label: string
+  description: string
+  requiresLogin?: boolean
+}[] = [
+  { tone: "original", label: "Original", description: "Your own voice. Only mistakes are fixed" },
+  { tone: "neutral", label: "Neutral", description: "Plain, everyday Swedish" },
+  { tone: "warm", label: "Warm", description: "Friendly, as to a colleague you like" },
+  { tone: "professional", label: "Professional", description: "Polished, for work email" },
+  { tone: "like-me", label: "Like me", description: "Learns from your past texts", requiresLogin: true },
 ]
 
 type TonePickerProps = {
   value: Tone
   onChange: (tone: Tone) => void
-  /** `field`: "Tone: Original" on the writing screen. `chip`: "Change tone" on results. */
+  /** `field`: "Tone: Original" on the writing screen. `chip`: the smaller "Tone: Original" on results. */
   variant?: "field" | "chip"
   isLoggedIn?: boolean
   disabled?: boolean
@@ -50,7 +67,7 @@ export function TonePicker({
     >
       <SelectTrigger
         size={isField ? "default" : "sm"}
-        aria-label={isField ? `Tone: ${current?.label}` : "Change tone"}
+        aria-label={`Tone: ${current?.label}`}
         icon={
           <Icon
             name={isField ? "chevron-14" : "chevron"}
@@ -67,14 +84,9 @@ export function TonePicker({
         )}
       >
         <Icon name={isField ? "sliders-16" : "sliders"} />
-        {isField ? (
-          <>
-            <span className="font-medium text-muted-foreground">Tone:</span>
-            <span className="font-semibold text-foreground">{current?.label}</span>
-          </>
-        ) : (
-          <span>Change tone</span>
-        )}
+        {/* Both variants name the current tone (F3), so you can always see which one the suggestions use. */}
+        <span className="font-medium text-muted-foreground">Tone:</span>
+        <span className="font-semibold text-foreground">{current?.label}</span>
       </SelectTrigger>
 
       <SelectContent
@@ -82,11 +94,13 @@ export function TonePicker({
         align={isField ? "start" : "end"}
         sideOffset={6}
         alignItemWithTrigger={false}
-        className="w-60 rounded-[14px] border border-foreground/8 p-1.5 shadow-[0px_2px_6px_0px_rgba(0,0,0,0.06),0px_20px_44px_-8px_rgba(20,20,26,0.16)] ring-0"
+        className="w-72 rounded-[14px] border border-foreground/8 p-1.5 shadow-[0px_2px_6px_0px_rgba(0,0,0,0.06),0px_20px_44px_-8px_rgba(20,20,26,0.16)] ring-0"
       >
         {TONE_OPTIONS.map((option) => {
           const locked = option.requiresLogin && !isLoggedIn
-          return (
+          return [
+            // The locked tone sits apart, below a line.
+            option.requiresLogin && <SelectSeparator key={`${option.tone}-separator`} className="my-1" />,
             <SelectItem
               key={option.tone}
               value={option.tone}
@@ -94,16 +108,19 @@ export function TonePicker({
               indicator={<Icon name="check" />}
               trailing={
                 locked && (
-                  <Badge className="h-auto rounded-sm bg-action-primary/40 px-[7px] py-[3px] text-[11px] font-semibold text-lime-700">
-                    Log in
+                  <Badge className="h-auto rounded-sm bg-background px-[7px] py-[3px] text-[11px] font-semibold text-muted-foreground">
+                    Needs login
                   </Badge>
                 )
               }
-              className="cursor-pointer py-[9px] pr-10 pl-3 font-medium text-foreground not-last:mb-0.5 focus:bg-background focus:text-foreground not-data-[variant=destructive]:focus:**:text-inherit data-disabled:pointer-events-auto data-disabled:cursor-not-allowed data-disabled:opacity-100 data-highlighted:bg-background data-selected:bg-background data-selected:font-semibold"
+              className="cursor-pointer py-2 pr-10 pl-3 text-foreground not-last:mb-0.5 focus:bg-background focus:text-foreground not-data-[variant=destructive]:focus:**:text-inherit data-disabled:pointer-events-auto data-disabled:cursor-not-allowed data-disabled:opacity-100 data-highlighted:bg-background data-selected:bg-background"
             >
-              {option.label}
-            </SelectItem>
-          )
+              <span className="flex flex-col gap-0.5">
+                <span className={cn("font-medium", locked && "text-muted-foreground")}>{option.label}</span>
+                <span className="text-xs font-normal text-muted-foreground">{option.description}</span>
+              </span>
+            </SelectItem>,
+          ]
         })}
       </SelectContent>
     </Select>
