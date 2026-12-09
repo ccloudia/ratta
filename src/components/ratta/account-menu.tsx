@@ -17,6 +17,7 @@ export function AccountMenu({ email }: { email: string }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
+        data-logged-in
         aria-label="Account"
         className="flex size-10 cursor-pointer items-center justify-center rounded-full bg-surface-avatar text-brand outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
       >

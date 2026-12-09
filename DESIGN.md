@@ -194,7 +194,7 @@ The colors live in three layers in `src/app/globals.css`: **primitives** (`--col
 - **Tertiary Ink** (`ink-tertiary`, `text-text-tertiary`): placeholders and disabled text only.
 - **Page Paper** (`page-paper`, `bg-background`): the page behind everything; also the selected segment in toggles and the badge background in menus.
 - **Card White** (`card-white`, `bg-card`): the main cards, pills, the chat box and popovers.
-- **Sheet Paper** (`sheet-paper`, `bg-surface-sheet`): the results text sheet and the tip card. Not in Figma; the user's pick (2026-12-03).
+- **Sheet Paper** (`sheet-paper`, `bg-surface-sheet`): the results text sheet. Not in Figma; the user's pick (2026-12-03).
 - **Avatar Blush** (`bg-surface-avatar`, `#e6cacf`, Figma "Avatar" fill): the round account button, with a burgundy user icon.
 - **Sunken Paper** (`sunken-paper`, `bg-muted` / `bg-secondary`): secondary buttons and sunken areas.
 - **Border** (`border-default`, `border-border`) and **Strong Border** (`border-strong`, `border-input`): dividers, explanation-card outlines and input strokes.
@@ -234,7 +234,7 @@ The colors live in three layers in `src/app/globals.css`: **primitives** (`--col
 - **Card padding:** 56px top/bottom × 60px sides on desktop (`sm:px-[60px] sm:py-14`), 32 × 24px on phones. The results card is a little tighter (36 × 44px). Vertical gaps inside: 28px in the writing card, 20px in the results card.
 - **Results layout:** from `lg` (1024px) the text sheet and a 340px Feedback column sit side by side, 32px apart, split by a vertical separator and aligned at the top. Below `lg` they stack, sheet first.
 - **Header:** the wordmark left, the account pill right, 48px side padding on desktop (24px on phones) and 32px from the top.
-- **Chat box:** max 620px wide, centred, sticky 24px from the bottom of the results card.
+- **Chat box:** the full width of the results card, sticky 24px from the bottom of the results card.
 - **Background art** is `fixed`, decorative (`aria-hidden`), and scales with the viewport as a unit: a print disc bottom-right on the writing screen, an offset-print strip on the right and a faded print-text scan on the left on results.
 - **Touch:** on coarse pointers (`pointer-coarse:`), small text buttons and toggles grow to at least 36–44px tall without changing their look; keyboard hints (⌘ ↵) are hidden.
 - Common spacing steps: 8, 12, 16, 20, 28, 32px.
@@ -263,7 +263,7 @@ Soft, calm, and only one of them loud.
 - **Primary CTA** (`<Button size="cta">`): lime fill, ink text, bold 14px, 44px tall, 12px corners, 22px side padding. Hover goes one lime step lighter; pressing nudges it down 1px. Used once per screen. Can carry a `<Spinner>` and a quiet ⌘ ↵ hint at 55% opacity.
 - **Ghost pill** (header "Log in" / "Log out"): white card fill, ink text, semibold, 10 × 18px padding, 12px corners. Hover only fades the white slightly (`hover:bg-card/80`); it does not turn lime like other ghost buttons.
 - **Ghost** (`variant="ghost"`): no fill; hover in Highlighter Lime. Small ghost buttons (`size="sm"`) carry the per-suggestion actions "Keep mine" and "Undo" (13px).
-- **Copy** (`CopyButton`): a ghost button with the copy icon and a 13px semibold "Copy" label that switches to a check and "Copied". Text links like "New text" and "Edit this text" are ghost buttons with no padding, in secondary ink, turning ink on hover.
+- **Copy** (`CopyButton`): a ghost button with the copy icon and a 13px semibold "Copy" label that switches to a check and "Copied". Text links like "← Back" are ghost buttons with no padding, in secondary ink, turning ink on hover.
 - **Send** (chat): a 40px ink circle-ish button (20px corners) with a white arrow-up icon. The only white-on-dark element.
 - **Outline / Secondary**: shadcn defaults mapped to tokens; used sparingly ("Back to log in" after sign-up).
 - **Focus:** every button shows a 3px focus ring in burgundy at 50% (`focus-visible:ring-3 ring-ring/50`). Disabled is 50% opacity with a not-allowed cursor.
@@ -271,13 +271,13 @@ Soft, calm, and only one of them loud.
 ### Cards / Containers
 - **Main card** (writing, results, login): Card White, 28px corners, Card float shadow, no ring or border.
 - **Text sheet** (`SuggestionView`): Sheet Paper, 18px corners, 20 × 24px padding, a small toolbar row on top (view toggle left, Copy right).
-- **Tip card**: Sheet Paper, 14px corners, 14 × 16px padding, a burgundy uppercase "TIP" label over 13px text.
+- **Tip card**: a soft lime tint (`bg-surface-highlight/60`, no border; user's call 2026-12-09, so it doesn't match the text sheet), 14px corners, 14 × 16px padding, a burgundy uppercase "TIP" label over 13px text.
 - **Explanation card**: Card White with a 1px border, 14px corners, 14 × 16px padding. Title is "old → new" (old in secondary ink with a burgundy strikethrough, new in Replacement Olive), then the explanation, then an italic Swedish example, then the Keep / Undo actions.
 
 ### Inputs / Fields
 - **Writing editor** (`TextEditor`): borderless, transparent, 16px / 1.75 text, a custom 3px lime caret that blinks while focused and dims to 40% when not.
 - **Form fields** (login, shadcn `<Input>`): 44px tall, 12px corners, 14px side padding, 15px text, strong-border stroke, burgundy focus ring; only the field in error turns red. The password field has an eye toggle inside on the right.
-- **Chat box**: white, 20px corners, border, Chat lift shadow. On focus the border turns lime with a 3px lime ring at 40%.
+- **Chat box**: white, 20px corners, a 1px lime border at 80% (`border-action-primary/80`), Chat lift shadow. On focus the border turns lime with a 3px lime ring at 40%.
 
 ### Highlights in the text
 The signature of the product. A changed word is an inline ghost button that flows like text:
@@ -298,14 +298,14 @@ The signature of the product. A changed word is an inline ghost button that flow
 - **Tabs** ("To practise" / "Done"): text links with a count badge, the current one underlined 2px in ink, on a 10%-ink hairline. No rounded corners on underlined tabs.
 - **Practise box**: "N cards to practise", a progress bar and a round arrow button.
 - **Cards**: `rounded-[18px]`, white, a 6%-ink hairline, in an auto-fill grid (min 260px). The sentence shows the new words as a burgundy-on-10%-burgundy mark; "You wrote: …" and the date sit below in 12px secondary ink.
-- **Empty state**: no container, no button, no background art. The `PaperCorrection` illustration (white rounded sheets, a burgundy marker stroke, a lime highlighter patch and dark pen streaks that draw on), then "No cards yet" (24px bold) and one secondary-ink line.
+- **Empty state**: no container, no button, no background art. The `PaperCorrection` illustration (white rounded sheets, a burgundy marker stroke, a lime highlighter patch and dark pen streaks that draw on), then "No cards yet" (24px bold) and one secondary-ink line. An empty **Done** tab uses the same block with `done`: a lime marker tick draws on last, "Nothing practised yet".
 
 ### Feedback list
 An accordion of rows, 14px medium ink, each showing "old → new" in 13px semibold. Rows fade and slide up 4px into place (300ms) as they stream in. Opening a row shows its explanation card.
 
 ### Messages and notes
 - **Errors** are plain red text (`<Alert variant="destructive">` with its box removed: no border, background or padding), placed right under the thing that failed. No toasts or boxed banners for form or request errors.
-- **Standing notes** ("Log in to save this feedback"): 13px secondary ink with a 14px info icon, `role="note"`. A hint, never an alert.
+- **Standing notes** ("Log in to save this feedback"): 13px secondary ink with a 14px info icon, `role="note"`. A hint, never an alert. Hidden when logged in (it checks for the account menu's `data-logged-in`).
 - **Waiting:** a small `<Spinner>` next to secondary-ink text ("Checking your text…"), or inside the CTA while it works.
 
 ### Icons

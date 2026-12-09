@@ -65,26 +65,16 @@ export function ResultsCard({
             with the Feedback column. On phones it moves to the end of the
             Feedback column instead, so it doesn't crowd the headline. */}
         <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-4">
-            <Button
-              variant="ghost"
-              onClick={onBack}
-              className="h-auto w-fit cursor-pointer gap-2 rounded-sm p-0 font-medium pointer-coarse:-my-3 pointer-coarse:py-3 text-muted-foreground hover:bg-transparent hover:text-foreground"
-            >
-              <Icon name="arrow-left" />
-              New text
-            </Button>
-            {/* F21: change one more word in the corrected text, then correct it again. */}
-            {hasChanges && !streaming && !notSwedish && (
-              <Button
-                variant="ghost"
-                onClick={onEdit}
-                className="h-auto w-fit cursor-pointer rounded-sm p-0 font-medium pointer-coarse:-my-3 pointer-coarse:py-3 text-muted-foreground hover:bg-transparent hover:text-foreground"
-              >
-                Edit this text
-              </Button>
-            )}
-          </div>
+          {/* Back to the editor with the corrected text (Keep mine choices
+              included); while checking, back to the text as written. */}
+          <Button
+            variant="ghost"
+            onClick={streaming ? onBack : onEdit}
+            className="h-auto w-fit cursor-pointer gap-2 rounded-sm p-0 font-medium pointer-coarse:-my-3 pointer-coarse:py-3 text-muted-foreground hover:bg-transparent hover:text-foreground"
+          >
+            <Icon name="arrow-left" />
+            Back
+          </Button>
           {/* No feedback to save when nothing changed, so no note then either. */}
           {!notSwedish && !streaming && hasChanges && (
             <ProfileNudge className="hidden lg:flex" />

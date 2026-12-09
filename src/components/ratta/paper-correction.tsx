@@ -6,7 +6,7 @@
  * texture. The rough ink is an SVG filter; the marks draw on with ink-draw
  * (globals.css),
  * burgundy first, then lime, then the dark streaks. Reduced motion shows it
- * finished.
+ * finished. `done` adds a lime marker tick, drawn last (the Done tab).
  */
 import type { CSSProperties } from "react"
 
@@ -25,7 +25,10 @@ const MARKS: Array<Stroke> = [
   { d: "M150 95.6 C160 95 168 94.6 177 94.4", color: "var(--text-primary)", width: 0.7, delay: 1.55, duration: 0.35, opacity: 0.7 },
 ]
 
-export function PaperCorrection({ className }: { className?: string }) {
+// A quick lime marker tick on the lower right of the front sheet, as thick as a highlighter.
+const TICK: Stroke = { d: "M171 163 C176 169 180 175 184 180 C192 165 202 151 215 139", color: "var(--action-primary)", width: 4.5, delay: 1.9, duration: 0.5 }
+
+export function PaperCorrection({ className, done = false }: { className?: string; done?: boolean }) {
   return (
     <svg viewBox="0 0 270 240" aria-hidden className={className}>
       <defs>
@@ -57,12 +60,13 @@ export function PaperCorrection({ className }: { className?: string }) {
             key={i}
             d={mark.d}
             pathLength={1}
+          strokeDasharray={1}
             fill="none"
             stroke={mark.color}
             strokeWidth={mark.width}
             strokeLinecap={mark.blend ? "butt" : "round"}
             opacity={mark.opacity}
-            className="animate-ink-draw [stroke-dasharray:1] motion-reduce:animate-none"
+            className="animate-ink-draw motion-reduce:animate-none"
             style={
               {
                 animationDelay: `${mark.delay}s`,
@@ -73,6 +77,21 @@ export function PaperCorrection({ className }: { className?: string }) {
           />
         ))}
       </g>
+      {done && (
+        <path
+          d={TICK.d}
+          pathLength={1}
+          strokeDasharray={1}
+          fill="none"
+          stroke={TICK.color}
+          strokeWidth={TICK.width}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          filter="url(#marker-rough)"
+          className="animate-ink-draw motion-reduce:animate-none"
+          style={{ animationDelay: `${TICK.delay}s`, animationDuration: `${TICK.duration}s` }}
+        />
+      )}
     </svg>
   )
 }

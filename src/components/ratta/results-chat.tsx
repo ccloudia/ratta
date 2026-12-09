@@ -112,7 +112,7 @@ export function ResultsChat({
     // its content since 2026-12-06, F7). Sticky, so on a long page it stays
     // at the bottom of the screen while the card scrolls under it, and comes
     // to rest inside the card at the end.
-    <div hidden={hidden} className="sticky bottom-6 z-10 mx-auto w-full max-w-[620px] pt-4">
+    <div hidden={hidden} className="sticky bottom-6 z-10 w-full pt-4">
       <form
         aria-busy={thinking}
         onSubmit={(event) => {
@@ -122,7 +122,7 @@ export function ResultsChat({
       >
         {/* InputGroup dims itself when anything inside is disabled; here only
             the send button and tone chip are, so the bar keeps its look. */}
-        <InputGroup className="h-auto gap-2 has-disabled:bg-card has-disabled:opacity-100 dark:has-disabled:bg-card rounded-[20px] border-border bg-card py-2 pr-2 pl-5 drop-shadow-[0px_6px_10px_rgba(0,0,0,0.06)] transition-shadow focus-within:border-action-primary focus-within:ring-3 focus-within:ring-action-primary/40 has-[[data-slot=input-group-control]:focus-visible]:border-action-primary has-[[data-slot=input-group-control]:focus-visible]:ring-action-primary/40 dark:bg-card">
+        <InputGroup className="h-auto gap-2 has-disabled:bg-card has-disabled:opacity-100 dark:has-disabled:bg-card rounded-[20px] border-action-primary/80 bg-card py-2 pr-2 pl-5 drop-shadow-[0px_6px_10px_rgba(0,0,0,0.06)] transition-shadow focus-within:border-action-primary focus-within:ring-3 focus-within:ring-action-primary/40 has-[[data-slot=input-group-control]:focus-visible]:border-action-primary has-[[data-slot=input-group-control]:focus-visible]:ring-action-primary/40 dark:bg-card">
           <Label htmlFor={inputId} className="sr-only">
             Write something new
           </Label>

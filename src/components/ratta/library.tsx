@@ -135,14 +135,20 @@ function Card({ card }: { card: LibraryCard }) {
 }
 
 /** Shown until the first card exists: old paper with a corrected line of type, and one line, no box and no button. */
-function NoCardsYet() {
+function NoCardsYet({
+  done = false,
+  title = "No cards yet",
+  body = "Once you have corrections, they’ll appear here.",
+}: {
+  done?: boolean
+  title?: string
+  body?: string
+}) {
   return (
     <div data-empty-library className="flex flex-col items-center gap-2 pt-6 pb-10 text-center">
-      <PaperCorrection className="mb-2 w-[200px] sm:w-[240px]" />
-      <h2 className="text-2xl leading-tight font-bold tracking-[-0.02em] text-foreground">No cards yet</h2>
-      <p className="max-w-[380px] text-[15px] leading-6 text-muted-foreground">
-        Once you have corrections, they’ll appear here.
-      </p>
+      <PaperCorrection done={done} className="mb-2 w-[200px] sm:w-[240px]" />
+      <h2 className="text-2xl leading-tight font-bold tracking-[-0.02em] text-foreground">{title}</h2>
+      <p className="max-w-[380px] text-[15px] leading-6 text-muted-foreground">{body}</p>
     </div>
   )
 }
@@ -150,7 +156,7 @@ function NoCardsYet() {
 /** One tab is empty but the library isn't. */
 function EmptyTab({ tab }: { tab: LibraryTab }) {
   if (tab === "done") {
-    return <p className="py-6 text-[15px] text-muted-foreground">Nothing here yet. Cards move here once you’ve practised them.</p>
+    return <NoCardsYet done title="Nothing practised yet" body="Cards move here once you’ve practised them." />
   }
   return (
     <p className="py-6 text-[15px] text-muted-foreground">

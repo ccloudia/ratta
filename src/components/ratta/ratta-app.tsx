@@ -16,7 +16,7 @@ export function RattaApp({ header }: { header: ReactNode }) {
   const showResults = correction.phase === "results" && shown
 
   return (
-    <div className="relative isolate flex min-h-dvh flex-1 flex-col">
+    <div className="group/app relative isolate flex min-h-dvh flex-1 flex-col">
       {/* Same art on both screens (user's call, 2026-12-01). The Figma
           "Resultat – Chat" art is still available as variant="results". */}
       <BackgroundArt />

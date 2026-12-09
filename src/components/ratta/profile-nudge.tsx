@@ -15,7 +15,8 @@ export function ProfileNudge({
 }) {
   return (
     // A standing hint, not an urgent message.
-    <p role="note" className={cn("flex w-fit items-center gap-1.5 text-[13px] text-muted-foreground", className)}>
+    // Hidden when logged in: the header then holds the account menu (`data-logged-in`).
+    <p role="note" className={cn("flex w-fit items-center gap-1.5 text-[13px] text-muted-foreground", className, "group-has-data-logged-in/app:hidden!")}>
       <Icon name="info" />
       {message}
     </p>
