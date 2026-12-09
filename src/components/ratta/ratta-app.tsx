@@ -1,13 +1,15 @@
 "use client"
 
+import type { ReactNode } from "react"
+
 import { BackgroundArt } from "@/components/ratta/background-art"
 import { ResultsCard } from "@/components/ratta/results-card"
-import { SiteHeader } from "@/components/ratta/site-header"
 import { WritingCard } from "@/components/ratta/writing-card"
 import { useCorrection } from "@/hooks/use-correction"
 import { cn } from "@/lib/utils"
 
-export function RattaApp() {
+/** `header` is the SiteHeader, rendered on the server (it reads the login session). */
+export function RattaApp({ header }: { header: ReactNode }) {
   const correction = useCorrection()
   // While a correction streams in, show it; otherwise the last complete one.
   const shown = correction.draft ?? correction.result
@@ -18,7 +20,7 @@ export function RattaApp() {
       {/* Same art on both screens (user's call, 2026-12-01). The Figma
           "Resultat – Chat" art is still available as variant="results". */}
       <BackgroundArt />
-      <SiteHeader />
+      {header}
       <main
         className={cn(
           "relative z-10 flex flex-1 justify-center px-4 pt-8 pb-16 sm:px-6",

@@ -1,17 +1,32 @@
 # Rätta: handoff
 
-_Last updated 2026-12-06._
+_Last updated 2026-12-08._
 
 Rätta helps people sound like themselves in Swedish. You write a text and get suggestions for more natural phrasing, an explanation for each one. Every suggestion is applied unless you choose to keep your own words.
 
-**Status (end of 2026-12-01):** the core flow works end to end (write → correct → review → copy) on the real model. `/api/correct` calls OpenAI (`gpt-6.2-astra`) when `OPENAI_API_KEY` is set and the pattern-based mock otherwise, and streams suggestions in as they're ready. The results card has a chat box backed by the same model (2026-12-03): it takes a new text (optionally with a tone) or a tone change; anything else gets a "for now I can…" reply. No auth, no rate limiting, no tests. The project is in git (local only, no remote); the chat box was committed on 2026-12-06. `tsc` and `eslint` pass.
+**Status (end of 2026-12-01):** the core flow works end to end (write → correct → review → copy) on the real model. `/api/correct` calls OpenAI (`gpt-6.2-astra`) when `OPENAI_API_KEY` is set and the pattern-based mock otherwise, and streams suggestions in as they're ready. The results card has a chat box backed by the same model (2026-12-03): it takes a new text (optionally with a tone) or a tone change; anything else gets a "for now I can…" reply. No auth, no rate limiting, no tests. The project is in git, pushed to the private GitHub repo https://github.com/ccloudia/ratta (since 2026-12-09); the chat box was committed on 2026-12-06. `tsc` and `eslint` pass.
 
 ## Start here tomorrow
 
-1. **OpenAI key:** the user decided (2026-12-03) to keep the current key, even though it was pasted into a chat on 2026-12-01. Don't bring up rotating it again.
-2. **Commit before bigger changes** so there's something to roll back to. `.env.local` and `.playwright-mcp/` are ignored.
-3. **Open a browser and run the sample text** (below) to confirm everything still works after the restart: rows stream in from about 4 s, done at about 9 s.
-4. Then pick from **Next steps**. The open decisions are whether the chat box should get a real model (next step 3) and how to protect the route before anyone else uses it (next step 2).
+1. **Login (batch 1) is built but NOT committed** (2026-12-08). The user hasn't reviewed it yet. Show `/login` and the header first, then commit as one batch ("Add email + password login with Supabase"). Files: `src/lib/supabase/server.ts`, `src/lib/auth.ts`, `src/proxy.ts`, `src/app/login/{page,actions,rules}.ts(x)`, `src/app/auth/confirm/route.ts`, `src/components/ratta/auth-form.tsx`; changed: `site-header.tsx` (now a server component, passed into `RattaApp` as `header` from `page.tsx`), `ratta-app.tsx`, `icon.tsx` (eye icons), `package.json` (`@supabase/ssr`, `@supabase/supabase-js`).
+2. **Supabase is set up** (2026-12-09, via the CLI): project `ratta` (ref `pchkctkdayzvjpfqclvn`, eu-north-1, org "Product Lab AI"). URL, publishable key and DB password are in `.env.local`. Auth settings live in `supabase/config.toml` (Site URL, redirect `/auth/confirm`, min password 8; email confirmation on) and are applied with `supabase config push --remote=pchkctkdayzvjpfqclvn --yes` (run `supabase config diff` first). Still to do: test a real sign-up, email confirmation, log in and log out together.
+3. **OpenAI key:** the user decided (2026-12-03) to keep the current key, even though it was pasted into a chat on 2026-12-01. Don't bring up rotating it again.
+4. Then continue the login plan (see **Login** below).
+
+## Login (started 2026-12-08)
+
+User's choices: **Supabase**, **email + password** (Supabase stores only a hash). The app keeps working logged out; login unlocks "Like me" and saved feedback. No Figma design exists for login: `/login` reuses the writing card's look (rounded-[28px] card, same background art, lime CTA).
+
+- Without the Supabase keys, the app behaves as before and the form says "Login isn't set up yet".
+- `getCurrentUser()` (`src/lib/auth.ts`) is the only session read; it uses `getClaims()`. Cache Components is on, so anything calling it must sit inside `<Suspense>` (the header's account slot does, with an invisible placeholder the size of the button).
+- `/auth/confirm` handles both `?code=` (Supabase's default email) and `?token_hash=&type=`.
+- Checked 2026-12-08 at desktop size without keys: layout, mode switch, short-password error (only the password field turns red), keys-missing message, home header. `tsc`, `eslint`, `next build` pass.
+
+Planned batches, each shown before committing:
+1. ~~Login page, header Log in / Log out~~ (built, uncommitted)
+2. **Forgot password** (needed now that there are passwords), then wire the logged-in state into the app: "Like me" unlocked, the "Log in to save this feedback" note as a link to `/login` (or hidden when logged in)
+3. Usage limits on `/api/correct` and `/api/chat` (stricter when logged out)
+4. "Like me" profiles and saved feedback (needs tables + row-level security in Supabase, and design decisions)
 
 ## Run it
 
@@ -116,7 +131,7 @@ Paste this to see all four mock corrections:
 2. **Protect the route before deploying.** `/api/correct` is open: anyone who finds it can spend API credit. Add rate limiting (per IP or per session) and/or require login.
 3. **Chat box: UI polish next** (decided 2026-12-03), then rate limiting (step 2) on both `/api/correct` and `/api/chat`. The chat answers no questions about corrections yet (out of scope for now).
 4. **An eval set** of learner texts with expected corrections, so prompt changes can be measured instead of eyeballed.
-5. **Auth.** "Log in", the "Like me" tone (locked behind login) and the profile nudge are all non-functional.
+5. **Auth.** In progress: see **Login** above.
 6. **Figma is behind the code.** These states have no design yet:
    - The explanation card and Keep mine / undo
    - The Corrected/Original switch and the highlighted, clickable words in the Original view

@@ -4,6 +4,8 @@ import {
   CheckIcon,
   ChevronDownIcon,
   CopyIcon,
+  EyeIcon,
+  EyeOffIcon,
   InfoIcon,
   SlidersHorizontalIcon,
   type LucideIcon,
@@ -30,6 +32,8 @@ const ICONS = {
   check: { icon: CheckIcon, size: 14, sizeClass: "size-3.5" },
   "check-16": { icon: CheckIcon, size: 16, sizeClass: "size-4" },
   info: { icon: InfoIcon, size: 14, sizeClass: "size-3.5" },
+  eye: { icon: EyeIcon, size: 16, sizeClass: "size-4" },
+  "eye-off": { icon: EyeOffIcon, size: 16, sizeClass: "size-4" },
 } satisfies Record<
   string,
   { icon: LucideIcon; size: number; sizeClass: string }

@@ -1,0 +1,108 @@
+"use server"
+
+import { headers } from "next/headers"
+import { redirect } from "next/navigation"
+
+import { createSupabaseServerClient } from "@/lib/supabase/server"
+
+import { MIN_PASSWORD_LENGTH } from "./rules"
+
+export type AuthFormState =
+  | {
+      error?: string
+      /** Which field(s) the error is about; left out for errors that aren't about the input. */
+      field?: "email" | "password" | "both"
+      /** Shown instead of the form, e.g. "check your email". */
+      notice?: string
+      /** Sent back so the field keeps what was typed after an error. */
+      email?: string
+    }
+  | undefined
+
+const NOT_CONFIGURED = "Login isn’t set up yet: the Supabase keys are missing from .env.local."
+
+function readCredentials(formData: FormData) {
+  const email = String(formData.get("email") ?? "").trim()
+  const password = String(formData.get("password") ?? "")
+  return { email, password }
+}
+
+function validate(email: string, password: string, isSignUp: boolean): AuthFormState | null {
+  if (!email) return { error: "Enter your email.", field: "email" }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+    return { error: "That doesn’t look like an email address.", field: "email" }
+  if (!password) return { error: "Enter a password.", field: "password", email }
+  if (isSignUp && password.length < MIN_PASSWORD_LENGTH)
+    return { error: `Use at least ${MIN_PASSWORD_LENGTH} characters for your password.`, field: "password", email }
+  return null
+}
+
+/** Supabase's messages, in Rätta's voice. Anything unknown gets a calm generic line. */
+function friendlyError(code: string | undefined, message: string): AuthFormState {
+  switch (code) {
+    case "invalid_credentials":
+      return { error: "That email and password don’t match.", field: "both" }
+    case "email_not_confirmed":
+      return { error: "Confirm your email first: the link is in your inbox." }
+    case "user_already_exists":
+    case "email_exists":
+      return { error: "There’s already an account with this email. Log in instead.", field: "email" }
+    case "weak_password":
+      return { error: message || "Choose a stronger password.", field: "password" }
+    case "over_request_rate_limit":
+    case "over_email_send_rate_limit":
+      return { error: "Too many tries. Wait a minute and try again." }
+    default:
+      return { error: "Something went wrong. Try again in a moment." }
+  }
+}
+
+export async function logIn(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
+  const { email, password } = readCredentials(formData)
+  const invalid = validate(email, password, false)
+  if (invalid) return { ...invalid, email }
+
+  const supabase = await createSupabaseServerClient()
+  if (!supabase) return { error: NOT_CONFIGURED, email }
+
+  const { error } = await supabase.auth.signInWithPassword({ email, password })
+  if (error) return { ...friendlyError(error.code, error.message), email }
+
+  redirect("/")
+}
+
+export async function signUp(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
+  const { email, password } = readCredentials(formData)
+  const invalid = validate(email, password, true)
+  if (invalid) return { ...invalid, email }
+
+  const supabase = await createSupabaseServerClient()
+  if (!supabase) return { error: NOT_CONFIGURED, email }
+
+  // The confirmation link brings people back to this site.
+  const h = await headers()
+  const origin = h.get("origin") ?? `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}`
+
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: { emailRedirectTo: `${origin}/auth/confirm` },
+  })
+  if (error) return { ...friendlyError(error.code, error.message), email }
+
+  // With email confirmation off in Supabase, the account is ready right away.
+  if (data.session) redirect("/")
+
+  // Supabase gives the same answer whether or not the email already has an
+  // account, so nobody can use this form to find out who's signed up.
+  return {
+    notice: `We’ve sent a link to ${email}. Open it to confirm your email, then you’re in.`,
+    email,
+  }
+}
+
+export async function logOut() {
+  const supabase = await createSupabaseServerClient()
+  await supabase?.auth.signOut()
+  redirect("/")
+}
