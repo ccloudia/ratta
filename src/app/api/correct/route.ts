@@ -9,6 +9,7 @@ import {
   type Suggestion,
   type Tone,
 } from "@/lib/correction/types"
+import { libraryWriter } from "@/lib/library"
 import { openaiKey } from "@/lib/openai/client"
 
 // A correction usually takes 8–10 s; leave room for a slow one.
@@ -50,6 +51,8 @@ export async function POST(request: Request) {
   const input = text.normalize("NFC")
   const apiKey = openaiKey()
   const encoder = new TextEncoder()
+  // Logged in: each change is also saved to My library once the result is sent.
+  const saveToLibrary = await libraryWriter()
 
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
@@ -70,6 +73,7 @@ export async function POST(request: Request) {
             })
           : await streamMock(input, tone as Tone, onSuggestion)
         send({ type: "done", result })
+        await saveToLibrary?.(result)
       } catch (error) {
         if (!request.signal.aborted) send({ type: "error", error: userMessage(error) })
       } finally {

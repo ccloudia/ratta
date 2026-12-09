@@ -195,6 +195,7 @@ The colors live in three layers in `src/app/globals.css`: **primitives** (`--col
 - **Page Paper** (`page-paper`, `bg-background`): the page behind everything; also the selected segment in toggles and the badge background in menus.
 - **Card White** (`card-white`, `bg-card`): the main cards, pills, the chat box and popovers.
 - **Sheet Paper** (`sheet-paper`, `bg-surface-sheet`): the results text sheet and the tip card. Not in Figma; the user's pick (2026-12-03).
+- **Avatar Blush** (`bg-surface-avatar`, `#e6cacf`, Figma "Avatar" fill): the round account button, with a burgundy user icon.
 - **Sunken Paper** (`sunken-paper`, `bg-muted` / `bg-secondary`): secondary buttons and sunken areas.
 - **Border** (`border-default`, `border-border`) and **Strong Border** (`border-strong`, `border-input`): dividers, explanation-card outlines and input strokes.
 
@@ -289,6 +290,16 @@ The signature of the product. A changed word is an inline ghost button that flow
 - **View toggle** (Corrected / Original): a 26px segmented control, 15%-ink border, white track, 12px semibold; the pressed segment takes Page Paper.
 - **Tone picker**: a "Tone: Neutral" trigger (label in secondary ink, value in semibold ink) with a chevron that turns on open; the menu is a 14px-corner popover with the Popover shadow, each option a name plus a one-line description. Options that need an account show a small "Needs login" badge (11px semibold on Page Paper) and stay visible but unselectable.
 
+### Logged-in header
+- **Section tabs** (Correct / Learn / Personalize): a white pill (`rounded-xl`, 4px padding, soft card shadow) centred in the header; each tab is 14px, `rounded-[9px]`. The current one is filled ink with paper text (`aria-current="page"`); the others are secondary ink, ink on hover. Below `sm` the pill drops to its own row under the wordmark.
+- **Account**: a 40px Avatar Blush circle on the right; its menu shows the email and "Log out".
+
+### My library
+- **Tabs** ("To practise" / "Done"): text links with a count badge, the current one underlined 2px in ink, on a 10%-ink hairline. No rounded corners on underlined tabs.
+- **Practise box**: "N cards to practise", a progress bar and a round arrow button.
+- **Cards**: `rounded-[18px]`, white, a 6%-ink hairline, in an auto-fill grid (min 260px). The sentence shows the new words as a burgundy-on-10%-burgundy mark; "You wrote: …" and the date sit below in 12px secondary ink.
+- **Empty state**: no container, no button, no background art. The `PaperCorrection` illustration (white rounded sheets, a burgundy marker stroke, a lime highlighter patch and dark pen streaks that draw on), then "No cards yet" (24px bold) and one secondary-ink line.
+
 ### Feedback list
 An accordion of rows, 14px medium ink, each showing "old → new" in 13px semibold. Rows fade and slide up 4px into place (300ms) as they stream in. Opening a row shows its explanation card.
 
@@ -301,7 +312,7 @@ An accordion of rows, 14px medium ink, each showing "old → new" in 13px semibo
 Every icon is a Lucide icon through `<Icon name="…" />` (`src/components/ratta/icon.tsx`), never a Figma SVG or another set. Sizes are 12–18px to match Figma, stroke 2, colour from the surrounding text. To add one, add an entry to the `ICONS` map with its Figma size.
 
 ### Motion
-Motion is only ever a fade or a small settle: rows fade and slide 4px (300ms), highlights fade in (700ms), the chevron rotates, the CTA nudges 1px when pressed. Every animation has a `motion-reduce:` fallback that turns it off.
+Motion is only ever a fade or a small settle: rows fade and slide 4px (300ms), highlights fade in (700ms), the chevron rotates, the CTA nudges 1px when pressed. The one exception is the empty-state illustration, whose strokes draw on (`animate-ink-draw`, 0.6s, staggered) like a pen, once. Every animation has a `motion-reduce:` fallback that turns it off.
 
 ## Do's and Don'ts
 

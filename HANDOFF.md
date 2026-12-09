@@ -1,17 +1,18 @@
 # Rätta: handoff
 
-_Last updated 2026-12-08._
+_Last updated 2026-12-09._
 
 Rätta helps people sound like themselves in Swedish. You write a text and get suggestions for more natural phrasing, an explanation for each one. Every suggestion is applied unless you choose to keep your own words.
 
-**Status (end of 2026-12-01):** the core flow works end to end (write → correct → review → copy) on the real model. `/api/correct` calls OpenAI (`gpt-6.2-astra`) when `OPENAI_API_KEY` is set and the pattern-based mock otherwise, and streams suggestions in as they're ready. The results card has a chat box backed by the same model (2026-12-03): it takes a new text (optionally with a tone) or a tone change; anything else gets a "for now I can…" reply. No auth, no rate limiting, no tests. The project is in git, pushed to the private GitHub repo https://github.com/ccloudia/ratta (since 2026-12-09); the chat box was committed on 2026-12-06. `tsc` and `eslint` pass.
+**Status (end of 2026-12-01):** the core flow works end to end (write → correct → review → copy) on the real model. `/api/correct` calls OpenAI (`gpt-6.2-astra`) when `OPENAI_API_KEY` is set and the pattern-based mock otherwise, and streams suggestions in as they're ready. The results card has a chat box backed by the same model (2026-12-03): it takes a new text (optionally with a tone) or a tone change; anything else gets a "for now I can…" reply. Email + password login (Supabase) since 2026-12-09, with saved changes in My library. No rate limiting, no tests. The project is in git, pushed to the private GitHub repo https://github.com/ccloudia/ratta (since 2026-12-09); the chat box was committed on 2026-12-06. `tsc` and `eslint` pass.
 
 ## Start here tomorrow
 
-1. **Login (batch 1) is built but NOT committed** (2026-12-08). The user hasn't reviewed it yet. Show `/login` and the header first, then commit as one batch ("Add email + password login with Supabase"). Files: `src/lib/supabase/server.ts`, `src/lib/auth.ts`, `src/proxy.ts`, `src/app/login/{page,actions,rules}.ts(x)`, `src/app/auth/confirm/route.ts`, `src/components/ratta/auth-form.tsx`; changed: `site-header.tsx` (now a server component, passed into `RattaApp` as `header` from `page.tsx`), `ratta-app.tsx`, `icon.tsx` (eye icons), `package.json` (`@supabase/ssr`, `@supabase/supabase-js`).
-2. **Supabase is set up** (2026-12-09, via the CLI): project `ratta` (ref `pchkctkdayzvjpfqclvn`, eu-north-1, org "Product Lab AI"). URL, publishable key and DB password are in `.env.local`. Auth settings live in `supabase/config.toml` (Site URL, redirect `/auth/confirm`, min password 8; email confirmation on) and are applied with `supabase config push --remote=pchkctkdayzvjpfqclvn --yes` (run `supabase config diff` first). Still to do: test a real sign-up, email confirmation, log in and log out together.
-3. **OpenAI key:** the user decided (2026-12-03) to keep the current key, even though it was pasted into a chat on 2026-12-01. Don't bring up rotating it again.
-4. Then continue the login plan (see **Login** below).
+1. **Logged in, the app is now three sections** (2026-12-09, committed): the header has **Correct / Learn / Personalize** pill tabs and an avatar menu (email + Log out). Correct is the home page. **Learn is "My library"**: every change from a logged-in correction is saved (tone-only `style` changes excluded) and shown as a card. **Personalize** is a "Coming soon" page.
+2. **Supabase is set up** (2026-12-09, via the CLI): project `ratta` (ref `pchkctkdayzvjpfqclvn`, eu-north-1, org "Product Lab AI"). URL, publishable key and DB password are in `.env.local`. Auth settings live in `supabase/config.toml` and are applied with `supabase config push --remote=pchkctkdayzvjpfqclvn --yes` (run `supabase config diff` first). Tables live in `supabase/migrations/`, applied with `supabase db push --remote=pchkctkdayzvjpfqclvn -p "$SUPABASE_DB_PASSWORD" --yes` (add `--dry-run` first). The user tested sign-up, email confirmation, log in and log out on 2026-12-09.
+3. **Not yet seen with real cards:** the library's filled state (tabs, practise box, cards) was built but only the empty state was checked in the browser. Correct a text while logged in, then open Learn.
+4. **OpenAI key:** the user decided (2026-12-03) to keep the current key, even though it was pasted into a chat on 2026-12-01. Don't bring up rotating it again.
+5. Then continue the plan (see **Login** below).
 
 ## Login (started 2026-12-08)
 
@@ -23,10 +24,12 @@ User's choices: **Supabase**, **email + password** (Supabase stores only a hash)
 - Checked 2026-12-08 at desktop size without keys: layout, mode switch, short-password error (only the password field turns red), keys-missing message, home header. `tsc`, `eslint`, `next build` pass.
 
 Planned batches, each shown before committing:
-1. ~~Login page, header Log in / Log out~~ (built, uncommitted)
-2. **Forgot password** (needed now that there are passwords), then wire the logged-in state into the app: "Like me" unlocked, the "Log in to save this feedback" note as a link to `/login` (or hidden when logged in)
-3. Usage limits on `/api/correct` and `/api/chat` (stricter when logged out)
-4. "Like me" profiles and saved feedback (needs tables + row-level security in Supabase, and design decisions)
+1. ~~Login page, header Log in / Log out~~ (committed 2026-12-09)
+2. ~~Logged-in header (tabs + avatar menu), saving changes, My library and its empty state~~ (committed 2026-12-09)
+3. **Practice** (the practise box's arrow is a disabled placeholder): practise a card, then set `mastered_at` so it moves to Done
+4. **Forgot password** (needed now that there are passwords), then wire the logged-in state into the app: "Like me" unlocked, the "Log in to save this feedback" note as a link to `/login` (or hidden when logged in)
+5. Usage limits on `/api/correct` and `/api/chat` (stricter when logged out)
+6. **My voice** (Personalize) and "Like me" profiles (needs tables + row-level security, and design decisions)
 
 ## Run it
 
@@ -84,6 +87,11 @@ Paste this to see all four mock corrections:
 | `src/lib/chat/openai-chat.ts` | Server-only. Chat prompt and schema: `action` new_text / set_tone / none, `text_source` whole_message / extracted (the model copies the text only when the message wraps it in a request) |
 | `src/lib/openai/client.ts` | Shared client set-up and model (`gpt-6.2-astra`, `OPENAI_MODEL` override) for the corrector and the chat |
 | `copy-button.tsx`, `profile-nudge.tsx`, `site-header.tsx`, `background-art.tsx`, `icon.tsx` | Shared pieces |
+| `src/lib/library.ts` | Saved changes: `libraryWriter()` (used by `/api/correct` after `done`; null when logged out), `getLibrary()`, `sentenceAround()` |
+| `supabase/migrations/*_saved_changes.sql` | `saved_changes` table, unique per user + sentence + position + replacement, RLS: own rows only |
+| `src/app/learn/page.tsx`, `library.tsx` | My library: "To practise" / "Done" tabs (`?tab=done`), practise box, cards. Empty: `paper-correction.tsx` illustration and no background art |
+| `paper-correction.tsx` | Empty-state SVG: white sheets with marker, highlighter and pen strokes that draw on (`animate-ink-draw`) |
+| `account-menu.tsx`, `coming-soon.tsx`, `src/app/personalize/page.tsx` | Avatar menu; placeholder page for Personalize |
 | `public/art/*.png` | Art exported from Figma (`public/icons/*.svg` is unused since the switch to Lucide) |
 
 ## Product decisions already made
@@ -159,7 +167,8 @@ Paste this to see all four mock corrections:
 - **Bricolage Grotesque loads with the `opsz` axis.** Without it, headlines set about 4% wider than in Figma.
 - **Background art** is one group scaled with `max(vw, vh)`. The scan is stretched to fill its box (`object-fill`) on purpose, because that's how Figma renders it.
 - **Icons are Lucide**, via `<Icon name="…" />`. Add new ones to the map in `icon.tsx` with a size class.
-- **Turbopack dev sometimes serves stale CSS** after edits to `globals.css`. Touch the file or restart the dev server.
+- **Turbopack dev sometimes serves stale CSS** after edits to `globals.css` (new classes missing, tokens undefined so SVG fills turn black). Touching the file isn't always enough: stop the dev server, `rm -rf .next/dev .next/cache/turbopack`, start it again.
+- **Session reads need `connection()`.** `getCurrentUser()` calls `await connection()` first; without it, `getClaims()` (which uses `Date.now()`) breaks prerendering under Cache Components.
 - **Testing UI states the mock can't produce** (not Swedish, API errors): in the browser, replace `window.fetch` with a stub that returns the JSON you want for `/api/correct`. That's how those states were checked.
 - **Playwright viewport:** fixed `browser_resize` sizes leave blank strips in the window the user watches. Close the browser after checking at a fixed size.
 - **Playwright screenshots can lag behind the page.** Several times a screenshot showed an earlier frame than the DOM. When a screenshot looks wrong, read the DOM (`browser_evaluate`) before assuming a bug.

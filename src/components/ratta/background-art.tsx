@@ -1,5 +1,7 @@
 import Image from "next/image"
 
+import { cn } from "@/lib/utils"
+
 /*
  * Decorative background art. Two compositions, both measured from 1280×832
  * Figma frames:
@@ -22,9 +24,9 @@ import Image from "next/image"
  *   - print text: 542×557 box at left -96, top 216, at 60% × 70% opacity,
  *     the scan at full width, 152.47% height, shifted up 13.51%
  */
-export function BackgroundArt({ variant = "writing" }: { variant?: "writing" | "results" }) {
+export function BackgroundArt({ variant = "writing", className }: { variant?: "writing" | "results"; className?: string }) {
   return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 overflow-hidden">
+    <div aria-hidden className={cn("pointer-events-none fixed inset-0 overflow-hidden", className)}>
       {variant === "writing" ? <WritingArt /> : <ResultsArt />}
     </div>
   )

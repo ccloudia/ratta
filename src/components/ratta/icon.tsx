@@ -1,5 +1,6 @@
 import {
   ArrowLeftIcon,
+  ArrowRightIcon,
   ArrowUpIcon,
   CheckIcon,
   ChevronDownIcon,
@@ -8,6 +9,7 @@ import {
   EyeOffIcon,
   InfoIcon,
   SlidersHorizontalIcon,
+  UserIcon,
   type LucideIcon,
 } from "lucide-react"
 
@@ -29,11 +31,13 @@ const ICONS = {
   "copy-16": { icon: CopyIcon, size: 16, sizeClass: "size-4" },
   "arrow-up": { icon: ArrowUpIcon, size: 18, sizeClass: "size-[18px]" },
   "arrow-left": { icon: ArrowLeftIcon, size: 16, sizeClass: "size-4" },
+  "arrow-right": { icon: ArrowRightIcon, size: 16, sizeClass: "size-4" },
   check: { icon: CheckIcon, size: 14, sizeClass: "size-3.5" },
   "check-16": { icon: CheckIcon, size: 16, sizeClass: "size-4" },
   info: { icon: InfoIcon, size: 14, sizeClass: "size-3.5" },
   eye: { icon: EyeIcon, size: 16, sizeClass: "size-4" },
   "eye-off": { icon: EyeOffIcon, size: 16, sizeClass: "size-4" },
+  user: { icon: UserIcon, size: 18, sizeClass: "size-[18px]" },
 } satisfies Record<
   string,
   { icon: LucideIcon; size: number; sizeClass: string }

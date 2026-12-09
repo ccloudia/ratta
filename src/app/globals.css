@@ -93,6 +93,27 @@
   --color-amber-950: #2e2410; /* Figma */
 }
 
+/* Hand-drawn illustrations (HandDrawnCards): pen lines draw on once, fills
+   fade in behind them. Lines need pathLength="1" and stroke-dasharray 1. */
+@theme {
+  --animate-ink-draw: ink-draw 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-ink-fill: ink-fill 0.4s ease-out both;
+
+  @keyframes ink-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes ink-fill {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
 /* Custom text caret (TextEditor): solid for the first half of each second. */
 @theme {
   --animate-text-caret: text-caret-blink 1.06s step-end infinite;
@@ -131,6 +152,8 @@
   --surface-inverse: var(--color-neutral-900);
   /* Not in Figma: user's pick, 2026-12-03. The results text sheet. */
   --surface-sheet: #f4f3ef;
+  /* Figma "Avatar" fill (logged-in nav), not a Figma variable yet. */
+  --surface-avatar: #e6cacf;
 
   /* border */
   --border-default: var(--color-neutral-200);
@@ -184,6 +207,7 @@
   --surface-inverse: var(--color-neutral-50);
   /* No dark design yet; closest existing dark surfaces. */
   --surface-sheet: var(--color-neutral-800);
+  --surface-avatar: var(--color-burgundy-900);
 
   --border-default: var(--color-neutral-800);
   --border-strong: var(--color-neutral-700);
@@ -310,6 +334,7 @@
   --color-surface-brand: var(--surface-brand);
   --color-surface-inverse: var(--surface-inverse);
   --color-surface-sheet: var(--surface-sheet);
+  --color-surface-avatar: var(--surface-avatar);
   --color-border-default: var(--border-default);
   --color-border-strong: var(--border-strong);
   --color-border-focus: var(--border-focus);

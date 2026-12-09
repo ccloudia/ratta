@@ -1,16 +1,27 @@
 import Link from "next/link"
 import { Suspense } from "react"
 
-import { logOut } from "@/app/login/actions"
-import { Button, buttonVariants } from "@/components/ui/button"
+import { AccountMenu } from "@/components/ratta/account-menu"
+import { buttonVariants } from "@/components/ui/button"
 import { getCurrentUser } from "@/lib/auth"
 import { cn } from "@/lib/utils"
 
 const PILL = "h-auto bg-card px-4.5 py-2.5 font-semibold hover:bg-card/80"
 
-export function SiteHeader({ showAccount = true }: { showAccount?: boolean }) {
+/** The three sections of the logged-in app (Figma "Nav" › "Tabs"). */
+const SECTIONS = [
+  { id: "correct", label: "Correct", href: "/" },
+  { id: "learn", label: "Learn", href: "/learn" },
+  { id: "personalize", label: "Personalize", href: "/personalize" },
+] as const
+
+export type Section = (typeof SECTIONS)[number]["id"]
+
+export function SiteHeader({ showAccount = true, current = "correct" }: { showAccount?: boolean; current?: Section }) {
   return (
-    <header className="relative z-10 flex items-center justify-between px-6 pt-8 sm:px-12">
+    // Phones: the tabs drop to their own row under the wordmark. From sm up:
+    // wordmark, centred tabs, account, as in Figma.
+    <header className="relative z-10 flex flex-wrap items-center justify-between gap-y-4 px-6 pt-8 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:px-12">
       <Link
         href="/"
         className="rounded-md font-heading text-[34px] leading-none font-extrabold tracking-[-0.04em] text-brand outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
@@ -20,35 +31,52 @@ export function SiteHeader({ showAccount = true }: { showAccount?: boolean }) {
       {showAccount && (
         // The session is read at request time, so it streams in. The
         // placeholder holds the button's space so nothing shifts.
-        <Suspense fallback={<span aria-hidden className={cn(buttonVariants({ variant: "ghost" }), PILL, "invisible")}>Log in</span>}>
-          <Account />
+        <Suspense fallback={<span aria-hidden className={cn(buttonVariants({ variant: "ghost" }), PILL, "invisible sm:col-start-3 sm:justify-self-end")}>Log in</span>}>
+          <Account current={current} />
         </Suspense>
       )}
     </header>
   )
 }
 
-async function Account() {
+async function Account({ current }: { current: Section }) {
   const user = await getCurrentUser()
 
   if (!user) {
     return (
-      <Link href="/login" className={cn(buttonVariants({ variant: "ghost" }), PILL)}>
+      <Link href="/login" className={cn(buttonVariants({ variant: "ghost" }), PILL, "sm:col-start-3 sm:justify-self-end")}>
         Log in
       </Link>
     )
   }
 
   return (
-    <div className="flex items-center gap-3">
-      <span className="hidden max-w-[220px] truncate text-sm text-muted-foreground sm:block" title={user.email}>
-        {user.email}
-      </span>
-      <form action={logOut}>
-        <Button type="submit" variant="ghost" className={PILL}>
-          Log out
-        </Button>
-      </form>
-    </div>
+    <>
+      <nav aria-label="Sections" className="order-last flex w-full justify-center sm:order-none sm:w-auto">
+        <div className="flex gap-0.5 rounded-xl bg-card p-1 shadow-[0px_6px_24px_0px_rgba(20,20,26,0.06)]">
+          {SECTIONS.map((section) => {
+            const active = section.id === current
+            return (
+              <Link
+                key={section.id}
+                href={section.href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "rounded-[9px] px-4 py-2 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50 pointer-coarse:py-2.5",
+                  active
+                    ? "bg-foreground font-semibold text-background"
+                    : "font-medium text-muted-foreground hover:text-foreground"
+                )}
+              >
+                {section.label}
+              </Link>
+            )
+          })}
+        </div>
+      </nav>
+      <div className="sm:col-start-3 sm:justify-self-end">
+        <AccountMenu email={user.email} />
+      </div>
+    </>
   )
 }
