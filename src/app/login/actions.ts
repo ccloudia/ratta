@@ -47,11 +47,15 @@ function friendlyError(code: string | undefined, message: string): AuthFormState
     case "user_already_exists":
     case "email_exists":
       return { error: "There’s already an account with this email. Log in instead.", field: "email" }
+    case "email_address_invalid":
+      return { error: "That email address can’t be used. Check it or try another.", field: "email" }
     case "weak_password":
       return { error: message || "Choose a stronger password.", field: "password" }
     case "over_request_rate_limit":
-    case "over_email_send_rate_limit":
       return { error: "Too many tries. Wait a minute and try again." }
+    // Supabase's built-in mailer sends only a few emails an hour.
+    case "over_email_send_rate_limit":
+      return { error: "We’ve sent too many emails in the last hour. Try again later." }
     default:
       return { error: "Something went wrong. Try again in a moment." }
   }
@@ -99,6 +103,45 @@ export async function signUp(_prev: AuthFormState, formData: FormData): Promise<
     notice: `We’ve sent a link to ${email}. Open it to confirm your email, then you’re in.`,
     email,
   }
+}
+
+/** "Forgot your password?": emails a link that logs the person in on /login/new-password. */
+export async function sendResetLink(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
+  const email = String(formData.get("email") ?? "").trim()
+  const invalid = validate(email, "-", false)
+  if (invalid) return { ...invalid, email }
+
+  const supabase = await createSupabaseServerClient()
+  if (!supabase) return { error: NOT_CONFIGURED, email }
+
+  const h = await headers()
+  const origin = h.get("origin") ?? `${h.get("x-forwarded-proto") ?? "http"}://${h.get("host")}`
+
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${origin}/auth/confirm?next=/login/new-password`,
+  })
+  if (error) return { ...friendlyError(error.code, error.message), email }
+
+  // Same answer whether or not there's an account, like sign-up.
+  return { notice: `If there’s an account for ${email}, we’ve sent it a link to choose a new password.`, email }
+}
+
+/** Saves the new password for the person the reset link logged in. */
+export async function setNewPassword(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
+  const password = String(formData.get("password") ?? "")
+  if (password.length < MIN_PASSWORD_LENGTH)
+    return { error: `Use at least ${MIN_PASSWORD_LENGTH} characters for your password.`, field: "password" }
+
+  const supabase = await createSupabaseServerClient()
+  if (!supabase) return { error: NOT_CONFIGURED }
+
+  const { error } = await supabase.auth.updateUser({ password })
+  if (error?.code === "session_not_found" || error?.name === "AuthSessionMissingError")
+    return { error: "Your reset link has expired. Ask for a new one from the log in page." }
+  if (error?.code === "same_password") return { error: "That’s your current password. Choose a new one.", field: "password" }
+  if (error) return friendlyError(error.code, error.message)
+
+  redirect("/")
 }
 
 export async function logOut() {
