@@ -19,8 +19,7 @@ const DEFAULT_EFFORT: OpenAI.ReasoningEffort = "medium"
 const TONE_INSTRUCTIONS: Record<Tone, string> = {
   original:
     "Keep the writer's own voice. Fix only what is wrong or clearly unnatural, and keep their word choices and register otherwise.",
-  // "Like me" needs a writing profile, which doesn't exist yet. Until then it
-  // behaves like "original".
+  // Without a voice profile (My voice), "Like me" behaves like "original".
   "like-me":
     "Keep the writer's own voice. Fix only what is wrong or clearly unnatural, and keep their word choices and register otherwise.",
   neutral:
@@ -107,6 +106,11 @@ type ModelOutput = {
   tip: string
 }
 
+function toneInstruction(tone: Tone, voice?: string) {
+  if (tone !== "like-me" || !voice) return TONE_INSTRUCTIONS[tone]
+  return `Besides errors, adjust the wording to match the writer's own style, described here from texts they wrote:\n${voice}`
+}
+
 /** A failure with a message that is safe to show to the user. */
 export class CorrectionError extends Error {}
 
@@ -119,7 +123,16 @@ export async function openaiCorrect(
   text: string,
   tone: Tone,
   apiKey: string,
-  { onSuggestion, signal }: { onSuggestion?: (suggestion: Suggestion) => void; signal?: AbortSignal } = {}
+  {
+    onSuggestion,
+    signal,
+    voice,
+  }: {
+    onSuggestion?: (suggestion: Suggestion) => void
+    signal?: AbortSignal
+    /** The user's style guide from My voice, for the "Like me" tone. */
+    voice?: string
+  } = {}
 ): Promise<CorrectionResult> {
   // 45 s stays under the route's maxDuration (60 s). Typical texts take 8–10 s.
   const client = openaiClient(apiKey, 45_000)
@@ -148,7 +161,7 @@ export async function openaiCorrect(
       // Don't keep the user's text on OpenAI's side for later retrieval.
       store: false,
       instructions: SYSTEM_PROMPT,
-      input: `Tone: ${tone}\n${TONE_INSTRUCTIONS[tone]}\n\n<text>\n${text}\n</text>`,
+      input: `Tone: ${tone}\n${toneInstruction(tone, voice)}\n\n<text>\n${text}\n</text>`,
     },
     { signal }
   )

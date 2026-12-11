@@ -8,8 +8,11 @@ import {
   EyeIcon,
   EyeOffIcon,
   InfoIcon,
+  LockIcon,
   SlidersHorizontalIcon,
+  UploadIcon,
   UserIcon,
+  XIcon,
   type LucideIcon,
 } from "lucide-react"
 
@@ -38,6 +41,9 @@ const ICONS = {
   eye: { icon: EyeIcon, size: 16, sizeClass: "size-4" },
   "eye-off": { icon: EyeOffIcon, size: 16, sizeClass: "size-4" },
   user: { icon: UserIcon, size: 18, sizeClass: "size-[18px]" },
+  upload: { icon: UploadIcon, size: 22, sizeClass: "size-[22px]" },
+  remove: { icon: XIcon, size: 14, sizeClass: "size-3.5" },
+  lock: { icon: LockIcon, size: 14, sizeClass: "size-3.5" },
 } satisfies Record<
   string,
   { icon: LucideIcon; size: number; sizeClass: string }

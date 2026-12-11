@@ -7,7 +7,8 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-action-primary-hover",
+        /* Disabled: solid grey, not see-through lime (art showed through at 50% opacity). */
+        default: "bg-primary text-primary-foreground hover:bg-action-primary-hover disabled:bg-action-secondary-hover disabled:text-text-tertiary disabled:opacity-100",
         outline:
           "border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
         secondary:

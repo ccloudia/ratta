@@ -1,15 +1,20 @@
 "use client"
 
-import type { ReactNode } from "react"
+import { Suspense, use, useEffect, type ReactNode } from "react"
 
 import { BackgroundArt } from "@/components/ratta/background-art"
 import { ResultsCard } from "@/components/ratta/results-card"
 import { WritingCard } from "@/components/ratta/writing-card"
 import { useCorrection } from "@/hooks/use-correction"
+import type { Tone } from "@/lib/correction/types"
 import { cn } from "@/lib/utils"
 
-/** `header` is the SiteHeader, rendered on the server (it reads the login session). */
-export function RattaApp({ header }: { header: ReactNode }) {
+/**
+ * `header` is the SiteHeader, rendered on the server (it reads the login
+ * session). `startTone` resolves to "like-me" when My voice's "Use as Like me"
+ * is on; the page shows at once and the tone switches when it arrives.
+ */
+export function RattaApp({ header, startTone }: { header: ReactNode; startTone?: Promise<Tone | null> }) {
   const correction = useCorrection()
   // While a correction streams in, show it; otherwise the last complete one.
   const shown = correction.draft ?? correction.result
@@ -21,6 +26,11 @@ export function RattaApp({ header }: { header: ReactNode }) {
           "Resultat – Chat" art is still available as variant="results". */}
       <BackgroundArt />
       {header}
+      {startTone && (
+        <Suspense>
+          <StartTone tone={startTone} onTone={correction.changeTone} />
+        </Suspense>
+      )}
       <main
         className={cn(
           "relative z-10 flex flex-1 justify-center px-4 pt-8 pb-16 sm:px-6",
@@ -61,4 +71,12 @@ export function RattaApp({ header }: { header: ReactNode }) {
       </main>
     </div>
   )
+}
+
+function StartTone({ tone, onTone }: { tone: Promise<Tone | null>; onTone: (tone: Tone) => void }) {
+  const resolved = use(tone)
+  // Once, on arrival: later tone picks are the user's.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => void (resolved && onTone(resolved)), [resolved])
+  return null
 }

@@ -11,6 +11,7 @@ import {
 } from "@/lib/correction/types"
 import { libraryWriter } from "@/lib/library"
 import { openaiKey } from "@/lib/openai/client"
+import { getVoiceProfile } from "@/lib/voice"
 
 // A correction usually takes 8–10 s; leave room for a slow one.
 export const maxDuration = 60
@@ -53,6 +54,7 @@ export async function POST(request: Request) {
   const encoder = new TextEncoder()
   // Logged in: each change is also saved to My library once the result is sent.
   const saveToLibrary = await libraryWriter()
+  const voice = tone === "like-me" ? (await getVoiceProfile().catch(() => null))?.styleGuide : undefined
 
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
@@ -70,6 +72,7 @@ export async function POST(request: Request) {
           ? await openaiCorrect(input, tone as Tone, apiKey, {
               onSuggestion,
               signal: request.signal,
+              voice,
             })
           : await streamMock(input, tone as Tone, onSuggestion)
         send({ type: "done", result })
