@@ -13,6 +13,7 @@ export type LibraryCard = {
   changeStart: number
   original: string
   replacement: string
+  category: string
   explanation: string
   example: string | null
   masteredAt: string | null
@@ -66,7 +67,7 @@ export async function getLibrary(): Promise<LibraryCard[] | null> {
 
   const { data, error } = await supabase
     .from("saved_changes")
-    .select("id, sentence, change_start, original, replacement, explanation, example, mastered_at, created_at")
+    .select("id, sentence, change_start, original, replacement, category, explanation, example, mastered_at, created_at")
     .order("created_at", { ascending: false })
   if (error) throw new Error(`Couldn't load your library: ${error.message}`)
 
@@ -76,6 +77,7 @@ export async function getLibrary(): Promise<LibraryCard[] | null> {
     changeStart: row.change_start,
     original: row.original,
     replacement: row.replacement,
+    category: row.category,
     explanation: row.explanation,
     example: row.example,
     masteredAt: row.mastered_at,

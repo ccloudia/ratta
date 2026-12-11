@@ -3,7 +3,7 @@ import { redirect } from "next/navigation"
 
 import { Icon } from "@/components/ratta/icon"
 import { PaperCorrection } from "@/components/ratta/paper-correction"
-import { Button } from "@/components/ui/button"
+import { buttonVariants } from "@/components/ui/button"
 import { getLibrary, type LibraryCard } from "@/lib/library"
 import { cn } from "@/lib/utils"
 
@@ -104,9 +104,11 @@ function PractiseBox({ toPractise, total }: { toPractise: number; total: number 
           <div className="h-full rounded-full bg-progress-fill" style={{ width: `${progress * 100}%` }} />
         </div>
       </div>
-      <Button size="icon-lg" disabled aria-label="Start practice (coming soon)" title="Practice is coming soon" className="size-10 rounded-lg">
-        <Icon name="arrow-right" />
-      </Button>
+      {toPractise > 0 && (
+        <Link href="/learn/practice" aria-label="Start practice" className={cn(buttonVariants({ size: "icon-lg" }), "size-10 rounded-lg")}>
+          <Icon name="arrow-right" />
+        </Link>
+      )}
     </div>
   )
 }
