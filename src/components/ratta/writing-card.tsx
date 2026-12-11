@@ -27,6 +27,7 @@ type WritingCardProps = {
   onSubmit: () => void
   loading: boolean
   error?: string | null
+  isLoggedIn?: boolean
 }
 
 export function WritingCard({
@@ -37,6 +38,7 @@ export function WritingCard({
   onSubmit,
   loading,
   error,
+  isLoggedIn,
 }: WritingCardProps) {
   // Only shown once the text is over the limit (F11; user's call, 2026-12-06).
   const over = text.length - MAX_TEXT_LENGTH
@@ -74,7 +76,7 @@ export function WritingCard({
       )}
 
       <CardFooter className="justify-between gap-3 rounded-none border-t-0 bg-transparent">
-        <TonePicker value={tone} onChange={onToneChange} disabled={loading} />
+        <TonePicker value={tone} onChange={onToneChange} disabled={loading} isLoggedIn={isLoggedIn} />
         <Button size="cta" onClick={onSubmit} disabled={loading || !text.trim() || over > 0}>
           {loading && <Spinner aria-hidden />}
           {loading ? "Correcting…" : "Correct text"}

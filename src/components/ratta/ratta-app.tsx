@@ -1,6 +1,6 @@
 "use client"
 
-import { Suspense, use, useEffect, type ReactNode } from "react"
+import { Suspense, use, useEffect, useState, type ReactNode } from "react"
 
 import { BackgroundArt } from "@/components/ratta/background-art"
 import { ResultsCard } from "@/components/ratta/results-card"
@@ -11,11 +11,15 @@ import { cn } from "@/lib/utils"
 
 /**
  * `header` is the SiteHeader, rendered on the server (it reads the login
- * session). `startTone` resolves to "like-me" when My voice's "Use as Like me"
- * is on; the page shows at once and the tone switches when it arrives.
+ * session). `start` resolves to whether someone is logged in (unlocks "Like
+ * me") and to "like-me" when My voice's "Use as Like me" is on; the page shows
+ * at once and both apply when it arrives.
  */
-export function RattaApp({ header, startTone }: { header: ReactNode; startTone?: Promise<Tone | null> }) {
+type StartState = { loggedIn: boolean; tone: Tone | null }
+
+export function RattaApp({ header, start }: { header: ReactNode; start?: Promise<StartState> }) {
   const correction = useCorrection()
+  const [isLoggedIn, setIsLoggedIn] = useState(false)
   // While a correction streams in, show it; otherwise the last complete one.
   const shown = correction.draft ?? correction.result
   const showResults = correction.phase === "results" && shown
@@ -26,9 +30,9 @@ export function RattaApp({ header, startTone }: { header: ReactNode; startTone?:
           "Resultat – Chat" art is still available as variant="results". */}
       <BackgroundArt />
       {header}
-      {startTone && (
+      {start && (
         <Suspense>
-          <StartTone tone={startTone} onTone={correction.changeTone} />
+          <Start state={start} onTone={correction.changeTone} onLoggedIn={setIsLoggedIn} />
         </Suspense>
       )}
       <main
@@ -56,6 +60,7 @@ export function RattaApp({ header, startTone }: { header: ReactNode; startTone?:
             onNewText={correction.correctNew}
             loading={correction.loading}
             error={correction.error}
+            isLoggedIn={isLoggedIn}
           />
         ) : (
           <WritingCard
@@ -66,6 +71,7 @@ export function RattaApp({ header, startTone }: { header: ReactNode; startTone?:
             onSubmit={correction.submit}
             loading={correction.loading}
             error={correction.error}
+            isLoggedIn={isLoggedIn}
           />
         )}
       </main>
@@ -73,10 +79,21 @@ export function RattaApp({ header, startTone }: { header: ReactNode; startTone?:
   )
 }
 
-function StartTone({ tone, onTone }: { tone: Promise<Tone | null>; onTone: (tone: Tone) => void }) {
-  const resolved = use(tone)
+function Start({
+  state,
+  onTone,
+  onLoggedIn,
+}: {
+  state: Promise<StartState>
+  onTone: (tone: Tone) => void
+  onLoggedIn: (loggedIn: boolean) => void
+}) {
+  const resolved = use(state)
   // Once, on arrival: later tone picks are the user's.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => void (resolved && onTone(resolved)), [resolved])
+  useEffect(() => {
+    onLoggedIn(resolved.loggedIn)
+    if (resolved.tone) onTone(resolved.tone)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resolved])
   return null
 }

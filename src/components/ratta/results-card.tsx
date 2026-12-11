@@ -33,6 +33,7 @@ type ResultsCardProps = {
   onNewText: (text: string, tone?: Tone) => void
   loading: boolean
   error?: string | null
+  isLoggedIn?: boolean
 }
 
 export function ResultsCard({
@@ -50,6 +51,7 @@ export function ResultsCard({
   onNewText,
   loading,
   error,
+  isLoggedIn,
 }: ResultsCardProps) {
   const [mode, setMode] = useState<ViewMode>("corrected")
   const hasChanges = result.suggestions.length > 0
@@ -159,6 +161,7 @@ export function ResultsCard({
         busy={loading}
         // Nothing to re-tone when the text isn't Swedish.
         showTone={!notSwedish}
+        isLoggedIn={isLoggedIn}
       />
     </Card>
   )
