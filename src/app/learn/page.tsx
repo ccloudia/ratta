@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import { Suspense } from "react"
 
 import { BackgroundArt } from "@/components/ratta/background-art"
-import { Library } from "@/components/ratta/library"
+import { Library, LibrarySkeleton } from "@/components/ratta/library"
 import { SiteHeader } from "@/components/ratta/site-header"
 
 export const metadata: Metadata = {
@@ -17,7 +17,7 @@ export default function LearnPage({ searchParams }: PageProps<"/learn">) {
       <SiteHeader current="learn" />
       <main className="relative z-10 flex-1 px-6 pt-10 pb-16 sm:px-12">
         {/* The library reads the session and ?tab, both at request time. */}
-        <Suspense>
+        <Suspense fallback={<LibrarySkeleton />}>
           <LibraryForTab searchParams={searchParams} />
         </Suspense>
       </main>

@@ -57,6 +57,42 @@ export async function Library({ tab }: { tab: LibraryTab }) {
   )
 }
 
+/**
+ * While the cards load: the same layout, with grey lines where the text will
+ * be, so switching to Learn shows the page at once and nothing moves when the
+ * cards arrive. Only the lines pulse; the cards stay solid over the art.
+ */
+export function LibrarySkeleton() {
+  const line = "rounded-full bg-foreground/7 motion-safe:animate-pulse"
+  return (
+    <div aria-busy className="flex flex-col gap-6">
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between lg:gap-12">
+        <div className="flex flex-1 flex-col gap-5">
+          <h1 className="text-[32px] leading-tight font-bold tracking-[-0.02em] text-foreground sm:text-[42px]">My library</h1>
+          <div className="flex h-[36px] items-start gap-6 border-b border-foreground/10 pt-1">
+            <div className={cn(line, "h-4 w-28")} />
+            <div className={cn(line, "h-4 w-16")} />
+          </div>
+        </div>
+        <div className="flex h-[82px] w-full flex-col justify-center gap-3 rounded-xl bg-card px-[22px] shadow-[0px_6px_24px_0px_rgba(20,20,26,0.06)] lg:w-[288px]">
+          <div className={cn(line, "h-4 w-40")} />
+          <div className={cn(line, "h-2 w-full")} />
+        </div>
+      </div>
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-3">
+        {Array.from({ length: 8 }, (_, i) => (
+          <li key={i} className="flex h-[148px] flex-col gap-2.5 rounded-[18px] border border-foreground/6 bg-card px-[18px] py-4">
+            <div className={cn(line, "h-4 w-[85%]")} />
+            <div className={cn(line, "h-4 w-[55%]")} />
+            <div className={cn(line, "mt-1 h-3 w-[70%]")} />
+            <div className={cn(line, "mt-auto h-2.5 w-16")} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
 function TabLink({ href, label, count, active }: { href: string; label: string; count: number; active: boolean }) {
   return (
     <Link
