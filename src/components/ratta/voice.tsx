@@ -121,7 +121,7 @@ export function Voice({ profile }: { profile: Profile | null }) {
               <Icon name="lock" />
               Only used for your profile. Delete anytime.
             </p>
-            <Button size="cta" disabled={!canAnalyse} onClick={analyse} className="rounded-xl pr-[18px] pl-5">
+            <Button size="cta" disabled={!canAnalyse} onClick={analyse} className="pr-[18px] pl-5">
               {analysing && <Spinner />}
               {analysing ? "Analysing…" : profile ? "Analyse again" : "Analyse my voice"}
             </Button>
