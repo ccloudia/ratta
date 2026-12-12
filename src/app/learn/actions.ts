@@ -13,3 +13,13 @@ export async function removeCard(id: string) {
   if (error) throw new Error(`Couldn't remove the card: ${error.message}`)
   revalidatePath("/learn")
 }
+
+/** Moves a Done card back to To practise. */
+export async function practiseAgain(id: string) {
+  const supabase = await createSupabaseServerClient()
+  if (!supabase) throw new Error("Not logged in")
+
+  const { error } = await supabase.from("saved_changes").update({ mastered_at: null }).eq("id", id)
+  if (error) throw new Error(`Couldn't move the card: ${error.message}`)
+  revalidatePath("/learn")
+}
