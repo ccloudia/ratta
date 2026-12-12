@@ -18,9 +18,10 @@ type SuggestionViewProps = {
 /**
  * The text, set like a page (Figma "02 / Your text, corrected": Lora 30/44,
  * no sheet). "corrected" shows the copy-ready text with changed words
- * underlined in burgundy; "original" shows the user's own words with a
- * dotted burgundy line. In both, a changed word opens its explanation on
- * click, and the open one is marked in lime here and in the list.
+ * highlighted in lime, the same lime they light up in while checking (user's
+ * call, 2026-12-12); "original" shows the user's own words with a dotted
+ * burgundy line. In both, a changed word opens its explanation on click,
+ * and the open one turns a stronger lime, here and in the list.
  */
 export function SuggestionView({
   originalText,
@@ -71,10 +72,10 @@ type ChangeMarkProps = {
 
 /**
  * One changed word in the text; clicking it opens its explanation in the
- * list. Corrected view: the new word in burgundy, underlined (Figma).
- * Original view: the user's word with a dotted burgundy line. A kept
- * suggestion ("Keep mine") shows the user's word with a light dotted grey
- * line in both views. The open one gets a lime highlight, like its row.
+ * list. Corrected view: the new word on a lime highlight. Original view:
+ * the user's word with a dotted burgundy line. A kept suggestion ("Keep
+ * mine") shows the user's word with a light dotted grey line in both views.
+ * The open one gets the stronger lime, like its row.
  */
 export function ChangeMark({ suggestion, mode, active, onClick }: ChangeMarkProps) {
   const { original, replacement, status, label } = suggestion
@@ -94,12 +95,12 @@ export function ChangeMark({ suggestion, mode, active, onClick }: ChangeMarkProp
       // Flows inside the paragraph like text: inline, wrapping, inheriting type.
       className={cn(
         // -mx cancels the px, so the highlight doesn't push words apart.
-        "-mx-0.5 inline h-auto cursor-pointer rounded-[2px] border-0 px-0.5 py-0 align-baseline text-[length:inherit] leading-[inherit] font-normal whitespace-normal underline underline-offset-[0.2em] select-text hover:bg-surface-highlight/60 active:not-aria-[haspopup]:translate-y-0 aria-expanded:bg-surface-highlight",
+        "-mx-0.5 inline h-auto cursor-pointer rounded-[4px] border-0 px-0.5 py-0 align-baseline text-[length:inherit] leading-[inherit] font-normal whitespace-normal text-foreground select-text active:not-aria-[haspopup]:translate-y-0 aria-expanded:bg-action-primary",
         kept
-          ? "text-foreground decoration-muted-foreground decoration-dotted"
+          ? "underline decoration-muted-foreground decoration-dotted underline-offset-[0.2em] hover:bg-surface-highlight"
           : mode === "original"
-            ? "text-foreground decoration-text-correction decoration-dotted"
-            : "text-text-correction decoration-text-correction"
+            ? "underline decoration-text-correction decoration-dotted underline-offset-[0.2em] hover:bg-surface-highlight"
+            : "bg-surface-highlight hover:bg-action-primary-hover"
       )}
     >
       {kept || mode === "original" ? original : replacement}

@@ -126,8 +126,8 @@ const MAX_ARROW_LENGTH = 32
 /**
  * "sedan → i": the old words struck through in grey, the new ones in
  * burgundy (Figma), built from the suggestion itself so every row has the
- * same shape. The open row's new words are marked in lime, like the word in
- * the text. Once kept, the row shows the user's own words and "kept",
+ * same shape. The open row's new words get the stronger lime, like the
+ * word in the text. Once kept, the row shows the user's own words and "kept",
  * never struck through.
  */
 function Summary({ suggestion }: { suggestion: Suggestion }) {
@@ -154,7 +154,7 @@ function Summary({ suggestion }: { suggestion: Suggestion }) {
         <span
           className={cn(
             "-mx-0.5 rounded-[2px] px-0.5 group-hover:underline group-hover:underline-offset-4",
-            "group-aria-expanded:bg-surface-highlight"
+            "group-aria-expanded:bg-action-primary group-aria-expanded:text-text-on-action"
           )}
         >
           {to}
