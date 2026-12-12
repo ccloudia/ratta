@@ -16,8 +16,9 @@ type TextEditorProps = {
 }
 
 /* Shared by the textarea and its measuring mirror so both wrap identically. */
-const TEXT = "text-base leading-7 whitespace-pre-wrap break-words"
-const CARET_HEIGHT = 17
+/* Figma "Cut paper": Lora 18, -1% tracking. */
+const TEXT = "font-serif text-lg leading-7 tracking-[-0.01em] whitespace-pre-wrap break-words"
+const CARET_HEIGHT = 20
 
 type CaretPosition = { top: number; left: number }
 
@@ -107,7 +108,7 @@ export function TextEditor({
       {empty && (
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 pl-2 text-base leading-7 text-text-tertiary"
+          className={cn(TEXT, "pointer-events-none absolute inset-x-0 top-0 pl-2 text-text-secondary")}
         >
           {placeholder}
         </div>
@@ -129,7 +130,7 @@ export function TextEditor({
           aria-hidden
           style={{ top: position.top, left: position.left, height: CARET_HEIGHT }}
           className={cn(
-            "pointer-events-none absolute w-[3px] rounded-[1px] bg-action-primary",
+            "pointer-events-none absolute w-[2px] bg-action-primary",
             // Blinks only while you can type; otherwise a dim, still "ready" marker (F27).
             focused ? "animate-text-caret motion-reduce:animate-none" : "opacity-40"
           )}
@@ -164,7 +165,7 @@ export function TextEditor({
         className={cn(
           TEXT,
           // ui/textarea minus its field chrome: no border, ring, padding or auto-grow.
-          "block field-sizing-fixed h-[196px] min-h-[150px] w-full resize-none rounded-none border-0 bg-transparent p-0 text-foreground caret-transparent shadow-none focus-visible:ring-0 disabled:cursor-text disabled:bg-transparent disabled:opacity-60 md:text-base dark:bg-transparent dark:disabled:bg-transparent"
+          "block field-sizing-fixed h-[163px] min-h-[150px] w-full resize-none rounded-none border-0 bg-transparent p-0 text-foreground caret-transparent shadow-none focus-visible:ring-0 disabled:cursor-text disabled:bg-transparent disabled:opacity-60 md:text-lg dark:bg-transparent dark:disabled:bg-transparent"
         )}
       />
     </div>

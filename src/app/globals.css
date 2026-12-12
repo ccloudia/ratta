@@ -158,6 +158,8 @@
   --surface-sheet: #f4f3ef;
   /* Figma "Avatar" fill (logged-in nav), not a Figma variable yet. */
   --surface-avatar: #e6cacf;
+  /* Figma "Cut paper" page and writing sheet, not a Figma variable yet. */
+  --surface-paper: #fbf9f3;
 
   /* border */
   --border-default: var(--color-neutral-200);
@@ -221,6 +223,7 @@
   /* No dark design yet; closest existing dark surfaces. */
   --surface-sheet: var(--color-neutral-800);
   --surface-avatar: var(--color-burgundy-900);
+  --surface-paper: var(--color-neutral-950);
 
   --border-default: var(--color-neutral-800);
   --border-strong: var(--color-neutral-700);
@@ -365,6 +368,7 @@
   --color-surface-inverse: var(--surface-inverse);
   --color-surface-sheet: var(--surface-sheet);
   --color-surface-avatar: var(--surface-avatar);
+  --color-surface-paper: var(--surface-paper);
   --color-border-default: var(--border-default);
   --color-border-strong: var(--border-strong);
   --color-border-focus: var(--border-focus);
@@ -394,6 +398,7 @@
   /* Fonts as used on the Figma "final" page (not yet Figma variables) */
   --font-sans: var(--font-inter);
   --font-heading: var(--font-bricolage);
+  --font-serif: var(--font-lora);
 
   /* Radius: sm–xl and full from Figma Primitives; 2xl+ are shadcn defaults */
   --radius-sm: 0.375rem; /* Figma radius/sm = 6 */

@@ -25,10 +25,10 @@ export function RattaApp({ header, start }: { header: ReactNode; start?: Promise
   const showResults = correction.phase === "results" && shown
 
   return (
-    <div className="group/app relative isolate flex min-h-dvh flex-1 flex-col">
-      {/* Same art on both screens (user's call, 2026-12-01). The Figma
-          "Resultat – Chat" art is still available as variant="results". */}
-      <BackgroundArt />
+    <div className="group/app relative isolate flex min-h-dvh flex-1 flex-col bg-surface-paper">
+      {/* Write has its own cut-paper collage (Figma "Cut paper", 2026-12-12);
+          results keep the print disc until they're redesigned. */}
+      {showResults && <BackgroundArt />}
       {header}
       {start && (
         <Suspense>
@@ -41,7 +41,9 @@ export function RattaApp({ header, start }: { header: ReactNode; start?: Promise
           // Vertical position as in the Figma frames. The results card is
           // top-anchored and hugs its content, with the chat bar right under
           // it (F7, 2026-12-06; it used to grow to the bottom of the screen).
-          showResults ? "flex-col items-center justify-start pb-16 sm:pt-[18px]" : "items-center sm:pb-[162px]"
+          showResults
+            ? "flex-col items-center justify-start pb-16 sm:pt-[18px]"
+            : "items-center sm:pb-[162px] lg:items-start lg:px-0 lg:pt-[91px] lg:pb-16"
         )}
       >
         {showResults ? (

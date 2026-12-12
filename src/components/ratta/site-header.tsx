@@ -6,7 +6,8 @@ import { buttonVariants } from "@/components/ui/button"
 import { getCurrentUser } from "@/lib/auth"
 import { cn } from "@/lib/utils"
 
-const PILL = "h-auto bg-card px-4.5 py-2.5 font-semibold hover:bg-card/80"
+/* Figma "Action / Log in": Secondary button, 88×40. */
+const PILL = "h-10 w-[88px] font-semibold"
 
 /** The three sections of the logged-in app (Figma "Nav" › "Tabs"). */
 const SECTIONS = [
@@ -31,7 +32,7 @@ export function SiteHeader({ showAccount = true, current = "correct" }: { showAc
       {showAccount && (
         // The session is read at request time, so it streams in. The
         // placeholder holds the button's space so nothing shifts.
-        <Suspense fallback={<span aria-hidden className={cn(buttonVariants({ variant: "ghost" }), PILL, "invisible sm:col-start-3 sm:justify-self-end")}>Log in</span>}>
+        <Suspense fallback={<span aria-hidden className={cn(buttonVariants({ variant: "outline" }), PILL, "invisible sm:col-start-3 sm:justify-self-end")}>Log in</span>}>
           <Account current={current} />
         </Suspense>
       )}
@@ -44,7 +45,7 @@ async function Account({ current }: { current: Section }) {
 
   if (!user) {
     return (
-      <Link href="/login" className={cn(buttonVariants({ variant: "ghost" }), PILL, "sm:col-start-3 sm:justify-self-end")}>
+      <Link href="/login" className={cn(buttonVariants({ variant: "outline" }), PILL, "sm:col-start-3 sm:justify-self-end")}>
         Log in
       </Link>
     )
