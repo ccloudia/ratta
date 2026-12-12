@@ -158,7 +158,7 @@ function Card({ card, fixed: { before, after } }: { card: LibraryCard; fixed: { 
     <article className="flex h-full flex-col gap-2.5 rounded-[18px] border border-foreground/6 bg-card px-[18px] py-4">
       <p lang="sv" className="text-base font-semibold text-foreground">
         {before}
-        <mark className="rounded-[4px] bg-brand/10 px-[3px] py-px text-brand">{card.replacement}</mark>
+        <mark className="rounded-[4px] bg-accent px-[3px] py-px text-foreground">{card.replacement}</mark>
         {after}
       </p>
       <p className="text-xs text-muted-foreground">

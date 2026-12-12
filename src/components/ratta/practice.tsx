@@ -206,7 +206,7 @@ function Result({ card, status }: { card: PracticeCard; status: Exclude<Status, 
       </p>
       <p lang="sv" className="text-lg leading-snug font-semibold text-foreground">
         {card.fixed.before}
-        <mark className="rounded-[4px] bg-brand/10 px-[3px] py-px text-brand">{card.replacement}</mark>
+        <mark className="rounded-[4px] bg-accent px-[3px] py-px text-foreground">{card.replacement}</mark>
         {card.fixed.after}
       </p>
       <p className="text-sm text-muted-foreground">{card.explanation}</p>

@@ -297,7 +297,7 @@ The signature of the product. A changed word is an inline ghost button that flow
 ### My library
 - **Tabs** ("To practise" / "Done"): text links with a count badge, the current one underlined 2px in ink, on a 10%-ink hairline. No rounded corners on underlined tabs.
 - **Practise box**: "N cards to practise", a progress bar and a round arrow button.
-- **Cards**: `rounded-[18px]`, white, a 6%-ink hairline, in an auto-fill grid (min 260px). The sentence shows the new words as a burgundy-on-10%-burgundy mark; "You wrote: …" and the date sit below in 12px secondary ink.
+- **Cards**: `rounded-[18px]`, white, a 6%-ink hairline, in an auto-fill grid (min 260px). The sentence shows the new words in a lime highlight (`bg-accent`, ink text), as in the corrected text view; burgundy is kept for the original mistake (the underline in Practice); "You wrote: …" and the date sit below in 12px secondary ink.
 - **Empty state**: no container, no button, no background art. The `PaperCorrection` illustration (white rounded sheets, a burgundy marker stroke, a lime highlighter patch and dark pen streaks that draw on), then "No cards yet" (24px bold) and one secondary-ink line. An empty **Done** tab uses the same block with `done`: a lime marker tick draws on last, "Nothing practised yet".
 
 ### Feedback list
