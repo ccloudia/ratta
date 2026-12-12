@@ -4,7 +4,7 @@ import { redirect } from "next/navigation"
 import { Practice } from "@/components/ratta/practice"
 import { SiteHeader } from "@/components/ratta/site-header"
 import { getLibrary } from "@/lib/library"
-import { answersFor } from "@/lib/practice"
+import { answersFor, fixedAround } from "@/lib/practice"
 
 /** Cards per session (user's call, 2026-12-09): short sessions, oldest cards first. */
 const SESSION_SIZE = 10
@@ -31,7 +31,7 @@ async function PracticeSession() {
     .filter((card) => !card.masteredAt)
     .reverse() // getLibrary is newest first
     .slice(0, SESSION_SIZE)
-    .map((card) => ({ ...card, answers: answersFor(card, cards) }))
+    .map((card) => ({ ...card, answers: answersFor(card, cards), fixed: fixedAround(card, cards) }))
 
   return <Practice cards={session} />
 }

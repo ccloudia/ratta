@@ -13,7 +13,7 @@ import type { LibraryCard } from "@/lib/library"
 import { isRightAnswer } from "@/lib/practice"
 import { cn } from "@/lib/utils"
 
-export type PracticeCard = LibraryCard & { answers: string[] }
+export type PracticeCard = LibraryCard & { answers: string[]; fixed: { before: string; after: string } }
 
 type Status = "asking" | "right" | "wrong" | "shown"
 
@@ -190,8 +190,6 @@ export function Practice({ cards: sessionCards }: { cards: PracticeCard[] }) {
  * aria-describedby, so screen readers read the result with the button.
  */
 function Result({ card, status }: { card: PracticeCard; status: Exclude<Status, "asking"> }) {
-  const end = card.changeStart + card.original.length
-
   if (status === "right") {
     return (
       <div id="practice-result" className="flex flex-col gap-1 rounded-xl bg-accent px-5 py-4 text-accent-foreground">
@@ -207,9 +205,9 @@ function Result({ card, status }: { card: PracticeCard; status: Exclude<Status, 
         {status === "wrong" ? "Not quite. The right sentence:" : "The right sentence:"}
       </p>
       <p lang="sv" className="text-lg leading-snug font-semibold text-foreground">
-        {card.sentence.slice(0, card.changeStart)}
+        {card.fixed.before}
         <mark className="rounded-[4px] bg-brand/10 px-[3px] py-px text-brand">{card.replacement}</mark>
-        {card.sentence.slice(end)}
+        {card.fixed.after}
       </p>
       <p className="text-sm text-muted-foreground">{card.explanation}</p>
       {card.example && (

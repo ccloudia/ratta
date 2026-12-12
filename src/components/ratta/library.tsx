@@ -1,10 +1,12 @@
 import Link from "next/link"
 import { redirect } from "next/navigation"
 
+import { removeCard } from "@/app/learn/actions"
 import { Icon } from "@/components/ratta/icon"
 import { PaperCorrection } from "@/components/ratta/paper-correction"
 import { buttonVariants } from "@/components/ui/button"
 import { getLibrary, type LibraryCard } from "@/lib/library"
+import { fixedAround } from "@/lib/practice"
 import { cn } from "@/lib/utils"
 
 export type LibraryTab = "practise" | "done"
@@ -46,7 +48,7 @@ export async function Library({ tab }: { tab: LibraryTab }) {
         <ul className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-3">
           {shown.map((card) => (
             <li key={card.id}>
-              <Card card={card} />
+              <Card card={card} fixed={fixedAround(card, cards)} />
             </li>
           ))}
         </ul>
@@ -151,10 +153,7 @@ function PractiseBox({ toPractise, total }: { toPractise: number; total: number 
 
 const DATE = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" })
 
-function Card({ card }: { card: LibraryCard }) {
-  const before = card.sentence.slice(0, card.changeStart)
-  const after = card.sentence.slice(card.changeStart + card.original.length)
-
+function Card({ card, fixed: { before, after } }: { card: LibraryCard; fixed: { before: string; after: string } }) {
   return (
     <article className="flex h-full flex-col gap-2.5 rounded-[18px] border border-foreground/6 bg-card px-[18px] py-4">
       <p lang="sv" className="text-base font-semibold text-foreground">
@@ -165,9 +164,21 @@ function Card({ card }: { card: LibraryCard }) {
       <p className="text-xs text-muted-foreground">
         You wrote: <span lang="sv">{card.sentence}</span>
       </p>
-      <p className="mt-auto text-[11px] text-muted-foreground">
-        {card.masteredAt ? `Mastered ${DATE.format(new Date(card.masteredAt))}` : `Added ${DATE.format(new Date(card.createdAt))}`}
-      </p>
+      <div className="mt-auto flex items-center justify-between gap-2">
+        <p className="text-[11px] text-muted-foreground">
+          {card.masteredAt ? `Mastered ${DATE.format(new Date(card.masteredAt))}` : `Added ${DATE.format(new Date(card.createdAt))}`}
+        </p>
+        <form action={removeCard.bind(null, card.id)}>
+          <button
+            type="submit"
+            aria-label="Remove card"
+            title="Remove card"
+            className="-m-1.5 flex rounded-sm p-1.5 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+          >
+            <Icon name="trash" />
+          </button>
+        </form>
+      </div>
     </article>
   )
 }

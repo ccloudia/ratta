@@ -25,6 +25,24 @@ export function answersFor(card: Change, all: Change[]) {
   return [...new Set([applyChanges(card.sentence, [card]), applyChanges(card.sentence, sameSentence), card.replacement])]
 }
 
+/**
+ * The right sentence around one card's change, with every other saved change
+ * to that sentence made too, so a card never shows a half-corrected sentence.
+ */
+export function fixedAround(card: Change, all: Change[]) {
+  const end = card.changeStart + card.original.length
+  const others = all.filter(
+    (other) => other.sentence === card.sentence && !(other.changeStart === card.changeStart && other.replacement === card.replacement)
+  )
+  return {
+    before: applyChanges(card.sentence.slice(0, card.changeStart), others.filter((other) => other.changeStart + other.original.length <= card.changeStart)),
+    after: applyChanges(
+      card.sentence.slice(end),
+      others.filter((other) => other.changeStart >= end).map((other) => ({ ...other, changeStart: other.changeStart - end }))
+    ),
+  }
+}
+
 /** Case, spacing and the final . ! ? don't matter. */
 function normalise(text: string) {
   return text.normalize("NFC").toLowerCase().replace(/\s+/g, " ").trim().replace(/[.!?]+$/, "").trim()

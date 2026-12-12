@@ -10,6 +10,7 @@ import {
   InfoIcon,
   LockIcon,
   SlidersHorizontalIcon,
+  Trash2Icon,
   UploadIcon,
   UserIcon,
   XIcon,
@@ -44,6 +45,7 @@ const ICONS = {
   upload: { icon: UploadIcon, size: 22, sizeClass: "size-[22px]" },
   remove: { icon: XIcon, size: 14, sizeClass: "size-3.5" },
   lock: { icon: LockIcon, size: 14, sizeClass: "size-3.5" },
+  trash: { icon: Trash2Icon, size: 14, sizeClass: "size-3.5" },
 } satisfies Record<
   string,
   { icon: LucideIcon; size: number; sizeClass: string }

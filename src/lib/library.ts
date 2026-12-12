@@ -26,7 +26,8 @@ export type LibraryCard = {
  * streaming, while the request's cookies are still at hand.
  *
  * Tone rewordings ("style") aren't mistakes, so they aren't saved. Saving
- * the same change twice (the same text corrected again) adds nothing.
+ * the same change twice (the same text corrected again, even after small
+ * edits to the sentence) adds nothing.
  */
 export async function libraryWriter() {
   const user = await getCurrentUser()
@@ -51,9 +52,20 @@ export async function libraryWriter() {
       })
     if (rows.length === 0) return
 
+    // Skip a change the user already has in the same sentence, even if the
+    // sentence has since been edited ("Igårjag gick…" vs "Igår jag gick…").
+    const { data: saved } = await supabase
+      .from("saved_changes")
+      .select("sentence, original, replacement")
+      .in("replacement", rows.map((row) => row.replacement))
+    const fresh = rows.filter(
+      (row) => !saved?.some((old) => old.original === row.original && old.replacement === row.replacement && sameSentence(old.sentence, row.sentence))
+    )
+    if (fresh.length === 0) return
+
     const { error } = await supabase
       .from("saved_changes")
-      .upsert(rows, { onConflict: "user_id,sentence,change_start,replacement", ignoreDuplicates: true })
+      .upsert(fresh, { onConflict: "user_id,sentence,change_start,replacement", ignoreDuplicates: true })
     // Saving is a bonus: a failure here must never break the correction.
     if (error) console.error("[library] save failed", error.message)
   }
@@ -99,5 +111,17 @@ export function sentenceAround(text: string, start: number, end: number) {
   if (to < text.length && text[to] !== "\n") to++
   while (to > end && /\s/.test(text[to - 1])) to--
 
+  // A quote mark whose partner is in another sentence is noise on a card.
+  const quotes = (from: number, to: number) => (text.slice(from, to).match(/["“”„«»]/g) ?? []).length
+  if (from < start && /["“”„«»]/.test(text[from]) && quotes(from, to) % 2 === 1) from++
+  if (to > end && /["“”„«»]/.test(text[to - 1]) && quotes(from, to) % 2 === 1) to--
+
   return { sentence: text.slice(from, to), offset: from }
+}
+
+/** One sentence is an edit of the other: same letters once spaces and punctuation go, one inside the other. */
+function sameSentence(a: string, b: string) {
+  const letters = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "")
+  const [x, y] = [letters(a), letters(b)]
+  return x.includes(y) || y.includes(x)
 }
