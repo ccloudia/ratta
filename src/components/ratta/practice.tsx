@@ -10,12 +10,12 @@ import { Button, buttonVariants } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { SUGGESTION_CATEGORIES } from "@/lib/correction/types"
 import type { LibraryCard } from "@/lib/library"
-import { isRightAnswer } from "@/lib/practice"
+import { isRightAnswer, MISTAKE } from "@/lib/practice"
 import { cn } from "@/lib/utils"
 
 export type PracticeCard = LibraryCard & { answers: string[]; fixed: { before: string; after: string } }
 
-type Status = "asking" | "right" | "wrong" | "shown"
+type Status = "asking" | "right" | "shown"
 
 /** Below `sm`: retyping a whole sentence on a phone is slow, so phones ask for the marked words only (user's call, 2026-12-09). */
 const PHONE = "(max-width: 639px)"
@@ -35,7 +35,8 @@ function useIsPhone() {
 /**
  * One session: write each sentence the right way, check it against the saved
  * fix, see the result, go on. A right answer on the first try moves the card
- * to Done; a wrong one or "Show correct answer" leaves it for next time.
+ * to Done. A wrong one says "Not quite" and lets the learner try again or see
+ * the answer; either way the card comes back next time.
  */
 export function Practice({ cards: sessionCards }: { cards: PracticeCard[] }) {
   // Saving progress refreshes the login cookie, and Next.js then re-renders the
@@ -44,16 +45,19 @@ export function Practice({ cards: sessionCards }: { cards: PracticeCard[] }) {
   const [index, setIndex] = useState(0)
   const [answer, setAnswer] = useState("")
   const [status, setStatus] = useState<Status>("asking")
+  /** This card was answered wrong once, so it can't move to Done this session. */
+  const [missed, setMissed] = useState(false)
   const [rightCount, setRightCount] = useState(0)
   const [saveError, setSaveError] = useState(false)
   const field = useRef<HTMLTextAreaElement>(null)
   const nextButton = useRef<HTMLButtonElement>(null)
   const phone = useIsPhone()
 
-  // Keyboard flow: type → Enter checks → Enter goes on.
+  // Keyboard flow: type → Enter checks → Enter goes on. On touch screens the
+  // first card waits for a tap, so the keyboard doesn't cover the button at once.
   useEffect(() => {
-    if (status === "asking") field.current?.focus()
-    else nextButton.current?.focus()
+    if (status !== "asking") nextButton.current?.focus()
+    else if (index > 0 || !window.matchMedia("(pointer: coarse)").matches) field.current?.focus()
   }, [status, index])
 
   const card = cards[index]
@@ -63,10 +67,12 @@ export function Practice({ cards: sessionCards }: { cards: PracticeCard[] }) {
     if (!answer.trim()) return
     if (isRightAnswer(answer, card.answers)) {
       setStatus("right")
+      if (missed) return
       setRightCount((n) => n + 1)
       markMastered(card.id).catch(() => setSaveError(true))
     } else {
-      setStatus("wrong")
+      setMissed(true)
+      field.current?.focus()
     }
   }
 
@@ -74,6 +80,7 @@ export function Practice({ cards: sessionCards }: { cards: PracticeCard[] }) {
     setIndex((i) => i + 1)
     setAnswer("")
     setStatus("asking")
+    setMissed(false)
   }
 
   return (
@@ -87,7 +94,7 @@ export function Practice({ cards: sessionCards }: { cards: PracticeCard[] }) {
           My library
         </Link>
         <h1 className="text-[32px] leading-tight font-bold tracking-[-0.02em] text-foreground sm:text-[42px]">Today’s practice</h1>
-        <p className="text-base text-muted-foreground">Practise with sentences you’ve written yourself.</p>
+        <p className="hidden text-base text-muted-foreground sm:block">Practise with sentences you’ve written yourself.</p>
       </div>
 
       <section className="flex flex-col gap-6 rounded-[28px] bg-card px-6 py-7 shadow-[0px_6px_24px_0px_rgba(20,20,26,0.06)] sm:px-8">
@@ -109,7 +116,8 @@ export function Practice({ cards: sessionCards }: { cards: PracticeCard[] }) {
               >
                 <div
                   className="h-full rounded-md bg-progress-fill transition-[width] duration-300 motion-reduce:transition-none"
-                  style={{ width: `${((index + 1) / total) * 100}%` }}
+                  // Fills as cards are answered, not as they're shown.
+                  style={{ width: `${((index + (status === "asking" ? 0 : 1)) / total) * 100}%` }}
                 />
               </div>
             </div>
@@ -118,11 +126,11 @@ export function Practice({ cards: sessionCards }: { cards: PracticeCard[] }) {
               <p className="text-[11px] font-bold text-muted-foreground uppercase">Your sentence</p>
               <p lang="sv" className="text-[22px] leading-[1.3] font-semibold tracking-[-0.01em] text-foreground sm:text-[30px]">
                 {card.sentence.slice(0, card.changeStart)}
-                <span className="text-brand underline decoration-from-font underline-offset-4">{card.original}</span>
+                <span className={MISTAKE}>{card.original}</span>
                 {card.sentence.slice(card.changeStart + card.original.length)}
               </p>
               <p className="text-[15px] text-muted-foreground">
-                {phone ? "How should the marked words be written?" : "How would you write this sentence?"}
+                {phone ? "How should the marked words be written?" : "Rewrite the sentence with the marked words fixed."}
               </p>
             </div>
 
@@ -138,6 +146,7 @@ export function Practice({ cards: sessionCards }: { cards: PracticeCard[] }) {
                 value={answer}
                 readOnly={status !== "asking"}
                 onChange={(event) => setAnswer(event.target.value)}
+                aria-describedby={missed && status === "asking" ? "practice-miss" : undefined}
                 onKeyDown={(event) => {
                   if (event.key === "Enter" && !event.shiftKey) {
                     event.preventDefault()
@@ -149,7 +158,13 @@ export function Practice({ cards: sessionCards }: { cards: PracticeCard[] }) {
               />
             </div>
 
-            {status !== "asking" && <Result card={card} status={status} />}
+            {missed && status === "asking" && (
+              <p id="practice-miss" role="status" className="-mt-3 text-sm text-muted-foreground">
+                Not quite. Look at the marked words and try again, or show the answer.
+              </p>
+            )}
+
+            {status !== "asking" && <Result card={card} status={status} retried={missed} />}
 
             <div className="flex flex-col items-center gap-4">
               {status === "asking" ? (
@@ -185,15 +200,24 @@ export function Practice({ cards: sessionCards }: { cards: PracticeCard[] }) {
 }
 
 /**
- * Right: a lime note. Wrong or shown: the right sentence with the change
- * marked, and why. Focus moves to Next, which points here with
- * aria-describedby, so screen readers read the result with the button.
+ * Right: a lime note. Shown: the right sentence with the change marked, and
+ * why, right under the learner's own answer. Focus moves to Next,
+ * which points here with aria-describedby, so screen readers read the result
+ * with the button.
  */
-function Result({ card, status }: { card: PracticeCard; status: Exclude<Status, "asking"> }) {
+function Result({
+  card,
+  status,
+  retried,
+}: {
+  card: PracticeCard
+  status: Exclude<Status, "asking">
+  retried: boolean
+}) {
   if (status === "right") {
     return (
       <div id="practice-result" className="flex flex-col gap-1 rounded-xl bg-accent px-5 py-4 text-accent-foreground">
-        <p className="text-[15px] font-semibold">Correct!</p>
+        <p className="text-[15px] font-semibold">{retried ? "Correct! This one comes back next time, to make it stick." : "Correct!"}</p>
         <p className="text-sm">{card.explanation}</p>
       </div>
     )
@@ -201,12 +225,10 @@ function Result({ card, status }: { card: PracticeCard; status: Exclude<Status, 
 
   return (
     <div id="practice-result" className="flex flex-col gap-2 rounded-xl bg-background px-5 py-4">
-      <p className="text-[13px] font-semibold text-muted-foreground">
-        {status === "wrong" ? "Not quite. The right sentence:" : "The right sentence:"}
-      </p>
+      <p className="text-[13px] font-semibold text-muted-foreground">The right sentence:</p>
       <p lang="sv" className="text-lg leading-snug font-semibold text-foreground">
         {card.fixed.before}
-        <mark className="rounded-[4px] bg-accent px-[3px] py-px text-foreground">{card.replacement}</mark>
+        <mark className={cn("rounded-[4px] bg-accent py-px text-foreground", card.replacement.length <= 2 ? "px-1.5" : "px-[3px]")}>{card.replacement}</mark>
         {card.fixed.after}
       </p>
       <p className="text-sm text-muted-foreground">{card.explanation}</p>
@@ -239,7 +261,9 @@ function SessionEnd({ total, right, saveError }: { total: number; right: number;
           ? "You’re all caught up. Correct a new text to add more cards."
           : right === total
             ? `You got all ${total} right. They’ve moved to Done.`
-            : `You got ${right} of ${total} right. ${total - right === 1 ? "The other one" : "The others"} will come back next time.`}
+            : right === 0
+              ? `${total === 1 ? "It’ll" : "They’ll"} come back next time. Every try helps.`
+              : `You got ${right} of ${total} right. ${total - right === 1 ? "The other one" : "The others"} will come back next time.`}
       </p>
       {saveError && (
         <p className="text-sm text-destructive">Some answers couldn’t be saved. Those cards will come back next time.</p>

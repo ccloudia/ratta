@@ -7,7 +7,7 @@ import { PaperCorrection } from "@/components/ratta/paper-correction"
 import { buttonVariants } from "@/components/ui/button"
 import { SUGGESTION_CATEGORIES } from "@/lib/correction/types"
 import { getLibrary, type LibraryCard } from "@/lib/library"
-import { fixedAround } from "@/lib/practice"
+import { fixedAround, MISTAKE } from "@/lib/practice"
 import { cn } from "@/lib/utils"
 
 export type LibraryTab = "practise" | "done"
@@ -191,9 +191,6 @@ function Card({ card, fixed: { before, after } }: { card: LibraryCard; fixed: { 
     </CardFrame>
   )
 }
-
-/** The user's original mistake: a wavy burgundy pen line, so it doesn't read as a link. */
-export const MISTAKE = "text-brand underline decoration-brand decoration-wavy decoration-1 underline-offset-[3px]"
 
 /** Shown until the first card exists: old paper with a corrected line of type, and one line, no box and no button. */
 function NoCardsYet({

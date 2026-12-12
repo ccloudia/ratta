@@ -1,5 +1,8 @@
 /** Practice: what counts as a right answer for a saved change. */
 
+/** The user's original mistake: a wavy burgundy pen line, so it doesn't read as a link (library and practice). */
+export const MISTAKE = "text-brand underline decoration-brand decoration-wavy decoration-1 underline-offset-[3px]"
+
 type Change = { sentence: string; changeStart: number; original: string; replacement: string }
 
 /** The sentence with the given changes made (overlapping ones skipped). */
@@ -43,9 +46,16 @@ export function fixedAround(card: Change, all: Change[]) {
   }
 }
 
-/** Case, spacing and the final . ! ? don't matter. */
+/** Case, spacing, commas, quote marks and the final . ! ? don't matter. */
 function normalise(text: string) {
-  return text.normalize("NFC").toLowerCase().replace(/\s+/g, " ").trim().replace(/[.!?]+$/, "").trim()
+  return text
+    .normalize("NFC")
+    .toLowerCase()
+    .replace(/[,"“”„«»]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/[.!?]+$/, "")
+    .trim()
 }
 
 export function isRightAnswer(answer: string, answers: string[]) {
