@@ -27,6 +27,8 @@ type ResultsChatProps = {
   showTone?: boolean
   hidden?: boolean
   isLoggedIn?: boolean
+  /** Focus the box whenever it is shown (it opens from "Ask for changes"). */
+  focusOnShow?: boolean
 }
 
 const GENERIC_ERROR = "Something went wrong. Please try again."
@@ -63,6 +65,7 @@ export function ResultsChat({
   showTone = true,
   hidden,
   isLoggedIn = false,
+  focusOnShow = false,
 }: ResultsChatProps) {
   const [draft, setDraft] = useState("")
   const [thinking, setThinking] = useState(false)
@@ -71,6 +74,11 @@ export function ResultsChat({
   const canSend = draft.trim().length > 0 && !busy && !thinking
 
   useEffect(() => () => inFlight.current?.abort(), [])
+
+  const inputRef = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    if (!hidden && focusOnShow) inputRef.current?.focus()
+  }, [hidden, focusOnShow])
 
   async function send() {
     const message = draft.trim()
@@ -108,11 +116,9 @@ export function ResultsChat({
   }
 
   return (
-    // Last child of the results card, right under the content (the card hugs
-    // its content since 2026-12-06, F7). Sticky, so on a long page it stays
-    // at the bottom of the screen while the card scrolls under it, and comes
-    // to rest inside the card at the end.
-    <div hidden={hidden} className="sticky bottom-6 z-10 w-full pt-4">
+    // Under the text's actions, opened from "Ask for changes": a ruled line
+    // to write on, like the editor (2026-12-12 redesign).
+    <div hidden={hidden} className="w-full">
       <form
         aria-busy={thinking}
         onSubmit={(event) => {
@@ -122,18 +128,19 @@ export function ResultsChat({
       >
         {/* InputGroup dims itself when anything inside is disabled; here only
             the send button and tone chip are, so the bar keeps its look. */}
-        <InputGroup className="h-auto gap-2 has-disabled:bg-card has-disabled:opacity-100 dark:has-disabled:bg-card rounded-[20px] border-action-primary/80 bg-card py-2 pr-2 pl-5 drop-shadow-[0px_6px_10px_rgba(0,0,0,0.06)] transition-shadow focus-within:border-action-primary focus-within:ring-3 focus-within:ring-action-primary/40 has-[[data-slot=input-group-control]:focus-visible]:border-action-primary has-[[data-slot=input-group-control]:focus-visible]:ring-action-primary/40 dark:bg-card">
+        <InputGroup className="h-auto gap-2 rounded-none border-0 border-b border-border-strong bg-transparent px-0 py-2 shadow-none transition-colors focus-within:border-foreground focus-within:ring-0 has-disabled:bg-transparent has-disabled:opacity-100 has-[[data-slot=input-group-control]:focus-visible]:border-foreground has-[[data-slot=input-group-control]:focus-visible]:ring-0 dark:bg-transparent dark:has-disabled:bg-transparent">
           <Label htmlFor={inputId} className="sr-only">
-            Write something new
+            Change the tone, or write something new
           </Label>
           <InputGroupInput
+            ref={inputRef}
             id={inputId}
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             readOnly={thinking}
-            placeholder="Write something new…"
+            placeholder="Change the tone, or write something new…"
             autoComplete="off"
-            className="h-auto min-w-0 p-0 text-base text-foreground placeholder:text-text-tertiary read-only:text-muted-foreground md:text-base"
+            className="h-auto min-w-0 p-0 font-serif text-lg text-foreground placeholder:text-text-secondary read-only:text-muted-foreground md:text-lg"
           />
           <InputGroupAddon align="inline-end" className="gap-2 p-0 has-[>button]:mr-0">
             {showTone && (
@@ -153,7 +160,7 @@ export function ResultsChat({
               size="icon-sm"
               aria-label={thinking ? "Sending" : "Send"}
               disabled={!canSend}
-              className="size-10 rounded-[20px] bg-foreground text-white hover:bg-foreground/85 disabled:bg-border disabled:opacity-100"
+              className="size-9"
             >
               {thinking ? (
                 <Spinner aria-hidden className="text-muted-foreground" />

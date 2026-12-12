@@ -10,10 +10,9 @@ import { Button } from "@/components/ui/button"
 const COPIED_MS = 2000
 
 /**
- * Copies the corrected text: the last step of the whole flow, so it has a
- * label, not just an icon (F2 in the 2026-12-06 critique). After copying it
- * says "Copied" with a check for two seconds; a failure still shows a toast.
- * It hovers lime like every ghost button.
+ * Copies the corrected text: the last step of the whole flow, so it's the
+ * primary button (Figma "Copy text"). After copying it says "Copied" with a
+ * check for two seconds; a failure still shows a toast.
  */
 export function CopyButton({ text }: { text: string }) {
   const [copied, setCopied] = useState(false)
@@ -35,14 +34,10 @@ export function CopyButton({ text }: { text: string }) {
   }
 
   return (
-    <Button
-      variant="ghost"
-      onClick={copy}
-      className="h-8 cursor-pointer gap-1.5 pointer-coarse:h-10 rounded-lg px-2.5 text-[13px] font-semibold text-foreground"
-    >
-      <Icon name={copied ? "check-16" : "copy-16"} />
+    <Button size="cta" onClick={copy} className="min-w-[115px] px-5">
+      {copied && <Icon name="check-16" />}
       {/* Announced when it changes, so screen readers hear "Copied". */}
-      <span aria-live="polite">{copied ? "Copied" : "Copy"}</span>
+      <span aria-live="polite">{copied ? "Copied" : "Copy text"}</span>
     </Button>
   )
 }

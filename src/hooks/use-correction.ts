@@ -234,6 +234,23 @@ export function useCorrection() {
     backToWriting()
   }, [backToWriting, result])
 
+  /**
+   * "New text" on results: an empty editor. The result stays in memory, so
+   * the returned function brings it back (the toast's "Back to result"),
+   * as long as no new correction has started since.
+   */
+  const startNew = useCallback(() => {
+    const previous = text
+    backToWriting()
+    setText("")
+    const id = requestId.current // backToWriting() has just bumped it
+    return () => {
+      if (requestId.current !== id) return
+      setText(previous)
+      setPhase("results")
+    }
+  }, [backToWriting, text])
+
   const appliedText = useMemo(
     () => (result ? applySuggestions(result.originalText, result.suggestions) : ""),
     [result]
@@ -255,6 +272,7 @@ export function useCorrection() {
     submit,
     correctNew,
     editCorrected,
+    startNew,
     loading,
     error,
     backToWriting,

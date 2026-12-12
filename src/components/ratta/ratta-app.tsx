@@ -1,8 +1,9 @@
 "use client"
 
+import Image from "next/image"
 import { Suspense, use, useEffect, useState, type ReactNode } from "react"
+import { toast } from "sonner"
 
-import { BackgroundArt } from "@/components/ratta/background-art"
 import { ResultsCard } from "@/components/ratta/results-card"
 import { WritingCard } from "@/components/ratta/writing-card"
 import { useCorrection } from "@/hooks/use-correction"
@@ -26,9 +27,19 @@ export function RattaApp({ header, start }: { header: ReactNode; start?: Promise
 
   return (
     <div className="group/app relative isolate flex min-h-dvh flex-1 flex-col bg-surface-paper">
-      {/* Write has its own cut-paper collage (Figma "Cut paper", 2026-12-12);
-          results keep the print disc until they're redesigned. */}
-      {showResults && <BackgroundArt />}
+      {/* Write has its cut-paper collage in the writing card; results have a
+          print in the lower margin (Figma "Print / lower margin", 345×259,
+          216px off the left edge and 151px below the bottom). */}
+      {showResults && (
+        <Image
+          src="/art/margin-print.png"
+          alt=""
+          aria-hidden
+          width={345}
+          height={259}
+          className="pointer-events-none fixed bottom-[-151px] left-[-216px] max-lg:hidden"
+        />
+      )}
       {header}
       {start && (
         <Suspense>
@@ -42,7 +53,7 @@ export function RattaApp({ header, start }: { header: ReactNode; start?: Promise
           // top-anchored and hugs its content, with the chat bar right under
           // it (F7, 2026-12-06; it used to grow to the bottom of the screen).
           showResults
-            ? "flex-col items-center justify-start pb-16 sm:pt-[18px]"
+            ? "flex-col items-center justify-start pb-16 lg:pt-[27px]"
             : "items-center sm:pb-[162px] lg:items-start lg:px-0 lg:pt-[91px] lg:pb-16"
         )}
       >
@@ -60,6 +71,13 @@ export function RattaApp({ header, start }: { header: ReactNode; start?: Promise
             onBack={correction.backToWriting}
             onEdit={correction.editCorrected}
             onNewText={correction.correctNew}
+            onStartNew={() => {
+              const restore = correction.startNew()
+              toast("Started a new text", {
+                action: { label: "Back to result", onClick: restore },
+                duration: 8000,
+              })
+            }}
             loading={correction.loading}
             error={correction.error}
             isLoggedIn={isLoggedIn}

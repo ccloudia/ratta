@@ -42,10 +42,9 @@ export function SuggestionActions({ status, onKeep, onUndo }: SuggestionActionsP
       {status === "applied" ? (
         <Button
           ref={buttonRef}
-          size="sm"
-          variant="ghost"
+          variant="link"
           onClick={press(onKeep)}
-          className="-ml-2.5 pointer-coarse:h-10"
+          className="h-auto p-0 text-[13px] font-semibold pointer-coarse:py-2.5"
         >
           Keep mine
         </Button>
@@ -54,10 +53,9 @@ export function SuggestionActions({ status, onKeep, onUndo }: SuggestionActionsP
           <span className="font-medium text-foreground">Kept your version ·</span>
           <Button
             ref={buttonRef}
-            size="sm"
-            variant="ghost"
+            variant="link"
             onClick={press(onUndo)}
-            className="-ml-1.5 pointer-coarse:h-10"
+            className="h-auto p-0 text-[13px] font-semibold pointer-coarse:py-2.5"
           >
             Use suggestion
           </Button>

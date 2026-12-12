@@ -1,5 +1,6 @@
 "use client"
 
+import Image from "next/image"
 import { useState } from "react"
 
 import { CopyButton } from "@/components/ratta/copy-button"
@@ -7,12 +8,12 @@ import { Icon } from "@/components/ratta/icon"
 import { FeedbackList } from "@/components/ratta/feedback-list"
 import { ProfileNudge } from "@/components/ratta/profile-nudge"
 import { ResultsChat } from "@/components/ratta/results-chat"
+import { TonePicker } from "@/components/ratta/tone-picker"
 import { SuggestionView } from "@/components/ratta/suggestion-view"
 import { TipCard } from "@/components/ratta/tip-card"
 import { ViewToggle, type ViewMode } from "@/components/ratta/view-toggle"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import type { CorrectionResult, Tone } from "@/lib/correction/types"
 
@@ -31,6 +32,8 @@ type ResultsCardProps = {
   /** Back to the editor with the corrected text, to change it and correct again. */
   onEdit: () => void
   onNewText: (text: string, tone?: Tone) => void
+  /** "New text": an empty editor (recoverable from a toast). */
+  onStartNew: () => void
   loading: boolean
   error?: string | null
   isLoggedIn?: boolean
@@ -49,47 +52,54 @@ export function ResultsCard({
   onBack,
   onEdit,
   onNewText,
+  onStartNew,
   loading,
   error,
   isLoggedIn,
 }: ResultsCardProps) {
   const [mode, setMode] = useState<ViewMode>("corrected")
-  const hasChanges = result.suggestions.length > 0
+  /** The chat line opens from "Ask for changes" (progressive disclosure). */
+  const [asking, setAsking] = useState(false)
+  const changes = result.suggestions.length
+  const hasChanges = changes > 0
   const { notSwedish } = result
+  const done = !streaming
 
-  // ui/card drops its bottom padding when it contains a card footer anywhere
-  // inside (has-data-[slot=card-footer]:pb-0). An open explanation card has
-  // one, so the has-data overrides keep the bottom padding equal to the top.
+  // Figma "02 / Your text, corrected" (331:432): heading over a rule, then
+  // the text (618 wide) and, past a vertical rule, the corrections (397).
+  // No cards, shadows or pills: rules and type do the separating.
   return (
-    <Card className="w-full max-w-[1040px] gap-5 rounded-[28px] px-6 py-8 shadow-[0px_30px_70px_-16px_rgba(20,20,26,0.08),0px_6px_24px_0px_rgba(0,0,0,0.06)] overflow-visible ring-0 [--card-spacing:0px] sm:px-11 sm:py-9 has-data-[slot=card-footer]:pb-8 sm:has-data-[slot=card-footer]:pb-9">
-      <CardHeader className="gap-1">
-        {/* On wide screens the nudge sits on the back link's line, right-aligned
-            with the Feedback column. On phones it moves to the end of the
-            Feedback column instead, so it doesn't crowd the headline. */}
-        <div className="flex items-center justify-between gap-3">
-          {/* Back to the editor with the corrected text (Keep mine choices
-              included); while checking, back to the text as written. */}
-          <Button
-            variant="ghost"
-            onClick={streaming ? onBack : onEdit}
-            className="h-auto w-fit cursor-pointer gap-2 rounded-sm p-0 font-medium pointer-coarse:-my-3 pointer-coarse:py-3 text-muted-foreground hover:bg-transparent hover:text-foreground"
-          >
-            <Icon name="arrow-left" />
-            Back
-          </Button>
-          {/* No feedback to save when nothing changed, so no note then either. */}
-          {!notSwedish && !streaming && hasChanges && (
-            <ProfileNudge className="hidden lg:flex" />
+    <div className="relative flex w-full max-w-[1098px] flex-col gap-[26px]">
+      <DictionaryVignette />
+
+      <header className="flex flex-col gap-[21px]">
+        {/* Back to the editor with the corrected text (Keep mine choices
+            included); while checking, back to the text as written. */}
+        <Button
+          variant="link"
+          onClick={streaming ? onBack : onEdit}
+          className="h-auto w-fit gap-2 p-0 text-[15px] leading-6 font-normal pointer-coarse:-my-3 pointer-coarse:py-3"
+        >
+          <Icon name="arrow-left" />
+          Back to editor
+        </Button>
+        <h1 className="font-serif text-[36px] leading-[48px] font-normal tracking-[-0.03em] text-foreground sm:text-[54px] sm:leading-[74px] sm:tracking-[-0.009em]">
+          {streaming ? (
+            "Checking your text…"
+          ) : notSwedish ? (
+            "This doesn’t look like Swedish."
+          ) : hasChanges ? (
+            <>
+              Your text, <em>corrected</em>.
+            </>
+          ) : (
+            <>
+              Your text looks <em>right</em>.
+            </>
           )}
-        </div>
-        <h1 className="text-[32px] leading-tight font-bold tracking-[-0.02em] text-foreground sm:text-[42px]">
-          {streaming
-            ? "Checking your text…"
-            : notSwedish
-              ? "This doesn’t look like Swedish."
-              : headline(result.suggestions.length)}
         </h1>
-      </CardHeader>
+        <Separator className="bg-border-strong" />
+      </header>
 
       {error && (
         <Alert variant="destructive" className="border-0 bg-transparent p-0">
@@ -97,39 +107,87 @@ export function ResultsCard({
         </Alert>
       )}
 
-      {/* Text sheet and Feedback column share a top edge, so they stay aligned
-          however long the feedback is or when an explanation expands. */}
-      <CardContent className="flex flex-col gap-8 lg:flex-row lg:items-start">
-        <div className="min-w-0 flex-1">
-          <SuggestionView
-            originalText={result.originalText}
-            // While streaming, the sheet shows the text as written, and each word
-            // lights up softly as its suggestion arrives (F30); the corrected
-            // text replaces it once every suggestion is in.
-            suggestions={result.suggestions}
-            mode={hasChanges && !streaming ? mode : "corrected"}
-            activeId={activeId}
-            onSelect={onSelect}
-            busy={streaming}
-            toolbarStart={
-              hasChanges && !streaming && <ViewToggle value={mode} onChange={setMode} />
-            }
-            toolbarEnd={
-              // Nothing to re-tone or copy when the text isn't Swedish.
-              !notSwedish && !streaming && <CopyButton text={appliedText} />
-            }
-          />
-        </div>
+      <div className="flex flex-col gap-10 lg:flex-row lg:items-stretch">
+        <section aria-label="Your text" className="flex min-w-0 flex-col gap-5 lg:w-[618px] lg:shrink-0">
+          {hasChanges && done && <ViewToggle value={mode} onChange={setMode} />}
+          <div className="lg:min-h-[260px]">
+            <SuggestionView
+              originalText={result.originalText}
+              // While streaming, the text is shown as written, and each word
+              // lights up softly as its suggestion arrives (F30); the corrected
+              // text replaces it once every suggestion is in.
+              suggestions={result.suggestions}
+              mode={hasChanges && done ? mode : "corrected"}
+              activeId={activeId}
+              onSelect={onSelect}
+              busy={streaming}
+            />
+          </div>
+          <Separator className="bg-border-strong" />
 
-        {/* Nothing to fix: the headline says so, and the Feedback column is
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+            <div className="flex items-center gap-5">
+              {/* Nothing to re-tone when the text isn't Swedish. */}
+              {!notSwedish && (
+                <TonePicker
+                  value={tone}
+                  onChange={onToneChange}
+                  disabled={loading}
+                  isLoggedIn={isLoggedIn}
+                  className="border-transparent bg-transparent pl-0 hover:bg-transparent dark:bg-transparent dark:hover:bg-transparent"
+                />
+              )}
+              {done && (
+                <Button
+                  variant="link"
+                  aria-expanded={asking}
+                  onClick={() => setAsking((open) => !open)}
+                  className="h-auto p-0 font-semibold"
+                >
+                  Ask for changes
+                </Button>
+              )}
+            </div>
+            {done && (
+              <div className="flex items-center gap-5">
+                <Button variant="link" onClick={onStartNew} className="h-11 px-0 font-semibold">
+                  New text
+                </Button>
+                {!notSwedish && <CopyButton text={appliedText} />}
+              </div>
+            )}
+          </div>
+
+          {/* Hidden rather than unmounted, so a tone change asked for here
+              survives while the new correction streams in. The tone picker
+              sits in the row above, so the line has none of its own. */}
+          <ResultsChat
+            hidden={streaming || !asking}
+            focusOnShow
+            tone={tone}
+            onToneChange={onToneChange}
+            onNewText={onNewText}
+            busy={loading}
+            showTone={false}
+            isLoggedIn={isLoggedIn}
+          />
+
+          {/* No corrections to save when nothing changed, so no note then either. */}
+          {!notSwedish && done && hasChanges && <ProfileNudge />}
+        </section>
+
+        {/* Nothing to fix: the headline says so, and the corrections column is
             left out so the text stands alone (user's call, 2026-12-06). */}
         {(streaming || notSwedish || hasChanges) && (
           <>
-            <Separator orientation="vertical" className="hidden self-stretch lg:block" />
+            <Separator orientation="vertical" className="hidden self-stretch bg-border-strong lg:block" />
 
-            <div className="flex w-full shrink-0 flex-col gap-4 lg:w-[340px]">
-              {/* At least as large as the rows it heads (F23). No count: the headline already says how many. */}
-              <h2 className="font-sans text-[15px] font-semibold text-foreground">Feedback</h2>
+            <section aria-labelledby="corrections-heading" className="flex w-full flex-col gap-[5px] lg:w-[397px] lg:shrink-0">
+              <h2 id="corrections-heading" className="font-serif text-[26px] leading-[38px] font-normal text-foreground">
+                {notSwedish || !hasChanges
+                  ? "Corrections"
+                  : `${changes} ${changes === 1 ? "correction" : "corrections"}`}
+              </h2>
               {notSwedish ? (
                 <NotSwedishNotice language={notSwedish.language} />
               ) : (
@@ -142,28 +200,26 @@ export function ResultsCard({
                   onUndo={onUndo}
                 />
               )}
-              {result.tip && !streaming && <TipCard body={result.tip} />}
-              {!notSwedish && !streaming && <ProfileNudge className="lg:hidden" />}
-            </div>
+              {result.tip && done && <TipCard body={result.tip} />}
+            </section>
           </>
         )}
-      </CardContent>
+      </div>
+    </div>
+  )
+}
 
-      {/* The chat box comes last: it appears once every suggestion is in, and
-          sits right under the content: the card hugs its content (F7, 2026-12-06). Hidden rather than
-          unmounted, so a tone change asked for in the chat survives while the
-          new correction streams in. */}
-      <ResultsChat
-        hidden={streaming}
-        tone={tone}
-        onToneChange={onToneChange}
-        onNewText={onNewText}
-        busy={loading}
-        // Nothing to re-tone when the text isn't Swedish.
-        showTone={!notSwedish}
-        isLoggedIn={isLoggedIn}
-      />
-    </Card>
+/** Figma "Print / dictionary vignette": top right of the page, wide screens only. */
+function DictionaryVignette() {
+  return (
+    <Image
+      src="/art/dictionary-vignette.png"
+      alt=""
+      aria-hidden
+      width={198}
+      height={132}
+      className="pointer-events-none absolute -top-[17px] -right-4 max-lg:hidden"
+    />
   )
 }
 
@@ -180,10 +236,4 @@ function NotSwedishNotice({ language }: { language?: string }) {
       </AlertDescription>
     </Alert>
   )
-}
-
-/** Says what the correction found (F28 in the 2026-12-06 critique). */
-function headline(changes: number) {
-  if (changes === 0) return "Looks good: no changes needed."
-  return `${changes} ${changes === 1 ? "change" : "changes"} to sound natural.`
 }

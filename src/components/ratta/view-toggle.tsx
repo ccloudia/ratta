@@ -10,7 +10,7 @@ const OPTIONS: { value: ViewMode; label: string }[] = [
   { value: "original", label: "As written" },
 ]
 
-/** Not in Figma yet: switches the text sheet between the corrected text and the user's own. */
+/** Not in Figma: switches the text between the corrected version and the user's own. Two quiet text links, no box. */
 export function ViewToggle({ value, onChange }: { value: ViewMode; onChange: (mode: ViewMode) => void }) {
   return (
     <ToggleGroup
@@ -19,14 +19,14 @@ export function ViewToggle({ value, onChange }: { value: ViewMode; onChange: (mo
       value={[value]}
       // Single choice that can't be cleared: ignore clicks on the active item.
       onValueChange={(next) => next[0] && onChange(next[0] as ViewMode)}
-      // Taller on touch screens so each half is easy to tap (F18).
-      className="h-[26px] gap-0 rounded-md pointer-coarse:h-9 border border-foreground/15 bg-card p-0.5 text-xs font-semibold"
+      className="h-auto gap-4 rounded-none border-0 bg-transparent p-0 text-[13px]"
     >
       {OPTIONS.map((option) => (
         <ToggleGroupItem
           key={option.value}
           value={option.value}
-          className="h-full min-w-0 cursor-pointer rounded-[6px] px-2 text-xs font-semibold text-muted-foreground hover:bg-transparent hover:text-foreground aria-pressed:bg-background aria-pressed:text-foreground"
+          // Taller tap area on touch screens (F18), same look.
+          className="h-auto min-w-0 cursor-pointer rounded-none p-0 text-[13px] font-medium text-muted-foreground decoration-text-correction underline-offset-4 hover:bg-transparent hover:text-foreground aria-pressed:bg-transparent aria-pressed:font-semibold aria-pressed:text-foreground aria-pressed:underline pointer-coarse:py-2.5"
         >
           {option.label}
         </ToggleGroupItem>

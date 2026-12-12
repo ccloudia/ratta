@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react"
 
-import { ExplanationCard } from "@/components/ratta/explanation-card"
+import { SuggestionActions } from "@/components/ratta/suggestion-actions"
 import {
   Accordion,
   AccordionContent,
@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/accordion"
 import { Spinner } from "@/components/ui/spinner"
 import type { Suggestion } from "@/lib/correction/types"
+import { cn } from "@/lib/utils"
 
 type FeedbackListProps = {
   suggestions: Suggestion[]
@@ -22,7 +23,11 @@ type FeedbackListProps = {
   onUndo: (id: string) => void
 }
 
-/** The "Feedback" column: one row per change; the active row expands into its explanation. */
+/**
+ * The corrections column (Figma "02 / Your text, corrected"): one row per
+ * change, "old → new" and why, with rules between. Opening a row (here or
+ * from its word in the text) reveals the example and "Keep mine".
+ */
 export function FeedbackList({
   suggestions,
   streaming = false,
@@ -92,23 +97,24 @@ export function FeedbackRow({ suggestion, onKeep, onUndo }: FeedbackRowProps) {
       data-suggestion-id={suggestion.id}
       // Rows fade in as they stream; React keeps them (same key) when the final result lands.
       // scroll-m: room for the sticky chat bar (about 100px) when scrolled into view.
-      className="animate-in scroll-mt-6 scroll-mb-32 border-border duration-300 fade-in-0 slide-in-from-bottom-1"
+      className="animate-in scroll-mt-6 scroll-mb-6 border-b border-border-strong duration-300 fade-in-0 slide-in-from-bottom-1 last:border-b-0"
     >
       <AccordionTrigger
         hideIcon
+        aria-label={`${suggestion.label}: ${suggestion.original} → ${suggestion.replacement}`}
         // While rows stream in they can't be opened yet, so they don't look clickable (F12).
-        className="group cursor-pointer items-center gap-3 rounded-md border-0 leading-[normal] hover:no-underline data-disabled:pointer-events-none pointer-coarse:py-3.5"
+        className="group flex-col items-start gap-1.5 rounded-none border-0 py-4 font-normal hover:no-underline data-disabled:pointer-events-none"
       >
-        {/* No bullet in front: a red-family dot read as "error" and said nothing (F24). */}
-        <span className="text-sm leading-[normal] font-medium text-foreground group-hover:underline group-hover:underline-offset-4">
-          {suggestion.label}
-        </span>
-        <span className="flex items-center gap-1.5">
-          <Summary suggestion={suggestion} />
-        </span>
+        <Summary suggestion={suggestion} />
+        <span className="text-[15px] leading-[21px] text-foreground">{suggestion.explanation}</span>
       </AccordionTrigger>
-      <AccordionContent className="[&_p:not(:last-child)]:mb-0">
-        <ExplanationCard suggestion={suggestion} onKeep={onKeep} onUndo={onUndo} />
+      <AccordionContent className="flex flex-col gap-2 pb-4 [&_p:not(:last-child)]:mb-0">
+        {suggestion.example && (
+          <p lang="sv" className="font-serif text-[15px] leading-[22px] text-muted-foreground italic">
+            {suggestion.example}
+          </p>
+        )}
+        <SuggestionActions status={suggestion.status} onKeep={onKeep} onUndo={onUndo} />
       </AccordionContent>
     </AccordionItem>
   )
@@ -118,17 +124,19 @@ export function FeedbackRow({ suggestion, onKeep, onUndo }: FeedbackRowProps) {
 const MAX_ARROW_LENGTH = 32
 
 /**
- * "sedan → i": the old words in grey, the new ones dark, built from the
- * suggestion itself so every row has the same shape. Once kept, the row
- * shows the user's own words and "kept", never struck through.
+ * "sedan → i": the old words struck through in grey, the new ones in
+ * burgundy (Figma), built from the suggestion itself so every row has the
+ * same shape. The open row's new words are marked in lime, like the word in
+ * the text. Once kept, the row shows the user's own words and "kept",
+ * never struck through.
  */
 function Summary({ suggestion }: { suggestion: Suggestion }) {
   const { original, replacement, summary, status } = suggestion
 
   if (status === "kept") {
     return (
-      <span className="text-[13px] leading-[normal] text-muted-foreground">
-        <span lang="sv" className="font-semibold">{original}</span> · kept
+      <span className="text-[15px] leading-[22px] text-muted-foreground">
+        <span lang="sv" className="font-semibold text-foreground">{original}</span> · kept
       </span>
     )
   }
@@ -137,9 +145,21 @@ function Summary({ suggestion }: { suggestion: Suggestion }) {
   const [from, to] = fits ? [original, replacement] : splitSummary(summary)
 
   return (
-    <span lang="sv" className="text-[13px] leading-[normal] font-semibold text-foreground">
-      {from !== null && <span className="text-muted-foreground">{from} → </span>}
-      {to}
+    <span lang="sv" className="text-[15px] leading-[22px]">
+      {from !== null && (
+        <span className="text-muted-foreground line-through">{from}</span>
+      )}
+      <span className="font-semibold text-text-correction">
+        {from !== null && <span aria-hidden className="mx-2">→</span>}
+        <span
+          className={cn(
+            "-mx-0.5 rounded-[2px] px-0.5 group-hover:underline group-hover:underline-offset-4",
+            "group-aria-expanded:bg-surface-highlight"
+          )}
+        >
+          {to}
+        </span>
+      </span>
     </span>
   )
 }
