@@ -56,6 +56,8 @@
   --color-neutral-900: #292824;
   --color-neutral-950: #181611;
 
+  --color-transparent: #ffffff00; /* Figma "transparent" */
+
   --color-red-50: #fdf0ee; /* Figma */
   --color-red-100: #fccdc7; /* generated */
   --color-red-200: #f7aaa0; /* generated */
@@ -141,6 +143,8 @@
   --text-on-highlight-secondary: var(--color-neutral-700);
   --text-link: var(--color-burgundy-700);
   --text-correction: var(--color-burgundy-700);
+  --text-secondary-action: var(--color-burgundy-700);
+  --text-on-destructive: var(--color-neutral-0);
 
   /* surface */
   --surface-page: var(--color-neutral-50);
@@ -159,12 +163,19 @@
   --border-default: var(--color-neutral-200);
   --border-strong: var(--color-neutral-300);
   --border-focus: var(--color-burgundy-700);
+  --border-secondary-action: var(--color-burgundy-700);
 
   /* action */
   --action-primary: var(--color-lime-300);
   --action-primary-hover: var(--color-lime-200);
-  --action-secondary: var(--color-neutral-100);
-  --action-secondary-hover: var(--color-neutral-200);
+  --action-primary-pressed: var(--color-lime-400);
+  --action-secondary: var(--color-transparent);
+  --action-secondary-hover: var(--color-lime-50);
+  --action-secondary-pressed: var(--color-lime-100);
+  --action-tertiary: var(--color-transparent);
+  --action-destructive: var(--color-burgundy-700);
+  --action-destructive-hover: var(--color-burgundy-800);
+  --action-destructive-pressed: var(--color-burgundy-900);
 
   /* brand */
   --brand: var(--color-burgundy-700);
@@ -197,6 +208,8 @@
   --text-on-highlight-secondary: var(--color-neutral-300);
   --text-link: var(--color-burgundy-300);
   --text-correction: var(--color-burgundy-300);
+  --text-secondary-action: var(--color-burgundy-300);
+  --text-on-destructive: var(--color-neutral-0);
 
   --surface-page: var(--color-neutral-950);
   --surface-card: var(--color-neutral-900);
@@ -212,11 +225,18 @@
   --border-default: var(--color-neutral-800);
   --border-strong: var(--color-neutral-700);
   --border-focus: var(--color-burgundy-400);
+  --border-secondary-action: var(--color-burgundy-300);
 
   --action-primary: var(--color-lime-300);
   --action-primary-hover: var(--color-lime-200);
-  --action-secondary: var(--color-neutral-800);
-  --action-secondary-hover: var(--color-neutral-700);
+  --action-primary-pressed: var(--color-lime-400);
+  --action-secondary: var(--color-transparent);
+  --action-secondary-hover: var(--color-neutral-800);
+  --action-secondary-pressed: var(--color-neutral-700);
+  --action-tertiary: var(--color-transparent);
+  --action-destructive: var(--color-burgundy-700);
+  --action-destructive-hover: var(--color-burgundy-800);
+  --action-destructive-pressed: var(--color-burgundy-900);
 
   --brand: var(--color-burgundy-400);
 
@@ -245,13 +265,17 @@
   --popover-foreground: var(--text-primary);
   --primary: var(--action-primary);
   --primary-foreground: var(--text-on-action);
+  --primary-hover: var(--action-primary-hover);
   --secondary: var(--action-secondary);
-  --secondary-foreground: var(--text-primary);
+  --secondary-foreground: var(--text-secondary-action);
+  --secondary-border: var(--border-secondary-action);
+  --secondary-hover: var(--action-secondary-hover);
   --muted: var(--surface-sunken);
   --muted-foreground: var(--text-secondary);
   --accent: var(--surface-highlight);
   --accent-foreground: var(--text-on-highlight);
-  --destructive: var(--feedback-error);
+  --destructive: var(--action-destructive);
+  --destructive-foreground: var(--text-on-destructive);
   --border: var(--border-default);
   --input: var(--border-strong);
   --ring: var(--border-focus);
@@ -291,13 +315,17 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary-border: var(--secondary-border);
+  --color-secondary-hover: var(--secondary-hover);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -326,6 +354,8 @@
   --color-text-on-highlight-secondary: var(--text-on-highlight-secondary);
   --color-text-link: var(--text-link);
   --color-text-correction: var(--text-correction);
+  --color-text-secondary-action: var(--text-secondary-action);
+  --color-text-on-destructive: var(--text-on-destructive);
   --color-surface-page: var(--surface-page);
   --color-surface-card: var(--surface-card);
   --color-surface-input: var(--surface-input);
@@ -338,10 +368,17 @@
   --color-border-default: var(--border-default);
   --color-border-strong: var(--border-strong);
   --color-border-focus: var(--border-focus);
+  --color-border-secondary-action: var(--border-secondary-action);
   --color-action-primary: var(--action-primary);
   --color-action-primary-hover: var(--action-primary-hover);
+  --color-action-primary-pressed: var(--action-primary-pressed);
   --color-action-secondary: var(--action-secondary);
   --color-action-secondary-hover: var(--action-secondary-hover);
+  --color-action-secondary-pressed: var(--action-secondary-pressed);
+  --color-action-tertiary: var(--action-tertiary);
+  --color-action-destructive: var(--action-destructive);
+  --color-action-destructive-hover: var(--action-destructive-hover);
+  --color-action-destructive-pressed: var(--action-destructive-pressed);
   --color-brand: var(--brand);
   --color-correction-bg: var(--correction-bg);
   --color-correction-border: var(--correction-border);
@@ -364,6 +401,7 @@
   --radius-lg: var(--radius); /* Figma radius/lg = 12 */
   --radius-xl: 1rem; /* Figma radius/xl = 16 */
   --radius-full: 9999px; /* Figma radius/full */
+  --radius-button: 0.25rem; /* Figma radius/button = 4 (Semantic shape/button) */
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
