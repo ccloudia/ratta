@@ -63,7 +63,10 @@ export function WritingCard({
           </CardHeader>
 
           {/* Figma "Swedish text editor": the writing area between two rules. */}
-          <CardContent className="flex flex-1 flex-col gap-[21px] border-y border-border-strong py-[21px]">
+          <CardContent
+            style={{ viewTransitionName: "ratta-text" }}
+            className="flex flex-1 flex-col gap-[21px] border-y border-border-strong py-[21px]"
+          >
             <TextEditor
               value={text}
               onChange={onTextChange}
@@ -127,7 +130,11 @@ function CutPaperArt() {
     maskRepeat: "no-repeat",
   }
   return (
-    <div aria-hidden className="pointer-events-none absolute top-[-87px] left-[-585px] size-[732px] max-lg:hidden">
+    <div
+      aria-hidden
+      style={{ viewTransitionName: "ratta-print" }}
+      className="pointer-events-none absolute top-[-87px] left-[-585px] size-[732px] max-lg:hidden"
+    >
       <div className="absolute inset-0" style={mask}>
         <Image src="/art/collage.png" alt="" fill sizes="732px" loading="eager" fetchPriority="high" className="object-cover" />
       </div>

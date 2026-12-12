@@ -110,7 +110,8 @@ export function ResultsCard({
       <div className="flex flex-col gap-10 lg:flex-row lg:items-stretch">
         <section aria-label="Your text" className="flex min-w-0 flex-col gap-5 lg:w-[618px] lg:shrink-0">
           {hasChanges && done && <ViewToggle value={mode} onChange={setMode} />}
-          <div className="lg:min-h-[260px]">
+          {/* "ratta-text": the editor widens into this on Correct text (see withMotion). */}
+          <div style={{ viewTransitionName: "ratta-text" }} className="lg:min-h-[260px]">
             <SuggestionView
               originalText={result.originalText}
               // While streaming, the text is shown as written, and each word
