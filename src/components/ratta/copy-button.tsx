@@ -5,6 +5,7 @@ import { toast } from "sonner"
 
 import { Icon } from "@/components/ratta/icon"
 import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
 
 /** How long the button says "Copied" before going back to "Copy". */
 const COPIED_MS = 2000
@@ -34,10 +35,31 @@ export function CopyButton({ text }: { text: string }) {
   }
 
   return (
-    <Button size="cta" onClick={copy} className="min-w-[115px] px-5">
-      {copied && <Icon name="check-16" />}
+    // Both labels share one grid cell, so the button keeps its width; they
+    // cross-fade, and the lime stays.
+    <Button size="cta" onClick={copy} className="px-5">
+      <span className="grid">
+        <span
+          aria-hidden={copied}
+          className={cn("col-start-1 row-start-1 transition-opacity duration-(--motion-fast)", copied && "opacity-0")}
+        >
+          Copy text
+        </span>
+        <span
+          aria-hidden={!copied}
+          className={cn(
+            "col-start-1 row-start-1 inline-flex items-center justify-center gap-1.5 transition-opacity duration-(--motion-fast)",
+            !copied && "opacity-0"
+          )}
+        >
+          <Icon name="check-16" />
+          Copied
+        </span>
+      </span>
       {/* Announced when it changes, so screen readers hear "Copied". */}
-      <span aria-live="polite">{copied ? "Copied" : "Copy text"}</span>
+      <span aria-live="polite" className="sr-only">
+        {copied ? "Copied" : ""}
+      </span>
     </Button>
   )
 }

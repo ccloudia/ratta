@@ -15,6 +15,7 @@ import { Label } from "@/components/ui/label"
 import { Spinner } from "@/components/ui/spinner"
 import type { ChatReply } from "@/lib/chat/types"
 import type { Tone } from "@/lib/correction/types"
+import { MOTION } from "@/lib/motion"
 
 type ResultsChatProps = {
   tone: Tone
@@ -27,7 +28,7 @@ type ResultsChatProps = {
   showTone?: boolean
   hidden?: boolean
   isLoggedIn?: boolean
-  /** Focus the box whenever it is shown (it opens from "Ask for changes"). */
+  /** Focus the box once it has opened ("Ask for changes" expands it). */
   focusOnShow?: boolean
 }
 
@@ -77,7 +78,9 @@ export function ResultsChat({
 
   const inputRef = useRef<HTMLInputElement>(null)
   useEffect(() => {
-    if (!hidden && focusOnShow) inputRef.current?.focus()
+    if (hidden || !focusOnShow) return
+    const timer = setTimeout(() => inputRef.current?.focus({ preventScroll: true }), MOTION.expand)
+    return () => clearTimeout(timer)
   }, [hidden, focusOnShow])
 
   async function send() {

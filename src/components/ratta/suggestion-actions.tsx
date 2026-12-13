@@ -49,17 +49,16 @@ export function SuggestionActions({ status, onKeep, onUndo }: SuggestionActionsP
           Keep mine
         </Button>
       ) : (
-        <>
-          <span className="font-medium text-foreground">Kept your version ·</span>
-          <Button
-            ref={buttonRef}
-            variant="link"
-            onClick={press(onUndo)}
-            className="h-auto p-0 text-[13px] font-semibold pointer-coarse:py-2.5"
-          >
-            Use suggestion
-          </Button>
-        </>
+        // "Keep mine" becomes "Undo" (back to the suggestion).
+        <Button
+          ref={buttonRef}
+          variant="link"
+          onClick={press(onUndo)}
+          aria-label="Undo: use the suggestion"
+          className="h-auto p-0 text-[13px] font-semibold pointer-coarse:py-2.5"
+        >
+          Undo
+        </Button>
       )}
       <span aria-live="polite" className="sr-only">
         {status === "kept" ? "Kept your version." : "Using the suggestion."}

@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/accordion"
 import { Spinner } from "@/components/ui/spinner"
 import type { Suggestion } from "@/lib/correction/types"
+import { MOTION } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
 type FeedbackListProps = {
@@ -18,7 +19,10 @@ type FeedbackListProps = {
   /** More rows may still arrive; rows can't be opened until it's done. */
   streaming?: boolean
   activeId: string | null
+  /** Hovered or focused, here or in the text. */
+  highlightId?: string | null
   onSelect: (id: string) => void
+  onHighlight?: (id: string | null) => void
   onKeep: (id: string) => void
   onUndo: (id: string) => void
 }
@@ -32,7 +36,9 @@ export function FeedbackList({
   suggestions,
   streaming = false,
   activeId,
+  highlightId = null,
   onSelect,
+  onHighlight,
   onKeep,
   onUndo,
 }: FeedbackListProps) {
@@ -65,10 +71,15 @@ export function FeedbackList({
           if (id) onSelect(id)
         }}
       >
-        {suggestions.map((suggestion) => (
+        {suggestions.map((suggestion, index) => (
           <FeedbackRow
             key={suggestion.id}
             suggestion={suggestion}
+            // A full result arrives at once: rows follow each other 50ms apart.
+            // Streamed rows (tone change) are staggered by their arrival.
+            delay={streaming ? 0 : index * MOTION.stagger}
+            highlighted={suggestion.id === highlightId}
+            onHighlight={(on) => onHighlight?.(on ? suggestion.id : null)}
             onKeep={() => onKeep(suggestion.id)}
             onUndo={() => onUndo(suggestion.id)}
           />
@@ -77,7 +88,7 @@ export function FeedbackList({
       {streaming && (
         <p role="status" className="flex items-center gap-2 py-2.5 text-sm text-muted-foreground">
           <Spinner aria-hidden className="size-3.5" />
-          {suggestions.length === 0 ? "Checking grammar and phrasing…" : "Checking for more…"}
+          {suggestions.length === 0 ? "Checking your Swedish…" : "Checking for more…"}
         </p>
       )}
     </div>
@@ -86,26 +97,40 @@ export function FeedbackList({
 
 type FeedbackRowProps = {
   suggestion: Suggestion
+  /** Entrance delay, for the 50ms stagger. */
+  delay?: number
+  highlighted?: boolean
+  onHighlight?: (on: boolean) => void
   onKeep: () => void
   onUndo: () => void
 }
 
-export function FeedbackRow({ suggestion, onKeep, onUndo }: FeedbackRowProps) {
+export function FeedbackRow({ suggestion, delay = 0, highlighted = false, onHighlight, onKeep, onUndo }: FeedbackRowProps) {
+  const kept = suggestion.status === "kept"
   return (
     <AccordionItem
       value={suggestion.id}
       data-suggestion-id={suggestion.id}
-      // Rows fade in as they stream; React keeps them (same key) when the final result lands.
-      // scroll-m: room for the sticky chat bar (about 100px) when scrolled into view.
-      className="animate-in scroll-mt-6 scroll-mb-6 border-b border-border-strong duration-300 fade-in-0 slide-in-from-bottom-1 last:border-b-0"
+      // Hovering the row marks its words in the text (mouse only; a tap pins instead).
+      onPointerEnter={(event) => event.pointerType === "mouse" && onHighlight?.(true)}
+      onPointerLeave={(event) => event.pointerType === "mouse" && onHighlight?.(false)}
+      style={{ animationDelay: `${delay}ms` }}
+      // Rows fade in; React keeps them (same key) when a streamed result lands.
+      className="animate-in scroll-mt-6 scroll-mb-6 border-b border-border-strong duration-(--motion-default) fade-in-0 [animation-fill-mode:backwards] last:border-b-0"
     >
       <AccordionTrigger
         hideIcon
-        aria-label={`${suggestion.label}: ${suggestion.original} → ${suggestion.replacement}`}
+        aria-label={`${suggestion.label}: ${suggestion.original} → ${suggestion.replacement}${kept ? ", kept your version" : ""}`}
+        onFocus={() => onHighlight?.(true)}
+        onBlur={() => onHighlight?.(false)}
         // While rows stream in they can't be opened yet, so they don't look clickable (F12).
-        className="group flex-col items-start gap-1.5 rounded-none border-0 py-4 font-normal hover:no-underline data-disabled:pointer-events-none"
+        // A rejected (kept) correction steps back.
+        className={cn(
+          "group flex-col items-start gap-1.5 rounded-none border-0 py-4 font-normal transition-opacity duration-(--motion-fast) hover:no-underline data-disabled:pointer-events-none",
+          kept && "opacity-55"
+        )}
       >
-        <Summary suggestion={suggestion} />
+        <Summary suggestion={suggestion} marked={highlighted} />
         <span className="text-[15px] leading-[21px] text-foreground">{suggestion.explanation}</span>
       </AccordionTrigger>
       <AccordionContent className="flex flex-col gap-2 pb-4 [&_p:not(:last-child)]:mb-0">
@@ -130,7 +155,7 @@ const MAX_ARROW_LENGTH = 32
  * word in the text. Once kept, the row shows the user's own words and "kept",
  * never struck through.
  */
-function Summary({ suggestion }: { suggestion: Suggestion }) {
+function Summary({ suggestion, marked = false }: { suggestion: Suggestion; marked?: boolean }) {
   const { original, replacement, summary, status } = suggestion
 
   if (status === "kept") {
@@ -151,10 +176,12 @@ function Summary({ suggestion }: { suggestion: Suggestion }) {
       )}
       <span className="font-semibold text-text-correction">
         {from !== null && <span aria-hidden className="mx-2">→</span>}
+        {/* The same marker stroke as its words in the text; the stronger lime when pinned. */}
         <span
+          data-marked={marked}
           className={cn(
-            "-mx-0.5 rounded-[2px] px-0.5 group-hover:underline group-hover:underline-offset-4",
-            "group-aria-expanded:bg-action-primary group-aria-expanded:text-text-on-action"
+            "-mx-0.5 rounded-[2px] px-0.5 marker-stroke [--marker:var(--action-primary-hover)]",
+            "group-aria-expanded:bg-size-[100%_100%] group-aria-expanded:text-text-on-action group-aria-expanded:[--marker:var(--action-primary)]"
           )}
         >
           {to}
