@@ -564,6 +564,11 @@
   body {
     @apply bg-background text-foreground;
   }
+  /* Selected text gets the lime marker, not the browser's blue. */
+  ::selection {
+    background-color: var(--action-primary-hover);
+    color: var(--text-on-action);
+  }
   /* Tailwind v4 leaves buttons on the default cursor; show the hand on every
      clickable button, and "not allowed" on disabled ones. */
   button:not(:disabled),
