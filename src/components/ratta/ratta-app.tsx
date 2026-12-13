@@ -2,6 +2,7 @@
 
 import Image from "next/image"
 import { Suspense, use, useEffect, useState, type ReactNode } from "react"
+import { toast } from "sonner"
 
 import { ResultsCard } from "@/components/ratta/results-card"
 import { WritingCard } from "@/components/ratta/writing-card"
@@ -44,7 +45,25 @@ export function RattaApp({ header, start }: { header: ReactNode; start?: Promise
           className="pointer-events-none fixed bottom-[-151px] left-[-216px] max-lg:hidden"
         />
       )}
-      {header}
+      {/* The logo (and "Correct" tab) link to "/", where we already are: on
+          results, take them back to an empty Write screen instead. */}
+      <div
+        className="contents"
+        onClickCapture={(event) => {
+          if (!showResults || !(event.target as Element).closest('a[href="/"]')) return
+          event.preventDefault()
+          let restore: (() => void) | undefined
+          void withMotion(() => {
+            restore = correction.startNew()
+          })
+          toast("Started a new text", {
+            action: { label: "Back to result", onClick: () => restore && withMotion(restore) },
+            duration: 8000,
+          })
+        }}
+      >
+        {header}
+      </div>
       {start && (
         <Suspense>
           <Start state={start} onTone={correction.changeTone} onLoggedIn={setIsLoggedIn} />

@@ -274,7 +274,7 @@ export function useCorrection({ reveal = immediately }: { reveal?: (change: () =
   }, [backToWriting, result])
 
   /**
-   * "New text" on results: an empty editor. The result stays in memory, so
+   * Logo on results: an empty editor. The result stays in memory, so
    * the returned function brings it back (the toast's "Back to result"),
    * as long as no new correction has started since.
    */
