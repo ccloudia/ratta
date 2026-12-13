@@ -46,6 +46,7 @@ const ICONS = {
   remove: { icon: XIcon, size: 14, sizeClass: "size-3.5" },
   lock: { icon: LockIcon, size: 14, sizeClass: "size-3.5" },
   trash: { icon: Trash2Icon, size: 14, sizeClass: "size-3.5" },
+  "trash-18": { icon: Trash2Icon, size: 18, sizeClass: "size-[18px]" },
 } satisfies Record<
   string,
   { icon: LucideIcon; size: number; sizeClass: string }
