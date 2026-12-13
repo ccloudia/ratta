@@ -1,6 +1,5 @@
 "use client"
 
-import { Icon } from "@/components/ratta/icon"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,16 +11,16 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { logOut } from "@/app/login/actions"
 
-/** The round avatar in the logged-in header (Figma "Avatar"), opening a small account menu. */
+/** The round avatar in the logged-in header (Figma "Avatar"): the email's first letter in the logo's Bricolage, opening a small account menu. */
 export function AccountMenu({ email }: { email: string }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
         data-logged-in
         aria-label="Account"
-        className="flex size-10 cursor-pointer items-center justify-center rounded-full bg-surface-avatar text-brand outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="flex size-10 cursor-pointer items-center justify-center rounded-full bg-surface-avatar font-heading text-lg leading-none font-extrabold [-webkit-text-stroke:0.6px_currentColor] text-brand outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
       >
-        <Icon name="user" />
+        {email.charAt(0).toUpperCase()}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-60">
         <DropdownMenuGroup>
