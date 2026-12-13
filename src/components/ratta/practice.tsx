@@ -173,7 +173,7 @@ export function Practice({ cards: sessionCards }: { cards: PracticeCard[] }) {
                     size="cta"
                     onClick={check}
                     disabled={!answer.trim()}
-                    className="h-[46px] w-full rounded-xl disabled:bg-muted disabled:text-text-tertiary disabled:opacity-100"
+                    className="h-[46px] w-full disabled:bg-muted disabled:text-text-tertiary disabled:opacity-100"
                   >
                     Check answer
                   </Button>
@@ -186,7 +186,7 @@ export function Practice({ cards: sessionCards }: { cards: PracticeCard[] }) {
                   </button>
                 </>
               ) : (
-                <Button ref={nextButton} size="cta" onClick={next} aria-describedby="practice-result" className="h-[46px] w-full rounded-xl">
+                <Button ref={nextButton} size="cta" onClick={next} aria-describedby="practice-result" className="h-[46px] w-full">
                   {index + 1 < total ? "Next" : "Finish"}
                   <Icon name="arrow-right" />
                 </Button>
