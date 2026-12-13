@@ -66,10 +66,12 @@ export function ResultsCard({
   const unrecognised = done && Boolean(notSwedish)
   const isEditing = editing !== null || unrecognised
   const editText = editing?.text ?? appliedText
+  /** Nothing to correct until the text differs from what's already corrected. */
+  const unchanged = editText.trim() === appliedText.trim()
 
   /** Correct text again from the editor: checking happens in place, then the result. */
   function correctEdited() {
-    if (!editText.trim() || loading) return
+    if (!editText.trim() || unchanged || loading) return
     setEditing(null)
     onNewText(editText)
   }
@@ -171,7 +173,7 @@ export function ResultsCard({
               <Button
                 size="cta"
                 onClick={correctEdited}
-                disabled={!streaming && !editText.trim()}
+                disabled={!streaming && (!editText.trim() || unchanged)}
                 aria-disabled={streaming || undefined}
                 className={streaming ? "pointer-events-none" : undefined}
               >
