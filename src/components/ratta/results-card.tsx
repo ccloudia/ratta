@@ -6,7 +6,6 @@ import { useState } from "react"
 import { CopyButton } from "@/components/ratta/copy-button"
 import { FeedbackList } from "@/components/ratta/feedback-list"
 import { ProfileNudge } from "@/components/ratta/profile-nudge"
-import { ResultsChat } from "@/components/ratta/results-chat"
 import { TextEditor } from "@/components/ratta/text-editor"
 import { TonePicker } from "@/components/ratta/tone-picker"
 import { SuggestionView } from "@/components/ratta/suggestion-view"
@@ -52,8 +51,6 @@ export function ResultsCard({
   isLoggedIn,
 }: ResultsCardProps) {
   const [mode, setMode] = useState<ViewMode>("corrected")
-  /** The chat line opens from "Ask for changes" (progressive disclosure). */
-  const [asking, setAsking] = useState(false)
   /** The correction under the pointer or keyboard focus, in either column. Clicking pins (activeId). */
   const [hoverId, setHoverId] = useState<string | null>(null)
   /**
@@ -74,7 +71,6 @@ export function ResultsCard({
   function correctEdited() {
     if (!editText.trim() || loading) return
     setEditing(null)
-    setAsking(false)
     onNewText(editText)
   }
 
@@ -196,16 +192,6 @@ export function ResultsCard({
                   className="border-transparent bg-transparent pl-0 hover:bg-transparent dark:bg-transparent dark:hover:bg-transparent"
                 />
               )}
-              {done && (
-                <Button
-                  variant="link"
-                  aria-expanded={asking}
-                  onClick={() => setAsking((open) => !open)}
-                  className="h-auto p-0 font-semibold"
-                >
-                  Ask for changes
-                </Button>
-              )}
             </div>
             {done && (
               <div className="flex items-center gap-5">
@@ -214,30 +200,6 @@ export function ResultsCard({
             )}
           </div>
           )}
-
-          {/* Opens with a height and opacity transition, then takes focus.
-              Always mounted, so a tone change asked for here survives while
-              the new correction streams in. The tone picker sits in the row
-              above, so the line has none of its own. */}
-          <div
-            data-open={asking && done && !isEditing}
-            inert={!(asking && done && !isEditing)}
-            className="-mt-5 grid grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity] duration-(--motion-expand) ease-standard data-[open=true]:grid-rows-[1fr] data-[open=true]:opacity-100"
-          >
-            <div className="min-h-0 overflow-hidden">
-              <div className="pt-5">
-                <ResultsChat
-                  focusOnShow={asking && done && !isEditing}
-                  tone={tone}
-                  onToneChange={onToneChange}
-                  onNewText={onNewText}
-                  busy={loading}
-                  showTone={false}
-                  isLoggedIn={isLoggedIn}
-                />
-              </div>
-            </div>
-          </div>
 
           {/* No corrections to save when nothing changed, so no note then either. */}
           {!notSwedish && done && hasChanges && !isEditing && <ProfileNudge />}
