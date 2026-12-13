@@ -82,8 +82,15 @@ function carryKept(next: CorrectionResult, previous: CorrectionResult | null): C
   }
 }
 
-/** All state for the write → correct → review flow. Components stay presentational. */
-export function useCorrection() {
+/** Applies a state change at once; the default for `reveal`. */
+const immediately = (change: () => void) => change()
+
+/**
+ * All state for the write → correct → review flow. Components stay
+ * presentational. `reveal` runs the switch from the writing screen to the
+ * results (e.g. as a view transition); by default it just happens.
+ */
+export function useCorrection({ reveal = immediately }: { reveal?: (change: () => void) => void } = {}) {
   const [phase, setPhase] = useState<CorrectionPhase>("writing")
   const [text, setText] = useState("")
   const [tone, setTone] = useState<Tone>("original")
@@ -101,10 +108,14 @@ export function useCorrection() {
   const inFlight = useRef<AbortController | null>(null)
 
   /**
-   * Runs a correction, switching to the results screen straight away so
-   * suggestions can appear as they stream in. If it fails, a correction
-   * started from the writing screen goes back there to show the error.
-   * Resolves to whether this request's result was applied.
+   * Runs a correction. From the writing screen, the editor and its text stay
+   * put ("Correcting…") until the first suggestion arrives; then `reveal`
+   * switches to the results ("From print to prose") and the rest stream in
+   * one by one (user's call, 2026-12-12). With nothing to suggest, the switch
+   * happens when the result is in. On the results screen (tone change,
+   * chat), suggestions stream in place. If it fails from the writing screen,
+   * the text stays there with the error, ready to try again. Resolves to
+   * whether this request's result was applied.
    */
   const run = useCallback(
     async (
@@ -119,15 +130,30 @@ export function useCorrection() {
       inFlight.current?.abort()
       const controller = new AbortController()
       inFlight.current = controller
+      const fromWriting = from === "writing"
+      /** The writing screen has handed over to the results. */
+      let revealed = !fromWriting
+      /** The final reveal (nothing streamed) resets loading itself, in the same commit as the switch. */
+      let revealsResult = false
+      /** Failed after the reveal was asked for: the pending switch must not happen. */
+      let failed = false
+      const showResults = () => {
+        if (isCurrent() && !failed) setPhase("results")
+      }
       setLoading(true)
       setError(null)
       setActiveId(null)
       // Same normalisation as the server, so streamed offsets fit this text.
+      // From the writing screen it fills in out of sight until the reveal.
       setDraft({ originalText: input.normalize("NFC"), suggestions: [] })
-      setPhase("results")
+      if (!fromWriting) setPhase("results")
       try {
         const next = await streamCorrection(input, withTone, controller.signal, (suggestion) => {
           if (!isCurrent()) return
+          if (!revealed) {
+            revealed = true
+            reveal(showResults)
+          }
           setDraft(
             (current) =>
               current && {
@@ -137,30 +163,43 @@ export function useCorrection() {
           )
         })
         if (!isCurrent()) return false // a newer request won
+        if (!revealed) {
+          revealed = revealsResult = true
+          reveal(() => {
+            if (!isCurrent()) return
+            setResult(next)
+            setDraft(null)
+            setLoading(false)
+            setPhase("results")
+          })
+          return true
+        }
         setResult((previous) => (keepChoices ? carryKept(next, previous) : next))
         return true
       } catch (err) {
+        failed = true
         if (isCurrent()) {
           setError(err instanceof CorrectionRequestError ? err.message : GENERIC_ERROR)
           if (from === "writing") setPhase("writing")
         }
         return false
       } finally {
-        if (isCurrent()) {
+        if (isCurrent() && !revealsResult) {
           setDraft(null)
           setLoading(false)
         }
       }
     },
-    []
+    [reveal]
   )
 
   /** Checked here too, so an over-long text never leaves the writing screen (F11). */
   const tooLong = text.length > MAX_TEXT_LENGTH
 
+  /** One correction at a time: a second ⌘↵ or click while correcting does nothing. */
   const submit = useCallback(() => {
-    if (text.trim() && !tooLong) void run(text, tone, "writing")
-  }, [run, text, tone, tooLong])
+    if (text.trim() && !tooLong && !loading) void run(text, tone, "writing")
+  }, [loading, run, text, tone, tooLong])
 
   /**
    * A new text sent from the results screen (the chat box): correct it in

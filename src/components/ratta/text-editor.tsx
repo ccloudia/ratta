@@ -13,14 +13,28 @@ type TextEditorProps = {
   placeholder?: string
   disabled?: boolean
   autoFocus?: boolean
+  /** "write": the Write screen's editor (Lora 18). "page": editing in place on the results page, at the text's own size (Lora 30). */
+  variant?: "write" | "page"
+  /** Focus with the caret at this index on mount (editing starts where the text was clicked). */
+  initialCaret?: number
 }
 
 /* Shared by the textarea and its measuring mirror so both wrap identically. */
-/* Figma "Cut paper": Lora 18, -1% tracking. */
-const TEXT = "font-serif text-lg leading-7 tracking-[-0.01em] whitespace-pre-wrap break-words"
+/* Type per variant, shared by the textarea and its measuring mirror so both wrap identically. */
+const TYPE = {
+  // Figma "Cut paper": Lora 18, -1% tracking.
+  write: "font-serif text-lg leading-7 tracking-[-0.01em] whitespace-pre-wrap break-words md:text-lg",
+  // As the corrected text on the results page (Figma "Correct / Edit in place").
+  page: "font-serif text-[22px] leading-[34px] whitespace-pre-wrap break-words sm:text-[30px] sm:leading-[44px] md:text-[30px]",
+} as const
+const BOX = {
+  write: "h-[163px] min-h-[150px]",
+  page: "h-[260px] min-h-[200px]",
+} as const
+/** Caret height for 18px type; it scales with the font size. */
 const CARET_HEIGHT = 20
 
-type CaretPosition = { top: number; left: number }
+type CaretPosition = { top: number; left: number; height: number }
 
 /**
  * Borderless writing area with a custom caret: the native caret can only be
@@ -38,7 +52,10 @@ export function TextEditor({
   placeholder = "Write or paste your Swedish text here…",
   disabled,
   autoFocus,
+  variant = "write",
+  initialCaret,
 }: TextEditorProps) {
+  const TEXT = TYPE[variant]
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const mirrorRef = useRef<HTMLDivElement>(null)
   const markerRef = useRef<HTMLSpanElement>(null)
@@ -46,7 +63,7 @@ export function TextEditor({
   const [caretIndex, setCaretIndex] = useState(0)
   const [collapsed, setCollapsed] = useState(true)
   const [focused, setFocused] = useState(false)
-  const [position, setPosition] = useState<CaretPosition>({ top: 0, left: 0 })
+  const [position, setPosition] = useState<CaretPosition>({ top: 0, left: 0, height: CARET_HEIGHT })
   /** Bumped on every caret move so the blink restarts (caret stays solid while typing). */
   const [moveCount, setMoveCount] = useState(0)
 
@@ -66,9 +83,11 @@ export function TextEditor({
     const marker = markerRef.current
     if (!textarea || !mirror || !marker) return
     mirror.style.width = `${textarea.clientWidth}px`
+    const height = Math.round((parseFloat(getComputedStyle(textarea).fontSize) / 18) * CARET_HEIGHT)
     // The marker's box is the glyph area of the line; centre the caret on it.
     setPosition({
-      top: marker.offsetTop - textarea.scrollTop + (marker.offsetHeight - CARET_HEIGHT) / 2,
+      height,
+      top: marker.offsetTop - textarea.scrollTop + (marker.offsetHeight - height) / 2,
       // At the start of a line the caret sits just left of the text, so it
       // doesn't cover the first letter (F27). An empty box keeps it at 0, in
       // front of the placeholder's indent.
@@ -77,8 +96,16 @@ export function TextEditor({
   }, [])
 
   // autoFocus focuses before React's onFocus is attached; pick it up on mount.
+  // With initialCaret, focus there (the spot that was clicked to start editing).
   useLayoutEffect(() => {
-    if (document.activeElement === textareaRef.current) setFocused(true)
+    const textarea = textareaRef.current
+    if (textarea && initialCaret !== undefined) {
+      textarea.focus({ preventScroll: true })
+      textarea.setSelectionRange(initialCaret, initialCaret)
+    }
+    if (document.activeElement === textarea) setFocused(true)
+    // Mount only: later caret moves are the user's.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // Re-measure after every render that could move the caret.
@@ -128,7 +155,7 @@ export function TextEditor({
         <span
           key={moveCount}
           aria-hidden
-          style={{ top: position.top, left: position.left, height: CARET_HEIGHT }}
+          style={{ top: position.top, left: position.left, height: position.height }}
           className={cn(
             "pointer-events-none absolute w-[2px] bg-action-primary",
             // Blinks only while you can type; otherwise a dim, still "ready" marker (F27).
@@ -165,7 +192,8 @@ export function TextEditor({
         className={cn(
           TEXT,
           // ui/textarea minus its field chrome: no border, ring, padding or auto-grow.
-          "block field-sizing-fixed h-[163px] min-h-[150px] w-full resize-none rounded-none border-0 bg-transparent p-0 text-foreground caret-transparent shadow-none focus-visible:ring-0 disabled:cursor-text disabled:bg-transparent disabled:opacity-60 md:text-lg dark:bg-transparent dark:disabled:bg-transparent"
+          BOX[variant],
+          "block field-sizing-fixed w-full resize-none rounded-none border-0 bg-transparent p-0 text-foreground caret-transparent shadow-none focus-visible:ring-0 disabled:cursor-text disabled:bg-transparent disabled:opacity-60 dark:bg-transparent dark:disabled:bg-transparent"
         )}
       />
     </div>

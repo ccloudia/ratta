@@ -2,12 +2,11 @@
 
 import Image from "next/image"
 import { Suspense, use, useEffect, useState, type ReactNode } from "react"
-import { flushSync } from "react-dom"
-import { toast } from "sonner"
 
 import { ResultsCard } from "@/components/ratta/results-card"
 import { WritingCard } from "@/components/ratta/writing-card"
 import { useCorrection } from "@/hooks/use-correction"
+import { withMotion } from "@/lib/motion"
 import type { Tone } from "@/lib/correction/types"
 import { cn } from "@/lib/utils"
 
@@ -20,7 +19,9 @@ import { cn } from "@/lib/utils"
 type StartState = { loggedIn: boolean; tone: Tone | null }
 
 export function RattaApp({ header, start }: { header: ReactNode; start?: Promise<StartState> }) {
-  const correction = useCorrection()
+  // "From print to prose": the results arrive through a view transition, and
+  // every way back to the editor reverses it (src/lib/motion.ts).
+  const correction = useCorrection({ reveal: withMotion })
   const [isLoggedIn, setIsLoggedIn] = useState(false)
   // While a correction streams in, show it; otherwise the last complete one.
   const shown = correction.draft ?? correction.result
@@ -71,16 +72,7 @@ export function RattaApp({ header, start }: { header: ReactNode; start?: Promise
             onSelect={correction.toggleActive}
             onKeep={correction.keep}
             onUndo={correction.undo}
-            onBack={correction.backToWriting}
-            onEdit={correction.editCorrected}
             onNewText={correction.correctNew}
-            onStartNew={() => {
-              const restore = correction.startNew()
-              toast("Started a new text", {
-                action: { label: "Back to result", onClick: restore },
-                duration: 8000,
-              })
-            }}
             loading={correction.loading}
             error={correction.error}
             isLoggedIn={isLoggedIn}
@@ -91,7 +83,10 @@ export function RattaApp({ header, start }: { header: ReactNode; start?: Promise
             onTextChange={correction.setText}
             tone={correction.tone}
             onToneChange={correction.changeTone}
-            onSubmit={() => withMotion(correction.submit)}
+            onSubmit={correction.submit}
+            // The print-on-paper intro plays only on a fresh page, not when
+            // coming back from the results (that's the reverse transition).
+            intro={correction.result === null}
             loading={correction.loading}
             error={correction.error}
             isLoggedIn={isLoggedIn}
@@ -100,52 +95,6 @@ export function RattaApp({ header, start }: { header: ReactNode; start?: Promise
       </main>
     </div>
   )
-}
-
-/**
- * Figma "Motion study / Write to Corrections" ("From print to prose"):
- * Correct text runs as a view transition, so the collage slides down-left
- * into the corner print and the editor widens into the corrected text
- * (names "ratta-print" and "ratta-text"). The rest of the page cross-fades
- * at the browser's 250ms. Reduced motion, or a browser without view
- * transitions: straight to the result.
- *
- * Timings are set on the animations themselves: Next's CSS build dropped
- * ::view-transition-* rules from globals.css (2026-12-12).
- */
-const EASE_OUT = "cubic-bezier(0.22, 1, 0.36, 1)"
-const EASE_IN_OUT = "cubic-bezier(0.65, 0, 0.35, 1)"
-
-/**
- * Per part of the transition. The print slides the whole way (in-out, so the
- * slide reads as a slide) while it cross-fades into the corner print. The
- * text widens fast; its old and new versions don't overlap: the editor text
- * fades out first, then the corrected text fades in. The rest of the page
- * (root) lets go of the old screen quickly.
- */
-const MOTION: [pseudo: string, timing: OptionalEffectTiming][] = [
-  ["::view-transition-group(ratta-print)", { duration: 900, easing: EASE_IN_OUT }],
-  ["::view-transition-old(ratta-print)", { duration: 900 }],
-  ["::view-transition-new(ratta-print)", { duration: 900 }],
-  ["::view-transition-group(ratta-text)", { duration: 550, easing: EASE_OUT }],
-  ["::view-transition-old(ratta-text)", { duration: 150 }],
-  ["::view-transition-new(ratta-text)", { delay: 150, duration: 400, fill: "backwards" }],
-  ["::view-transition-old(root)", { duration: 150 }],
-]
-
-function withMotion(change: () => void) {
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  if (reduce || !document.startViewTransition) return change()
-  const transition = document.startViewTransition(() => flushSync(change))
-  transition.ready
-    .then(() => {
-      for (const animation of document.getAnimations()) {
-        const pseudo = (animation.effect as KeyframeEffect | null)?.pseudoElement
-        const timing = MOTION.find(([name]) => name === pseudo)?.[1]
-        if (timing) animation.effect?.updateTiming(timing)
-      }
-    })
-    .catch(() => {}) // skipped transitions just show the result
 }
 
 function Start({
