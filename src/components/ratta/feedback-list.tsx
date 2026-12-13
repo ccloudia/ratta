@@ -45,8 +45,8 @@ export function FeedbackList({
   const listRef = useRef<HTMLDivElement>(null)
 
   // When a row opens (often from a word in the text, far above it on a
-  // phone), bring its explanation into view. The rows' scroll margin keeps
-  // it clear of the sticky chat bar (F5 in the 2026-12-06 critique).
+  // phone), bring its explanation into view, with the rows' scroll margin
+  // as breathing room (F5 in the 2026-12-06 critique).
   useEffect(() => {
     if (!activeId) return
     const timer = setTimeout(() => {

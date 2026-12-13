@@ -1,12 +1,7 @@
 import { flushSync } from "react-dom"
 
-/** Motion tokens ("From print to prose"), mirrored from globals.css. */
+/** Motion tokens needed in code ("From print to prose"), mirrored from globals.css. */
 export const MOTION = {
-  fast: 150,
-  default: 220,
-  expand: 280,
-  page: 600,
-  illustration: 700,
   stagger: 50,
 } as const
 

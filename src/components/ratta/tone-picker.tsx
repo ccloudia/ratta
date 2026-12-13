@@ -85,7 +85,7 @@ export function TonePicker({
       >
         <Icon name={isField ? "sliders-16" : "sliders"} />
         {/* Both variants name the current tone (F3), so you can always see which one the suggestions use. */}
-        {/* On phones the chat bar is narrow, so the chip drops "Tone:" (F17); the aria-label keeps it. */}
+        {/* On phones the row is narrow, so the chip drops "Tone:" (F17); the aria-label keeps it. */}
         <span className={cn("font-medium text-muted-foreground", !isField && "max-sm:hidden")}>Tone:</span>
         <span className="font-semibold text-foreground">{current?.label}</span>
       </SelectTrigger>

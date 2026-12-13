@@ -28,7 +28,7 @@ type ResultsCardProps = {
   onSelect: (id: string) => void
   onKeep: (id: string) => void
   onUndo: (id: string) => void
-  /** Correct this text in place (an edit, or the chat's new text), in `tone` if given. */
+  /** Correct this text in place (edited in place), in `tone` if given. */
   onNewText: (text: string, tone?: Tone) => void
   loading: boolean
   error?: string | null
@@ -112,7 +112,13 @@ export function ResultsCard({
           {/* "ratta-text": the editor widens into this on Correct text (src/lib/motion.ts). */}
           <div className="lg:min-h-[260px] lg:[view-transition-name:ratta-text]">
             {isEditing ? (
-              <div className="animate-in duration-(--motion-fast) fade-in-0">
+              // Esc drops the edit and shows the result again.
+              <div
+                className="animate-in duration-(--motion-fast) fade-in-0"
+                onKeyDown={(event) => {
+                  if (event.key === "Escape" && !loading) setEditing(null)
+                }}
+              >
                 <TextEditor
                   variant="page"
                   value={editText}

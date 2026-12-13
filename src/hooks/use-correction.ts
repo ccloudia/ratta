@@ -113,7 +113,7 @@ export function useCorrection({ reveal = immediately }: { reveal?: (change: () =
    * switches to the results ("From print to prose") and the rest stream in
    * one by one (user's call, 2026-12-12). With nothing to suggest, the switch
    * happens when the result is in. On the results screen (tone change,
-   * chat), suggestions stream in place. If it fails from the writing screen,
+   * edit in place), suggestions stream in place. If it fails from the writing screen,
    * the text stays there with the error, ready to try again. Resolves to
    * whether this request's result was applied.
    */
@@ -202,7 +202,7 @@ export function useCorrection({ reveal = immediately }: { reveal?: (change: () =
   }, [loading, run, text, tone, tooLong])
 
   /**
-   * A new text sent from the results screen (the chat box): correct it in
+   * A new text sent from the results screen (edit in place): correct it in
    * place, in the tone asked for if there is one. If that fails, the picker
    * goes back to the tone the suggestions on screen were made with.
    */
@@ -263,17 +263,6 @@ export function useCorrection({ reveal = immediately }: { reveal?: (change: () =
   }, [])
 
   /**
-   * "Edit this text" on results (F21): back to the editor with the corrected
-   * text, Keep mine choices included, so one more word can be changed and
-   * the text corrected again.
-   */
-  const editCorrected = useCallback(() => {
-    if (!result) return
-    setText(applySuggestions(result.originalText, result.suggestions))
-    backToWriting()
-  }, [backToWriting, result])
-
-  /**
    * Logo on results: an empty editor. The result stays in memory, so
    * the returned function brings it back (the toast's "Back to result"),
    * as long as no new correction has started since.
@@ -310,7 +299,6 @@ export function useCorrection({ reveal = immediately }: { reveal?: (change: () =
     undo: (id: string) => setStatus(id, "applied"),
     submit,
     correctNew,
-    editCorrected,
     startNew,
     loading,
     error,

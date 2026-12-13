@@ -50,6 +50,8 @@ export function RattaApp({ header, start }: { header: ReactNode; start?: Promise
       <div
         className="contents"
         onClickCapture={(event) => {
+          // ⌘/Ctrl/Shift-click still opens a new tab or window.
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return
           if (!showResults || !(event.target as Element).closest('a[href="/"]')) return
           event.preventDefault()
           let restore: (() => void) | undefined
@@ -73,8 +75,8 @@ export function RattaApp({ header, start }: { header: ReactNode; start?: Promise
         className={cn(
           "relative z-10 flex flex-1 justify-center px-4 pt-8 pb-16 sm:px-6",
           // Vertical position as in the Figma frames. The results card is
-          // top-anchored and hugs its content, with the chat bar right under
-          // it (F7, 2026-12-06; it used to grow to the bottom of the screen).
+          // top-anchored and hugs its content (F7, 2026-12-06; it used to
+          // grow to the bottom of the screen).
           showResults
             ? "flex-col items-center justify-start pb-16 lg:pt-[27px]"
             : "items-center sm:pb-[162px] lg:items-start lg:px-0 lg:pt-[91px] lg:pb-16"

@@ -54,7 +54,7 @@ export function SuggestionView({
         if (!onEditAt || (event.target as Element).closest("button")) return
         onEditAt(caretIndexAt(event.currentTarget, event.clientX, event.clientY))
       }}
-      className={cn(onEditAt && "cursor-text", "animate-in duration-200 fade-in-0 font-serif text-[22px] leading-[34px] whitespace-pre-wrap text-foreground sm:text-[30px] sm:leading-[44px]")}
+      className={cn(onEditAt && "cursor-text", "animate-in duration-(--motion-default) fade-in-0 font-serif text-[22px] leading-[34px] whitespace-pre-wrap text-foreground sm:text-[30px] sm:leading-[44px]")}
     >
       {toSegments(originalText, suggestions).map((segment, index) =>
         segment.kind === "text" ? (
@@ -154,7 +154,7 @@ export function ChangeMark({ suggestion, mode, active, highlighted = false, onCl
       )}
     >
       {/* Keyed by what it shows: Keep mine / Undo cross-fades the words. */}
-      <span key={kept ? "kept" : "applied"} className="animate-in duration-150 fade-in-0">
+      <span key={kept ? "kept" : "applied"} className="animate-in duration-(--motion-fast) fade-in-0">
         {kept || mode === "original" ? original : replacement}
       </span>
     </Button>
