@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils"
 /* Figma "Action / Log in": Secondary button, 88×40. */
 const PILL = "h-10 w-[88px] font-semibold"
 
-/** The three sections of the logged-in app (Figma "Nav" › "Tabs"). */
+/** The three sections of the logged-in app (Figma 494:957, the header). */
 const SECTIONS = [
   { id: "correct", label: "Correct", href: "/" },
   { id: "learn", label: "Learn", href: "/learn" },
@@ -58,7 +58,8 @@ async function Account({ current }: { current: Section }) {
   return (
     <>
       <nav aria-label="Sections" className="order-last flex w-full justify-center sm:order-none sm:w-auto">
-        <div className="flex gap-0.5 rounded-xl bg-card p-1 shadow-[0px_6px_24px_0px_rgba(20,20,26,0.06)]">
+        {/* Figma 494:957: plain links 45 apart; the current one burgundy, with a 2px rule 6 under the text. */}
+        <div className="flex gap-[45px]">
           {SECTIONS.map((section) => {
             const active = section.id === current
             return (
@@ -67,10 +68,10 @@ async function Account({ current }: { current: Section }) {
                 href={section.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "rounded-[9px] px-4 py-2 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50 pointer-coarse:py-2.5",
+                  "relative rounded-sm py-1 text-[15px] leading-5 outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
                   active
-                    ? "bg-foreground font-semibold text-background"
-                    : "font-medium text-muted-foreground hover:text-foreground"
+                    ? "font-semibold text-text-correction after:absolute after:inset-x-0 after:top-[30px] after:h-0.5 after:bg-text-correction"
+                    : "text-foreground transition-colors hover:text-text-correction"
                 )}
               >
                 {section.label}
