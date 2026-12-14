@@ -16,9 +16,8 @@ type Mode = "login" | "signup" | "reset"
 
 const COPY: Record<Mode, { title: ReactNode; intro?: string; submit: string; pending: string; switchPrompt: string; switchLabel: string }> = {
   login: {
-    // Figma "Log in / Welcome back" (414:923).
-    title: "Welcome back.",
-    intro: "Pick up where you left off.",
+    // Figma "Log in / Welcome back" (414:923); no intro line (user's call, 2026-12-14).
+    title: "Welcome back",
     submit: "Log in",
     pending: "Logging in…",
     switchPrompt: "New to Rätta?",
@@ -26,7 +25,6 @@ const COPY: Record<Mode, { title: ReactNode; intro?: string; submit: string; pen
   },
   signup: {
     title: "Create your account",
-    intro: "Save your feedback and unlock the “Like me” tone.",
     submit: "Create account",
     pending: "Creating account…",
     switchPrompt: "Already have an account?",
@@ -45,11 +43,11 @@ const COPY: Record<Mode, { title: ReactNode; intro?: string; submit: string; pen
 /*
  * Figma "Log in / Welcome back" (414:923) and "Authentication / Password"
  * (457:1199): a field is a 15px label over its text and one rule, no box
- * (label 0, text area 26–74, rule at 75).
+ * (label 0, text area 26–74, rule at 75; masked dots 2px apart).
  */
 const LABEL = "text-[15px] leading-[18px] font-normal text-foreground"
 const FIELD =
-  "mt-2 h-[50px] rounded-none border-0 border-b border-neutral-500 bg-transparent px-0 py-0 text-[18px] text-foreground shadow-none focus-visible:border-foreground focus-visible:shadow-[inset_0_-1px_0_var(--foreground)] focus-visible:ring-0 aria-invalid:border-destructive aria-invalid:ring-0 md:text-[18px] dark:bg-transparent"
+  "mt-2 h-[50px] rounded-none border-0 border-b border-neutral-500 bg-transparent px-0 py-0 text-[18px] text-foreground shadow-none focus-visible:border-foreground focus-visible:shadow-[inset_0_-1px_0_var(--foreground)] focus-visible:ring-0 aria-invalid:border-destructive aria-invalid:ring-0 md:text-[18px] dark:bg-transparent [&[type=password]]:tracking-[2px]"
 /** The Lora headline over the form. */
 const TITLE = "font-serif text-[40px] leading-[46px] font-normal tracking-[-0.03em] text-foreground sm:text-[54px] sm:leading-[60px]"
 /** The line under the headline. */
