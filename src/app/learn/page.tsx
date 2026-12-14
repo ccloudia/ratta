@@ -5,7 +5,7 @@ import { Library, LibrarySkeleton } from "@/components/ratta/library"
 import { SiteHeader } from "@/components/ratta/site-header"
 
 export const metadata: Metadata = {
-  title: "My library · Rätta",
+  title: "Learn · Rätta",
 }
 
 /** Plain paper, no art (Figma "Learn / MVP"). */

@@ -28,11 +28,11 @@ export async function Library() {
   )
 }
 
-/** "My library" over a rule, with the way into Practice on the right. */
+/** "Learn" over a rule, with the way into Practice on the right. */
 function LibraryHeading({ practise }: { practise: boolean }) {
   return (
     <header className="flex items-center justify-between gap-6 border-b border-border-strong pb-[19px]">
-      <h1 className="font-serif text-[40px] leading-[56px] font-normal text-foreground sm:text-[56px] sm:leading-[76px]">My library</h1>
+      <h1 className="font-serif text-[40px] leading-[56px] font-normal text-foreground sm:text-[56px] sm:leading-[76px]">Learn</h1>
       {practise && (
         <Link href="/learn/practice" className={cn(buttonVariants({ size: "cta" }), "sm:w-[136px]")}>
           Practise

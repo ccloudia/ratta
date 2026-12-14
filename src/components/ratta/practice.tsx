@@ -91,7 +91,7 @@ export function Practice({ cards: sessionCards }: { cards: PracticeCard[] }) {
           className="flex w-fit items-center gap-2 rounded-sm text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 pointer-coarse:-my-3 pointer-coarse:py-3"
         >
           <Icon name="arrow-left" />
-          My library
+          Learn
         </Link>
         <h1 className="text-[32px] leading-tight font-bold tracking-[-0.02em] text-foreground sm:text-[42px]">Today’s practice</h1>
         <p className="hidden text-base text-muted-foreground sm:block">Practise with sentences you’ve written yourself.</p>
@@ -269,7 +269,7 @@ function SessionEnd({ total, right, saveError }: { total: number; right: number;
         <p className="text-sm text-destructive">Some answers couldn’t be saved. Those cards will come back next time.</p>
       )}
       <Link href="/learn" className={cn(buttonVariants({ size: "cta" }), "mt-4")}>
-        Back to My library
+        Back to Learn
       </Link>
     </div>
   )
