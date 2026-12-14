@@ -67,12 +67,18 @@ export function LibraryNotebook({ sentences }: { sentences: LibrarySentence[] })
                 aria-pressed={active}
                 aria-controls="library-notes"
                 onClick={() => select(i)}
-                className="grid w-full cursor-pointer grid-cols-[40px_1fr_auto] rounded-sm pb-[26px] text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:min-h-[90px]"
+                className="group/row grid w-full cursor-pointer grid-cols-[40px_1fr_auto] rounded-sm pb-[26px] text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:min-h-[90px]"
               >
-                {/* Selected: the number on a slightly tilted patch of lime ink (Figma "Selected number / lime ink"). */}
+                {/* Selected: the number on a slightly tilted patch of lime ink (Figma "Selected number / lime ink").
+                    Hover: a paler patch, a preview of selecting. */}
                 <span className="relative isolate h-fit pt-1 font-serif text-base leading-6">
-                  {active && <span aria-hidden className="absolute top-1 -left-2 -z-10 h-6 w-[34px] -rotate-3 bg-action-primary" />}
-                  <span className={active ? "font-semibold text-foreground" : "text-muted-foreground"}>{number(i)}</span>
+                  <span
+                    aria-hidden
+                    className={`absolute top-1 -left-2 -z-10 h-6 w-[34px] -rotate-3 bg-action-primary transition-opacity duration-(--motion-fast) ${active ? "opacity-100" : "opacity-0 group-hover/row:opacity-40"}`}
+                  />
+                  <span className={active ? "font-semibold text-foreground" : "text-muted-foreground transition-colors group-hover/row:text-foreground"}>
+                    {number(i)}
+                  </span>
                 </span>
                 <span lang="sv" className="font-serif text-[19px] leading-[30px] text-foreground sm:text-[21px] sm:leading-8">
                   {active ? <Marked sentence={entry} /> : entry.text}
