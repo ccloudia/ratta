@@ -45,7 +45,11 @@ async function Account({ current }: { current: Section }) {
 
   if (!user) {
     return (
-      <Link href="/login" className={cn(buttonVariants({ variant: "outline" }), PILL, "sm:col-start-3 sm:justify-self-end")}>
+      // Stronger hover than the Secondary token's lime-50, which barely shows on the paper (user's call, 2026-12-14).
+      <Link
+        href="/login"
+        className={cn(buttonVariants({ variant: "outline" }), PILL, "hover:bg-accent active:bg-action-primary-hover sm:col-start-3 sm:justify-self-end")}
+      >
         Log in
       </Link>
     )
