@@ -11,9 +11,8 @@ import { cn } from "@/lib/utils"
 const COPIED_MS = 2000
 
 /**
- * Copies the corrected text. A quiet text link beside Correct text, shown
- * on hover or focus of the text column (group/text), always on touch
- * screens and while it says "Copied" (user's call, 2026-12-14).
+ * Copies the corrected text. A quiet text link beside Correct text, always
+ * visible (user's call, 2026-12-14).
  * After copying it says "Copied" with a check for two seconds; a failure
  * still shows a toast.
  */
@@ -43,8 +42,7 @@ export function CopyButton({ text }: { text: string }) {
       variant="ghost"
       onClick={copy}
       className={cn(
-        "h-auto rounded-none p-0 text-[13px] text-muted-foreground opacity-0 transition-opacity duration-(--motion-fast) hover:bg-transparent hover:text-foreground focus-visible:opacity-100 group-hover/text:opacity-100 group-focus-within/text:opacity-100 pointer-coarse:py-2.5 pointer-coarse:opacity-100 dark:hover:bg-transparent",
-        copied && "opacity-100"
+        "h-auto rounded-none p-0 text-[13px] text-muted-foreground hover:bg-transparent hover:text-foreground pointer-coarse:py-2.5 dark:hover:bg-transparent"
       )}
     >
       <span className="grid">

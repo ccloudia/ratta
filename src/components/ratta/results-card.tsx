@@ -111,7 +111,7 @@ export function ResultsCard({
       )}
 
       <div className="flex flex-col gap-10 lg:flex-row lg:items-stretch">
-        <section aria-label="Your text" className="group/text flex min-w-0 flex-col gap-5 lg:w-[618px] lg:shrink-0">
+        <section aria-label="Your text" className="flex min-w-0 flex-col gap-5 lg:w-[618px] lg:shrink-0">
           {/* Appears with a result that has corrections, pushing the text down once;
               hidden, not removed, while editing and re-checking, so nothing moves then. */}
           {toggleRow && (
@@ -191,8 +191,7 @@ export function ResultsCard({
             </div>
             {/* Phones: its own line under Tone, at the right, in every state. */}
             <div className="flex items-center gap-5 max-sm:w-full max-sm:justify-end">
-            {/* Quiet: fades in on hover or focus of the text column (always on touch
-                screens), in space the bar already has, so nothing moves. */}
+            {/* Quiet but always there; hidden (not removed) while editing, when it would copy the old text. */}
             {done && !notSwedish && (
               <div className={isEditing ? "invisible" : undefined}>
                 <CopyButton text={appliedText} />
