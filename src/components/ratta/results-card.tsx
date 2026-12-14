@@ -217,10 +217,8 @@ export function ResultsCard({
           </div>
         </section>
 
-        {/* Nothing to fix: the headline says so, and the corrections column is
-            left out so the text stands alone (user's call, 2026-12-06). */}
-        {(streaming || isEditing || hasChanges) && (
-          <>
+        {/* Nothing to fix: the column says so (Figma "Correct / No changes needed", 427:924). */}
+        <>
             <Separator orientation="vertical" className="hidden self-stretch bg-border-strong lg:block" />
 
             {/* Comes in 12px from the right as the page settles. */}
@@ -228,12 +226,21 @@ export function ResultsCard({
               aria-labelledby="corrections-heading"
               className="flex w-full animate-enter-right flex-col gap-[5px] [animation-delay:var(--motion-fast)] lg:w-[397px] lg:shrink-0"
             >
-              <h2 id="corrections-heading" className="font-serif text-[26px] leading-[38px] font-normal text-foreground">
-                {streaming || isEditing || !hasChanges
+              <h2
+                id="corrections-heading"
+                className={`font-serif leading-[38px] font-normal text-foreground ${done && !isEditing && !hasChanges ? "text-[28px]" : "text-[26px]"}`}
+              >
+                {streaming || isEditing
                   ? "Corrections"
-                  : `${changes} ${changes === 1 ? "correction" : "corrections"}`}
+                  : hasChanges
+                    ? `${changes} ${changes === 1 ? "correction" : "corrections"}`
+                    : "No changes needed!"}
               </h2>
-              {unrecognised ? (
+              {done && !isEditing && !hasChanges ? (
+                <p role="status" className="mt-2 text-base leading-6 text-muted-foreground">
+                  Well done, this was perfect.
+                </p>
+              ) : unrecognised ? (
                 <p role="status" className="pt-2 text-[15px] leading-[22px] text-text-correction">
                   We couldn’t recognise this as Swedish. Edit the text on the left and try again.
                 </p>
@@ -255,8 +262,7 @@ export function ResultsCard({
               )}
               {result.tip && done && !isEditing && <TipCard body={result.tip} />}
             </section>
-          </>
-        )}
+        </>
       </div>
     </div>
   )
