@@ -14,6 +14,8 @@ export type AuthFormState =
       field?: "email" | "password" | "both"
       /** Shown instead of the form, e.g. "check your email". */
       notice?: string
+      /** The notice is for a second reset link (Figma "Password reset / Link resent"). */
+      resent?: boolean
       /** Sent back so the field keeps what was typed after an error. */
       email?: string
     }
@@ -122,8 +124,18 @@ export async function sendResetLink(_prev: AuthFormState, formData: FormData): P
   })
   if (error) return { ...friendlyError(error.code, error.message), email }
 
-  // Same answer whether or not there's an account, like sign-up.
-  return { notice: `If there’s an account for ${email}, we’ve sent it a link to choose a new password.`, email }
+  // Same answer whether or not there's an account, like sign-up (Figma 460:955, 460:1025).
+  if (formData.get("resend"))
+    return {
+      notice: "If your email address is registered, another reset link is on its way. It may take a few minutes.",
+      resent: true,
+      email,
+    }
+  return {
+    notice:
+      "If an account exists for this email address, you’ll receive a link to reset your password. Check your spam folder if it doesn’t arrive.",
+    email,
+  }
 }
 
 /** Saves the new password for the person the reset link logged in. */
@@ -141,7 +153,8 @@ export async function setNewPassword(_prev: AuthFormState, formData: FormData): 
   if (error?.code === "same_password") return { error: "That’s your current password. Choose a new one.", field: "password" }
   if (error) return friendlyError(error.code, error.message)
 
-  redirect("/")
+  // Figma "Password updated" (460:997); the reset link already logged them in, so they stay in.
+  return { notice: "You can now log in with your new password." }
 }
 
 export async function logOut() {

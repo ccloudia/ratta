@@ -1,11 +1,12 @@
 "use client"
 
 import { useActionState, useState, type ReactNode } from "react"
+import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 
 import { Icon } from "@/components/ratta/icon"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Spinner } from "@/components/ui/spinner"
@@ -14,7 +15,7 @@ import { MIN_PASSWORD_LENGTH } from "@/app/login/rules"
 
 type Mode = "login" | "signup" | "reset"
 
-const COPY: Record<Mode, { title: ReactNode; intro?: string; submit: string; pending: string; switchPrompt: string; switchLabel: string }> = {
+const COPY: Record<Mode, { title: ReactNode; submit: string; pending: string; switchPrompt?: string; switchLabel: string }> = {
   login: {
     // Figma "Log in / Welcome back" (414:923); no intro line (user's call, 2026-12-14).
     title: "Welcome back",
@@ -31,12 +32,11 @@ const COPY: Record<Mode, { title: ReactNode; intro?: string; submit: string; pen
     switchLabel: "Log in",
   },
   reset: {
+    // Figma "Password reset / 01" (460:934): no intro, a lone link back.
     title: "Reset your password",
-    intro: "We’ll email you a link to choose a new one.",
     submit: "Send reset link",
     pending: "Sending…",
-    switchPrompt: "Remembered it?",
-    switchLabel: "Log in",
+    switchLabel: "Back to log in",
   },
 }
 
@@ -50,9 +50,13 @@ const FIELD =
   "mt-2 h-[50px] rounded-none border-0 border-b border-neutral-500 bg-transparent px-0 py-0 text-[18px] text-foreground shadow-none focus-visible:border-foreground focus-visible:shadow-[inset_0_-1px_0_var(--foreground)] focus-visible:ring-0 aria-invalid:border-destructive aria-invalid:ring-0 md:text-[18px] dark:bg-transparent [&[type=password]]:tracking-[2px]"
 /** The Lora headline over the form. */
 const TITLE = "font-serif text-[40px] leading-[46px] font-normal tracking-[-0.03em] text-foreground sm:text-[54px] sm:leading-[60px]"
-/** The line under the headline. */
-const INTRO = "text-[17px] leading-[21px] text-muted-foreground"
 /** The eye at the end of a password field: 44px target, burgundy 24px icon. */
+/** Text under a notice's headline (Figma "Password reset" 02–04). */
+const BODY = "mt-4 text-[17px] leading-[25px] text-muted-foreground"
+/** The underlined burgundy link under a form or notice. */
+const LINK =
+  "rounded-sm font-semibold text-text-correction underline underline-offset-2 outline-none hover:decoration-2 focus-visible:ring-3 focus-visible:ring-ring/50"
+const SUBMIT = "h-[52px] w-full text-base"
 const SHOW =
   "absolute right-0 bottom-[3px] grid size-11 place-items-center rounded-sm text-text-correction outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
 
@@ -70,12 +74,15 @@ export function AuthForm() {
   const [loginState, loginAction, loginPending] = useActionState(logIn, undefined)
   const [signupState, signupAction, signupPending] = useActionState(signUp, undefined)
   const [resetState, resetAction, resetPending] = useActionState(sendResetLink, undefined)
+  // "Use a different email address" puts the notice away for this state.
+  const [dismissed, setDismissed] = useState<typeof resetState>()
 
   const state = { login: loginState, signup: signupState, reset: resetState }[mode]
   const pending = { login: loginPending, signup: signupPending, reset: resetPending }[mode]
   const copy = COPY[mode]
 
-  if (state?.notice) {
+  // Figma "Password reset / 02 — Check your email" (460:955) and "Link resent" (460:1025).
+  if (state?.notice && mode !== "reset") {
     return (
       <div className="flex flex-col gap-6">
         <h1 className={TITLE}>Check your email</h1>
@@ -85,6 +92,36 @@ export function AuthForm() {
         <Button variant="outline" className="h-[50px] w-full" onClick={() => setMode("login")}>
           Back to log in
         </Button>
+      </div>
+    )
+  }
+  if (state?.notice && state !== dismissed) {
+    const canResend = mode === "reset" && !state.resent
+    return (
+      <div className="flex flex-col">
+        <h1 className={TITLE}>{state.resent ? "Check again" : "Check your email"}</h1>
+        <p role="status" className={BODY}>
+          {state.notice}
+        </p>
+        {canResend ? (
+          <form action={resetAction} className="mt-10">
+            <input type="hidden" name="email" value={state.email ?? ""} />
+            <input type="hidden" name="resend" value="1" />
+            <Button type="submit" size="cta" className={SUBMIT} disabled={pending}>
+              {pending && <Spinner aria-hidden />}
+              {pending ? "Sending…" : "Resend link"}
+            </Button>
+          </form>
+        ) : (
+          <Button size="cta" className={`mt-10 ${SUBMIT}`} onClick={() => setMode("login")}>
+            Back to log in
+          </Button>
+        )}
+        <p className="mt-[30px] text-center text-[15px] leading-[18px]">
+          <button type="button" onClick={() => setDismissed(state)} className={LINK}>
+            Use a different email address
+          </button>
+        </p>
       </div>
     )
   }
@@ -103,14 +140,11 @@ export function AuthForm() {
 
   return (
     <div className="flex flex-col">
-      <div className="flex flex-col gap-[17px]">
-        <h1 className={TITLE}>{copy.title}</h1>
-        {copy.intro && <p className={INTRO}>{copy.intro}</p>}
-      </div>
+      <h1 className={TITLE}>{copy.title}</h1>
 
       {/* key: switching modes starts a fresh form, so the browser's
           password manager sees "new password" vs "current password". */}
-      <form key={mode} action={{ login: loginAction, signup: signupAction, reset: resetAction }[mode]} className="mt-[54px] flex flex-col gap-[30px]" noValidate>
+      <form key={mode} action={{ login: loginAction, signup: signupAction, reset: resetAction }[mode]} className={`${mode === "reset" ? "mt-[62px]" : "mt-[54px]"} flex flex-col gap-[30px]`} noValidate>
         <div className="flex flex-col">
           <Label htmlFor="email" className={LABEL}>
             Email address
@@ -180,21 +214,21 @@ export function AuthForm() {
           </Alert>
         )}
 
-        <Button type="submit" size="cta" className="mt-5 h-[52px] w-full text-base" disabled={pending}>
+        <Button type="submit" size="cta" className={`${mode === "reset" ? "mt-2.5" : "mt-5"} ${SUBMIT}`} disabled={pending}>
           {pending && <Spinner aria-hidden />}
           {pending ? copy.pending : copy.submit}
         </Button>
       </form>
 
       <p className="mt-[30px] text-center text-[15px] leading-[18px] text-muted-foreground">
-        {copy.switchPrompt}{" "}
+        {copy.switchPrompt && `${copy.switchPrompt} `}
         <button
           type="button"
           onClick={() => {
             setMode(mode === "login" ? "signup" : "login")
             setShowPassword(false)
           }}
-          className="rounded-sm font-semibold text-text-correction underline underline-offset-2 outline-none hover:decoration-2 focus-visible:ring-3 focus-visible:ring-ring/50"
+          className={LINK}
         >
           {copy.switchLabel}
         </button>
@@ -208,14 +242,29 @@ export function NewPasswordForm() {
   const [showPassword, setShowPassword] = useState(false)
   const [state, action, pending] = useActionState(setNewPassword, undefined)
 
+  // Figma "Password reset / 04 — Password updated" (460:997): a 48px headline.
+  if (state?.notice) {
+    return (
+      <div className="flex flex-col">
+        <h1 className="font-serif text-[40px] leading-[46px] font-normal tracking-[-0.03em] text-foreground sm:text-[48px] sm:leading-[60px]">
+          Password updated
+        </h1>
+        <p role="status" className={BODY}>
+          {state.notice}
+        </p>
+        <Link href="/" className={buttonVariants({ size: "cta", className: `mt-10 ${SUBMIT}` })}>
+          Log in
+        </Link>
+      </div>
+    )
+  }
+
+  // Figma "Password reset / 03 — Choose a new password" (460:976).
   return (
     <div className="flex flex-col">
-      <div className="flex flex-col gap-[17px]">
-        <h1 className={TITLE}>Choose a new password</h1>
-        <p className={INTRO}>You’ll use it to log in from now on.</p>
-      </div>
+      <h1 className={TITLE}>Choose a new password</h1>
 
-      <form action={action} className="mt-[54px] flex flex-col gap-[30px]" noValidate>
+      <form action={action} className="mt-[62px] flex flex-col gap-[30px]" noValidate>
         <div className="flex flex-col">
           <Label htmlFor="password" className={LABEL}>
             New password
@@ -253,11 +302,17 @@ export function NewPasswordForm() {
           </Alert>
         )}
 
-        <Button type="submit" size="cta" className="mt-5 h-[52px] w-full text-base" disabled={pending}>
+        <Button type="submit" size="cta" className={`mt-2.5 ${SUBMIT}`} disabled={pending}>
           {pending && <Spinner aria-hidden />}
-          {pending ? "Saving…" : "Save password"}
+          {pending ? "Saving…" : "Save new password"}
         </Button>
       </form>
+
+      <p className="mt-[30px] text-center text-[15px] leading-[18px]">
+        <Link href="/login" className={LINK}>
+          Back to log in
+        </Link>
+      </p>
     </div>
   )
 }
