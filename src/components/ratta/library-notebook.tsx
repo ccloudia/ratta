@@ -29,10 +29,22 @@ const number = (index: number) => `${String(index + 1).padStart(2, "0")}.`
  */
 export function LibraryNotebook({ sentences }: { sentences: LibrarySentence[] }) {
   const [selected, setSelected] = useState(0)
+  /** Corrections removed but still undoable (they go for good after UNDO_MS). */
+  const [removed, setRemoved] = useState<ReadonlySet<string>>(new Set())
   const notes = useRef<HTMLElement>(null)
   // A removal can take a sentence away; stay in range.
   const index = Math.min(selected, sentences.length - 1)
   const sentence = sentences[index]
+  const left = sentence.corrections.filter((correction) => !removed.has(correction.id)).length
+
+  function markRemoved(id: string, isRemoved: boolean) {
+    setRemoved((current) => {
+      const next = new Set(current)
+      if (isRemoved) next.add(id)
+      else next.delete(id)
+      return next
+    })
+  }
 
   function select(next: number) {
     setSelected(next)
@@ -81,14 +93,20 @@ export function LibraryNotebook({ sentences }: { sentences: LibrarySentence[] })
         // Desktop: stays in view beside a long list.
         className="flex scroll-mt-6 flex-col gap-[23px] lg:sticky lg:top-8 lg:-mt-1 lg:w-[374px] lg:shrink-0 lg:self-start"
       >
-        <h2 id="library-notes-heading" className="font-serif text-[28px] leading-[38px] font-normal text-foreground">
-          {sentence.corrections.length} {sentence.corrections.length === 1 ? "correction" : "corrections"}
-        </h2>
+        {/* Empty state once every correction here is removed; the Undo lines stay below. */}
+        <div className="flex flex-col gap-2">
+          <h2 id="library-notes-heading" className="font-serif text-[28px] leading-[38px] font-normal text-foreground">
+            {left === 0 ? "No corrections left" : `${left} ${left === 1 ? "correction" : "corrections"}`}
+          </h2>
+          {left === 0 && (
+            <p className="text-[15px] leading-6 text-muted-foreground">You’ve removed every correction in this sentence.</p>
+          )}
+        </div>
         {/* Keyed by sentence: another sentence's notes fade in. */}
         <ul key={sentence.text} className="flex animate-in flex-col gap-[14px] duration-(--motion-default) fade-in-0">
           {sentence.corrections.map((correction) => (
             <li key={correction.id}>
-              <Note correction={correction} />
+              <Note correction={correction} onRemovedChange={(isRemoved) => markRemoved(correction.id, isRemoved)} />
             </li>
           ))}
         </ul>
@@ -123,7 +141,14 @@ function Marked({ sentence: { text, corrections } }: { sentence: LibrarySentence
  * the note at once with Undo, and deletes after a few seconds, or when the
  * user leaves the page.
  */
-function Note({ correction }: { correction: LibraryCorrection }) {
+function Note({
+  correction,
+  onRemovedChange,
+}: {
+  correction: LibraryCorrection
+  /** Tells the margin, so its heading counts what's left. */
+  onRemovedChange: (removed: boolean) => void
+}) {
   const [removed, setRemoved] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -133,6 +158,7 @@ function Note({ correction }: { correction: LibraryCorrection }) {
     timer.current = null
     removeCard(correction.id).catch(() => {
       setRemoved(false)
+      onRemovedChange(false)
       setError("Couldn’t remove the correction. Try again.")
     })
   }
@@ -156,6 +182,7 @@ function Note({ correction }: { correction: LibraryCorrection }) {
   function remove() {
     setError(null)
     setRemoved(true)
+    onRemovedChange(true)
     timer.current = setTimeout(commit, UNDO_MS)
   }
 
@@ -163,6 +190,7 @@ function Note({ correction }: { correction: LibraryCorrection }) {
     if (timer.current) clearTimeout(timer.current)
     timer.current = null
     setRemoved(false)
+    onRemovedChange(false)
   }
 
   if (removed) {
