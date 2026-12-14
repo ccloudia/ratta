@@ -1,8 +1,8 @@
+import Image from "next/image"
 import Link from "next/link"
 import { redirect } from "next/navigation"
 
 import { LibraryNotebook, type LibrarySentence } from "@/components/ratta/library-notebook"
-import { PaperCorrection } from "@/components/ratta/paper-correction"
 import { buttonVariants } from "@/components/ui/button"
 import { SUGGESTION_CATEGORIES } from "@/lib/correction/types"
 import { getLibrary, type LibraryCard } from "@/lib/library"
@@ -97,13 +97,32 @@ export function LibrarySkeleton() {
   )
 }
 
-/** Shown until the first correction is saved: old paper with a corrected line of type, and one line, no box and no button. */
+/**
+ * Shown until the first correction is saved (Figma "Learn / Empty library",
+ * 427:925): the open-book print beside a headline, one line and the way to Correct.
+ */
 function NoCardsYet() {
   return (
-    <div className="flex flex-col items-center gap-2 pt-10 pb-10 text-center">
-      <PaperCorrection className="mb-2 w-[200px] sm:w-[240px]" />
-      <h2 className="font-serif text-[28px] leading-[38px] font-normal text-foreground">No corrections yet</h2>
-      <p className="max-w-[380px] text-[15px] leading-6 text-muted-foreground">Once you have corrections, they’ll appear here.</p>
+    <div className="flex flex-col items-start gap-8 pt-12 sm:flex-row sm:items-center sm:justify-center sm:gap-[92px] sm:pt-[155px]">
+      <Image
+        src="/art/empty-book.png"
+        alt=""
+        aria-hidden
+        width={208}
+        height={222}
+        className="w-[150px] shrink-0 sm:w-[208px]"
+      />
+      <div className="flex flex-col items-start">
+        <h2 className="font-serif text-[34px] leading-[44px] font-normal tracking-[-0.02em] text-foreground sm:text-[44px] sm:leading-[58px]">
+          Nothing to review yet.
+        </h2>
+        <p className="mt-[22px] max-w-[470px] text-[17px] leading-[27px] text-muted-foreground">
+          Check a Swedish text and save the corrections you want to practise. You’ll find them here.
+        </p>
+        <Link href="/" className={cn(buttonVariants({ size: "cta" }), "mt-[39px] h-[46px] w-[152px] text-sm")}>
+          Check a text
+        </Link>
+      </div>
     </div>
   )
 }
