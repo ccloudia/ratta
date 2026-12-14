@@ -5,7 +5,6 @@ import { useState } from "react"
 
 import { CopyButton } from "@/components/ratta/copy-button"
 import { FeedbackList } from "@/components/ratta/feedback-list"
-import { ProfileNudge } from "@/components/ratta/profile-nudge"
 import { TextEditor } from "@/components/ratta/text-editor"
 import { TonePicker } from "@/components/ratta/tone-picker"
 import { SuggestionView } from "@/components/ratta/suggestion-view"
@@ -217,9 +216,6 @@ export function ResultsCard({
             </Button>
             </div>
           </div>
-
-          {/* No corrections to save when nothing changed, so no note then either. */}
-          {!notSwedish && done && hasChanges && !isEditing && <ProfileNudge />}
         </section>
 
         {/* Nothing to fix: the headline says so, and the corrections column is
