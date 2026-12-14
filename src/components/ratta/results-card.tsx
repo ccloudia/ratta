@@ -4,6 +4,7 @@ import Image from "next/image"
 import { useState } from "react"
 
 import { CopyButton } from "@/components/ratta/copy-button"
+import { Icon } from "@/components/ratta/icon"
 import { FeedbackList } from "@/components/ratta/feedback-list"
 import { TextEditor } from "@/components/ratta/text-editor"
 import { TonePicker } from "@/components/ratta/tone-picker"
@@ -64,6 +65,10 @@ export function ResultsCard({
   /** Not Swedish: the text opens for editing right away, with the reason beside it ("Correct / Unrecognised input"). */
   const unrecognised = done && Boolean(notSwedish)
   const isEditing = editing !== null || unrecognised
+  /** "New text": the text and the corrections are cleared, right here (user's call, 2026-12-14). */
+  const [fresh, setFresh] = useState(false)
+  /** The result's text and corrections are hidden: not Swedish, or a new text. */
+  const blank = unrecognised || fresh
   const editText = editing?.text ?? appliedText
   /** Nothing to correct until the text differs from what's already corrected. */
   const unchanged = editText.trim() === appliedText.trim()
@@ -75,6 +80,7 @@ export function ResultsCard({
   function correctEdited() {
     if (!editText.trim() || unchanged || loading) return
     setEditing(null)
+    setFresh(false)
     onNewText(editText)
   }
 
@@ -88,19 +94,19 @@ export function ResultsCard({
       {/* No way "back": the text is edited right here (user's call, 2026-12-12). */}
       <header className="flex flex-col gap-[21px]">
         {/* "ratta-title": the Write headline turns into this one. */}
-        <h1 className="font-serif text-[36px] leading-[48px] font-normal tracking-[-0.03em] text-foreground sm:text-[54px] sm:leading-[74px] sm:tracking-[-0.009em] lg:[view-transition-name:ratta-title]">
-          {streaming || isEditing ? (
-            "Your text"
-          ) : hasChanges ? (
-            <>
-              Your text, corrected.
-            </>
-          ) : (
-            <>
-              Your text looks right.
-            </>
+        {/* The view switch sits on the headline's line, not above the text, so the text
+            never moves and lines up with "Corrections" (user's call, 2026-12-14). */}
+        <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2">
+          <h1 className="font-serif text-[36px] leading-[48px] font-normal tracking-[-0.03em] text-foreground sm:text-[54px] sm:leading-[74px] sm:tracking-[-0.009em] lg:[view-transition-name:ratta-title]">
+            {done && !blank && !hasChanges ? "Your text looks right." : "Your text"}
+          </h1>
+          {/* Kept (hidden) while editing and re-checking, so the line never rewraps. */}
+          {toggleRow && (
+            <div className={hasChanges && done && !isEditing ? undefined : "invisible"}>
+              <ViewToggle value={mode} onChange={setMode} />
+            </div>
           )}
-        </h1>
+        </div>
         <Separator className="bg-border-strong" />
       </header>
 
@@ -112,13 +118,6 @@ export function ResultsCard({
 
       <div className="flex flex-col gap-10 lg:flex-row lg:items-stretch">
         <section aria-label="Your text" className="flex min-w-0 flex-col gap-5 lg:w-[618px] lg:shrink-0">
-          {/* Appears with a result that has corrections, pushing the text down once;
-              hidden, not removed, while editing and re-checking, so nothing moves then. */}
-          {toggleRow && (
-            <div className={hasChanges && done && !isEditing ? undefined : "invisible"}>
-              <ViewToggle value={mode} onChange={setMode} />
-            </div>
-          )}
           {/* "ratta-text": the editor widens into this on Correct text (src/lib/motion.ts). */}
           <div className="lg:min-h-[260px] lg:[view-transition-name:ratta-text]">
             {isEditing ? (
@@ -126,7 +125,7 @@ export function ResultsCard({
               <div
                 className="animate-in duration-(--motion-fast) fade-in-0"
                 onKeyDown={(event) => {
-                  if (event.key === "Escape" && !loading) setEditing(null)
+                  if (event.key === "Escape" && !loading && !fresh) setEditing(null)
                 }}
               >
                 <TextEditor
@@ -191,10 +190,22 @@ export function ResultsCard({
             </div>
             {/* Phones: its own line under Tone, at the right, in every state. */}
             <div className="flex items-center gap-5 max-sm:w-full max-sm:justify-end">
-            {/* Quiet but always there; hidden (not removed) while editing, when it would copy the old text. */}
-            {done && !notSwedish && (
-              <div className={isEditing ? "invisible" : undefined}>
-                <CopyButton text={appliedText} />
+            {/* Quiet but always there; while editing, Copy takes the text as it now reads. */}
+            {done && !blank && (
+              <div className="flex items-center gap-5">
+                {/* The next text starts here too, not only from the logo (critique F1, 2026-12-14). */}
+                <Button
+                  variant="ghost"
+                  onClick={() => {
+                    setFresh(true)
+                    setEditing({ text: "", caret: 0 })
+                  }}
+                  className="h-auto rounded-none p-0 text-[13px] text-muted-foreground hover:bg-transparent hover:text-foreground pointer-coarse:py-2.5 dark:hover:bg-transparent"
+                >
+                  <Icon name="plus" />
+                  New text
+                </Button>
+                <CopyButton text={editText} />
               </div>
             )}
             <Button
@@ -228,15 +239,21 @@ export function ResultsCard({
             >
               <h2
                 id="corrections-heading"
-                className={`font-serif leading-[38px] font-normal text-foreground ${done && !isEditing && !hasChanges ? "text-[28px]" : "text-[26px]"}`}
+                className={`font-serif leading-[38px] font-normal text-foreground ${done && !blank && !hasChanges ? "text-[28px]" : "text-[26px]"}`}
               >
-                {streaming || isEditing
+                {streaming || blank
                   ? "Corrections"
                   : hasChanges
                     ? `${changes} ${changes === 1 ? "correction" : "corrections"}`
                     : "No changes needed"}
               </h2>
-              {done && !isEditing && !hasChanges ? (
+              {/* Editing: the corrections stay, read-only, under a note on how to check the changes. */}
+              {isEditing && !unrecognised && (
+                <p className="pt-2 pb-1 text-[15px] leading-[22px] text-muted-foreground">
+                  {fresh ? "Select “Correct text” to check your text." : "Select “Correct text” to check your changes."}
+                </p>
+              )}
+              {fresh ? null : done && !unrecognised && !hasChanges ? (
                 <p role="status" className="mt-2 text-base leading-6 text-muted-foreground">
                   Well done, this was perfect.
                 </p>
@@ -244,14 +261,12 @@ export function ResultsCard({
                 <p role="status" className="pt-2 text-[15px] leading-[22px] text-text-correction">
                   We couldn’t recognise this as Swedish. Edit the text on the left and try again.
                 </p>
-              ) : isEditing ? (
-                <p className="pt-2 text-[15px] leading-[22px] text-muted-foreground">
-                  Select “Correct text” to check your changes.
-                </p>
               ) : (
                 <FeedbackList
                   suggestions={result.suggestions}
                   streaming={streaming}
+                  // Keep mine / Undo would change the text under the edit.
+                  disabled={isEditing}
                   activeId={activeId}
                   highlightId={hoverId}
                   onSelect={onSelect}
@@ -260,7 +275,7 @@ export function ResultsCard({
                   onUndo={onUndo}
                 />
               )}
-              {result.tip && done && !isEditing && <TipCard body={result.tip} />}
+              {result.tip && done && !blank && <TipCard body={result.tip} />}
             </section>
         </>
       </div>

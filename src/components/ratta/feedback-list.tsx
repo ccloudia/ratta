@@ -18,6 +18,8 @@ type FeedbackListProps = {
   suggestions: Suggestion[]
   /** More rows may still arrive; rows can't be opened until it's done. */
   streaming?: boolean
+  /** Shown but not usable (while the text is being edited). */
+  disabled?: boolean
   activeId: string | null
   /** Hovered or focused, here or in the text. */
   highlightId?: string | null
@@ -35,6 +37,7 @@ type FeedbackListProps = {
 export function FeedbackList({
   suggestions,
   streaming = false,
+  disabled = false,
   activeId,
   highlightId = null,
   onSelect,
@@ -63,7 +66,7 @@ export function FeedbackList({
   return (
     <div ref={listRef}>
       <Accordion
-        disabled={streaming}
+        disabled={streaming || disabled}
         value={activeId ? [activeId] : []}
         // onSelect toggles, so closing the open row passes its own id back.
         onValueChange={(next) => {
