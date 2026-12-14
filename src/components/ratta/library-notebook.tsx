@@ -58,7 +58,7 @@ export function LibraryNotebook({ sentences }: { sentences: LibrarySentence[] })
                 className="grid w-full cursor-pointer grid-cols-[40px_1fr_auto] rounded-sm pb-[26px] text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:min-h-[90px]"
               >
                 {/* Selected: the number on a slightly tilted patch of lime ink (Figma "Selected number / lime ink"). */}
-                <span className="relative isolate h-fit pt-1 font-serif text-base leading-6 italic">
+                <span className="relative isolate h-fit pt-1 font-serif text-base leading-6">
                   {active && <span aria-hidden className="absolute top-1 -left-2 -z-10 h-6 w-[34px] -rotate-3 bg-action-primary" />}
                   <span className={active ? "font-semibold text-foreground" : "text-muted-foreground"}>{number(i)}</span>
                 </span>
@@ -82,7 +82,7 @@ export function LibraryNotebook({ sentences }: { sentences: LibrarySentence[] })
         className="flex scroll-mt-6 flex-col gap-[23px] lg:sticky lg:top-8 lg:-mt-1 lg:w-[374px] lg:shrink-0 lg:self-start"
       >
         <h2 id="library-notes-heading" className="grid grid-cols-[40px_1fr] font-serif text-[28px] leading-[38px] font-normal text-foreground">
-          <span className="pt-2 text-base leading-6 text-text-correction italic">{number(index)}</span>
+          <span className="pt-2 text-base leading-6 text-text-correction">{number(index)}</span>
           {sentence.corrections.length} {sentence.corrections.length === 1 ? "correction" : "corrections"}
         </h2>
         {/* Keyed by sentence: another sentence's notes fade in. */}

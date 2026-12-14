@@ -233,7 +233,7 @@ function Result({
       </p>
       <p className="text-sm text-muted-foreground">{card.explanation}</p>
       {card.example && (
-        <p lang="sv" className="text-sm text-muted-foreground italic">
+        <p lang="sv" className="text-sm text-muted-foreground">
           {card.example}
         </p>
       )}

@@ -93,11 +93,11 @@ export function ResultsCard({
             "Your text"
           ) : hasChanges ? (
             <>
-              Your text, <em>corrected</em>.
+              Your text, corrected.
             </>
           ) : (
             <>
-              Your text looks <em>right</em>.
+              Your text looks right.
             </>
           )}
         </h1>

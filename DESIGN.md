@@ -221,12 +221,14 @@ The colors live in three layers in `src/app/globals.css`: **primitives** (`--col
 - **Title** (600, 15px, Inter): column titles like "Feedback".
 - **Body text** (400, 16px, line height 1.75): the user's Swedish text, in the editor and the text sheet. Always `lang="sv"`.
 - **Body** (500, 14px): feedback rows, menu items, general UI.
-- **Small** (400–600, 13px, line height 1.5): explanations, examples (italic), tips, hints, action links, copy button.
+- **Small** (400–600, 13px, line height 1.5): explanations, examples, tips, hints, action links, copy button.
 - **Label** (600, 11px, 0.08em, uppercase): small section labels such as "TIP", in burgundy.
 - Buttons: 14px medium by default, bold on the lime CTA.
 
 ### Named Rules
 **The Text-Is-the-Hero Rule.** The user's Swedish text is set at 16px with a 1.75 line height, larger and airier than any UI copy around it. UI text stays at 15px or smaller.
+
+**The Upright Rule.** No italics anywhere: not in headlines ("Your text, corrected."), tips, examples, notes or numbers, even where a Figma frame sets a word in italic. Italic emphasis reads as AI-generated polish. Emphasis comes from colour, weight or size, never from slant, and the italic Lora face is not loaded.
 
 ## Layout
 
@@ -272,7 +274,7 @@ Soft, calm, and only one of them loud.
 - **Main card** (writing, results, login): Card White, 28px corners, Card float shadow, no ring or border.
 - **Text sheet** (`SuggestionView`): Sheet Paper, 18px corners, 20 × 24px padding, a small toolbar row on top (view toggle left, Copy right).
 - **Tip card**: a soft lime tint (`bg-surface-highlight/60`, no border; user's call 2026-12-09, so it doesn't match the text sheet), 14px corners, 14 × 16px padding, a burgundy uppercase "TIP" label over 13px text.
-- **Explanation card**: Card White with a 1px border, 14px corners, 14 × 16px padding. Title is "old → new" (old in secondary ink with a burgundy strikethrough, new in Replacement Olive), then the explanation, then an italic Swedish example, then the Keep / Undo actions.
+- **Explanation card**: Card White with a 1px border, 14px corners, 14 × 16px padding. Title is "old → new" (old in secondary ink with a burgundy strikethrough, new in Replacement Olive), then the explanation, then the Swedish example, then the Keep / Undo actions.
 
 ### Inputs / Fields
 - **Writing editor** (`TextEditor`): borderless, transparent, 16px / 1.75 text, a custom 3px lime caret that blinks while focused and dims to 40% when not.

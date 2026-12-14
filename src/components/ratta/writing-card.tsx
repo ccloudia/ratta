@@ -66,7 +66,7 @@ export function WritingCard({
             >
               Sound like yourself
               <br />
-              <em className="sm:text-[66px]">in Swedish.</em>
+              <span className="sm:text-[66px]">in Swedish.</span>
             </h1>
             <p className={cn("font-serif text-base leading-6 text-foreground", intro && "animate-rise [animation-delay:60ms]")}>
               Write naturally. Learn from every correction.

@@ -135,7 +135,7 @@ export function FeedbackRow({ suggestion, delay = 0, highlighted = false, onHigh
       </AccordionTrigger>
       <AccordionContent className="flex flex-col gap-2 pb-4 [&_p:not(:last-child)]:mb-0">
         {suggestion.example && (
-          <p lang="sv" className="font-serif text-[15px] leading-[22px] text-muted-foreground italic">
+          <p lang="sv" className="font-serif text-[15px] leading-[22px] text-muted-foreground">
             {suggestion.example}
           </p>
         )}

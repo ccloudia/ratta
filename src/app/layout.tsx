@@ -20,7 +20,7 @@ const bricolage = Bricolage_Grotesque({
 const lora = Lora({
   variable: "--font-lora",
   subsets: ["latin"],
-  style: ["normal", "italic"],
+  style: ["normal"],
 });
 
 export const metadata: Metadata = {
