@@ -31,18 +31,19 @@ export function RattaApp({ header, start }: { header: ReactNode; start?: Promise
   return (
     <div className="group/app relative isolate flex min-h-dvh flex-1 flex-col bg-surface-paper">
       {/* Write has its cut-paper collage in the writing card; results have a
-          print in the lower margin (Figma "Print / lower margin", 345×259,
-          216px off the left edge and 151px below the bottom). */}
+          print in the lower margin (Figma "Print / margin — ä": its render
+          of the 221×110 corner that shows, flush bottom left; darken blends
+          its paper into the page). */}
       {showResults && (
         <Image
-          src="/art/margin-print.png"
+          src="/art/margin-print-a.png"
           alt=""
           aria-hidden
-          width={345}
-          height={259}
+          width={221}
+          height={110}
           // Same name as the collage: "From print to prose" morphs one into the other.
           style={{ viewTransitionName: "ratta-print" }}
-          className="pointer-events-none fixed bottom-[-151px] left-[-216px] max-lg:hidden"
+          className="pointer-events-none fixed bottom-0 left-0 mix-blend-darken max-lg:hidden"
         />
       )}
       {/* The logo (and "Correct" tab) link to "/", where we already are: on
