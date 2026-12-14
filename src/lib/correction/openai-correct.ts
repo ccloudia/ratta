@@ -45,6 +45,7 @@ First decide whether the text as a whole is written in Swedish.
 - "replacement" is what replaces "original". Keep the surrounding text unchanged.
 - Suggestions must not overlap. If two problems touch the same words, combine them into one suggestion.
 - Don't suggest a change that leaves the text the same, and don't rewrite text that is already correct and natural for the requested tone.
+- Ignore capitalisation. Never suggest a change only to make a letter upper or lower case, for example “jag” → “Jag” at the start of a sentence.
 - "category" is the main kind of change. Use "style" only for changes made for the tone, not for errors.
 - "summary" is a very short label for the change, at most about 25 characters, for example "sedan → i", "mitt projekt" or "Igår gick jag".
 - "explanation" is one or two short sentences in English that say why, so the writer can apply the rule next time. Put Swedish words in “curly quotes”.
@@ -228,7 +229,10 @@ function isModelSuggestion(s: unknown): s is ModelSuggestion {
     typeof value.replacement === "string" &&
     typeof value.summary === "string" &&
     typeof value.explanation === "string" &&
-    typeof value.example === "string"
+    typeof value.example === "string" &&
+    // Capitals don't count anywhere in Rätta (user's call, 2026-12-14): a change
+    // that only switches case isn't a mistake worth showing.
+    value.original.toLocaleLowerCase("sv") !== value.replacement.toLocaleLowerCase("sv")
   )
 }
 
