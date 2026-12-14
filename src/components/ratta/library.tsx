@@ -13,12 +13,14 @@ const DATE = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" }
 /**
  * My library (Figma "Learn / MVP", 399:697–399:1074): the user's sentences,
  * numbered, and in the margin the corrections of the one selected. No tabs
- * or done state (user's call, 2026-12-13). Reads the session, so render it
- * inside <Suspense>.
+ * or done state (user's call, 2026-12-13): a correction answered right in
+ * Practice leaves the list (user's call, 2026-12-14). Reads the session, so
+ * render it inside <Suspense>.
  */
 export async function Library() {
-  const cards = await getLibrary()
-  if (!cards) redirect("/login")
+  const library = await getLibrary()
+  if (!library) redirect("/login")
+  const cards = library.filter((card) => !card.masteredAt)
 
   return (
     <div className="mx-auto flex w-full max-w-[1104px] flex-col">
