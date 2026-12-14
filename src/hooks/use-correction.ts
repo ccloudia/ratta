@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 
 import { applySuggestions } from "@/lib/correction/apply"
 import { MAX_TEXT_LENGTH } from "@/lib/correction/types"
@@ -90,9 +90,21 @@ const immediately = (change: () => void) => change()
  * presentational. `reveal` runs the switch from the writing screen to the
  * results (e.g. as a view transition); by default it just happens.
  */
+const DRAFT_KEY = "ratta-draft"
+
 export function useCorrection({ reveal = immediately }: { reveal?: (change: () => void) => void } = {}) {
   const [phase, setPhase] = useState<CorrectionPhase>("writing")
   const [text, setText] = useState("")
+  // The text survives a reload or a detour to log in, for this tab only (critique F22).
+  useEffect(() => {
+    const saved = sessionStorage.getItem(DRAFT_KEY)
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- read once after hydration; the server has no sessionStorage
+    if (saved) setText((current) => current || saved)
+  }, [])
+  useEffect(() => {
+    if (text) sessionStorage.setItem(DRAFT_KEY, text)
+    else sessionStorage.removeItem(DRAFT_KEY)
+  }, [text])
   const [tone, setTone] = useState<Tone>("original")
   const [result, setResult] = useState<CorrectionResult | null>(null)
   /**

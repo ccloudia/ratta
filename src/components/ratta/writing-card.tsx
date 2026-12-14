@@ -134,7 +134,7 @@ export function WritingCard({
               {shortcutKey && !loading && (
                 <kbd
                   aria-label={`${shortcutKey === "⌘" ? "Command" : "Control"} Enter`}
-                  className="font-sans text-xs font-medium opacity-55 pointer-coarse:hidden"
+                  className="font-sans text-xs font-medium opacity-55 max-sm:hidden pointer-coarse:hidden"
                 >
                   {shortcutKey} ↵
                 </kbd>

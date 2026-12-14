@@ -1,6 +1,7 @@
 "use client"
 
 import Image from "next/image"
+import Link from "next/link"
 import { useState } from "react"
 
 import { CopyButton } from "@/components/ratta/copy-button"
@@ -16,6 +17,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import type { CorrectionResult, Tone } from "@/lib/correction/types"
+import { cn } from "@/lib/utils"
 
 type ResultsCardProps = {
   result: CorrectionResult
@@ -34,6 +36,10 @@ type ResultsCardProps = {
   error?: string | null
   isLoggedIn?: boolean
 }
+
+/** The quiet text links in the bar: Edit, New text (Copy has its own). */
+const QUIET =
+  "h-auto rounded-none p-0 text-[13px] text-muted-foreground hover:bg-transparent hover:text-foreground pointer-coarse:py-2.5 dark:hover:bg-transparent"
 
 export function ResultsCard({
   result,
@@ -125,7 +131,8 @@ export function ResultsCard({
               <div
                 className="animate-in duration-(--motion-fast) fade-in-0"
                 onKeyDown={(event) => {
-                  if (event.key === "Escape" && !loading && !fresh) setEditing(null)
+                  // Only when nothing was changed: Esc never throws an edit away (critique F35).
+                  if (event.key === "Escape" && !loading && !fresh && unchanged) setEditing(null)
                 }}
               >
                 <TextEditor
@@ -139,16 +146,6 @@ export function ResultsCard({
               </div>
             ) : (
             <>
-            {/* Keyboard way into editing; the mouse clicks the text. */}
-            {done && (
-              <Button
-                variant="link"
-                onClick={() => setEditing({ text: appliedText, caret: appliedText.length })}
-                className="sr-only h-auto p-0 focus-visible:not-sr-only focus-visible:mb-2"
-              >
-                Edit text
-              </Button>
-            )}
             <SuggestionView
               originalText={result.originalText}
               // While streaming, the text is shown as written, and each word
@@ -189,10 +186,19 @@ export function ResultsCard({
               )}
             </div>
             {/* Phones: its own line under Tone, at the right, in every state. */}
-            <div className="flex items-center gap-5 max-sm:w-full max-sm:justify-end">
+            <div className="flex items-center gap-5 max-sm:w-full max-sm:justify-end max-sm:gap-4">
             {/* Quiet but always there; while editing, Copy takes the text as it now reads. */}
             {done && !blank && (
-              <div className="flex items-center gap-5">
+              <div className="flex items-center gap-5 max-sm:gap-4">
+                {/* Clicking the text edits it too; this says so (critique F2). Hidden, not removed, while editing. */}
+                <Button
+                  variant="ghost"
+                  onClick={() => setEditing({ text: appliedText, caret: appliedText.length })}
+                  className={cn(QUIET, isEditing && "invisible")}
+                >
+                  <Icon name="edit" />
+                  Edit
+                </Button>
                 {/* The next text starts here too, not only from the logo (critique F1, 2026-12-14). */}
                 <Button
                   variant="ghost"
@@ -200,7 +206,7 @@ export function ResultsCard({
                     setFresh(true)
                     setEditing({ text: "", caret: 0 })
                   }}
-                  className="h-auto rounded-none p-0 text-[13px] text-muted-foreground hover:bg-transparent hover:text-foreground pointer-coarse:py-2.5 dark:hover:bg-transparent"
+                  className={QUIET}
                 >
                   <Icon name="plus" />
                   New text
@@ -274,6 +280,27 @@ export function ResultsCard({
                   onKeep={onKeep}
                   onUndo={onUndo}
                 />
+              )}
+              {/* Where these corrections go (critique F3). */}
+              {done && hasChanges && !blank && (
+                <p role="note" className="pt-3 text-[13px] leading-[18px] text-muted-foreground">
+                  {isLoggedIn ? (
+                    <>
+                      Saved to{" "}
+                      <Link href="/learn" className="font-medium text-foreground underline-offset-4 hover:underline">
+                        Learn
+                      </Link>{" "}
+                      for practice.
+                    </>
+                  ) : (
+                    <>
+                      <Link href="/login" className="font-medium text-foreground underline-offset-4 hover:underline">
+                        Log in
+                      </Link>{" "}
+                      to practise these later.
+                    </>
+                  )}
+                </p>
               )}
               {result.tip && done && !blank && <TipCard body={result.tip} />}
             </section>

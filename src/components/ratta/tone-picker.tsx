@@ -1,5 +1,7 @@
 "use client"
 
+import { useRouter } from "next/navigation"
+
 import { Icon } from "@/components/ratta/icon"
 import { Badge } from "@/components/ui/badge"
 import {
@@ -56,13 +58,19 @@ export function TonePicker({
   menuSide = "bottom",
   className,
 }: TonePickerProps) {
+  const router = useRouter()
   const current = TONE_OPTIONS.find((option) => option.tone === value)
   const isField = variant === "field"
 
   return (
     <Select
       value={value}
-      onValueChange={(next) => next && onChange(next as Tone)}
+      onValueChange={(next) => {
+        if (!next) return
+        // Logged out, "Like me" isn't a dead end: it opens log in (critique F21); the text waits in this tab (F22).
+        if (TONE_OPTIONS.some((option) => option.tone === next && option.requiresLogin) && !isLoggedIn) router.push("/login")
+        else onChange(next as Tone)
+      }}
       disabled={disabled}
     >
       <SelectTrigger
@@ -105,7 +113,6 @@ export function TonePicker({
             <SelectItem
               key={option.tone}
               value={option.tone}
-              disabled={locked}
               indicator={<Icon name="check" />}
               trailing={
                 locked && (
