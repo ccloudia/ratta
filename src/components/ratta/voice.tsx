@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react"
 import { toast } from "sonner"
 
-import { deleteVoice, saveSummary, saveVoice, setLikeMeDefault } from "@/app/personalize/actions"
+import { saveVoice, setLikeMeDefault } from "@/app/personalize/actions"
 import { Icon } from "@/components/ratta/icon"
 import { Button } from "@/components/ui/button"
 import { Spinner } from "@/components/ui/spinner"
@@ -14,14 +14,11 @@ import { cn } from "@/lib/utils"
 const MAX_TEXTS = 20
 const MAX_TEXT_LENGTH = 20_000
 const MAX_DESCRIPTION_LENGTH = 1_000
-const MAX_SUMMARY_LENGTH = 200
 
 type VoiceText = { name: string; text: string }
 type Profile = {
   texts: VoiceText[]
   description: string
-  summary: string
-  habits: string[]
   likeMeDefault: boolean
 }
 
@@ -41,14 +38,14 @@ function words(text: string) {
 }
 
 /**
- * My voice (Figma "Personalize / My voice", 494:957): writing samples and
- * instructions on the left, the profile they make on the right, past a rule.
- * No cards: rules and type do the separating, as on Learn.
+ * My voice (Figma "Personalize / My voice", 494:957, left column): writing
+ * samples and instructions, saved as they are; no generated profile to show
+ * (user's call, 2026-12-14). No cards: rules and type do the separating.
  */
 export function Voice({ profile }: { profile: Profile | null }) {
   const [texts, setTexts] = useState<VoiceText[]>(profile?.texts ?? [])
   const [description, setDescription] = useState(profile?.description ?? "")
-  const [analysing, startAnalysing] = useTransition()
+  const [saving, startSaving] = useTransition()
   const instructions = useRef<HTMLTextAreaElement>(null)
   useEffect(() => grow(instructions.current), [])
 
@@ -73,14 +70,17 @@ export function Voice({ profile }: { profile: Profile | null }) {
     return () => document.removeEventListener("paste", onPaste)
   })
 
-  function analyse() {
-    startAnalysing(async () => {
+  function save() {
+    const clearing = texts.length === 0 && !description.trim()
+    startSaving(async () => {
       const error = await saveVoice(texts, description)
-      if (error) toast(error)
+      toast(error ?? (clearing ? "Your voice was cleared." : "Your voice is saved."))
     })
   }
 
-  const canAnalyse = (texts.length > 0 || description.trim().length > 0) && !analysing
+  // Save only what changed; with everything removed, saving clears the voice.
+  const changed = JSON.stringify([texts, description]) !== JSON.stringify([profile?.texts ?? [], profile?.description ?? ""])
+  const canSave = changed && !saving
 
   return (
     <div className="mx-auto flex w-full max-w-[1104px] flex-col">
@@ -91,7 +91,7 @@ export function Voice({ profile }: { profile: Profile | null }) {
         </p>
       </header>
 
-      <div className="flex flex-col gap-12 pt-8 lg:flex-row lg:gap-0">
+      <div className="flex flex-col pt-8">
         <div className="flex w-full min-w-0 flex-col lg:w-[626px] lg:shrink-0">
           <section aria-labelledby="voice-samples" className="flex flex-col">
             <h2 id="voice-samples" className={HEADING}>
@@ -149,18 +149,16 @@ export function Voice({ profile }: { profile: Profile | null }) {
           <div className="mt-[39px] flex flex-wrap items-center justify-between gap-4">
             <p className="flex items-center gap-2 text-sm leading-[19px] text-muted-foreground">
               <Icon name="lock" />
-              Only used for your profile. Delete anytime.
+              Only used for your “Like me” tone. Remove it anytime.
             </p>
-            <Button size="cta" disabled={!canAnalyse} onClick={analyse} className="h-[46px] min-w-[176px]">
-              {analysing && <Spinner />}
-              {analysing ? "Updating…" : profile ? "Update profile" : "Create profile"}
+            <Button size="cta" disabled={!canSave} onClick={save} className="h-[46px] min-w-[176px]">
+              {saving && <Spinner />}
+              {saving ? "Saving…" : "Save"}
             </Button>
           </div>
+
+          {profile && <LikeMeSwitch on={profile.likeMeDefault} />}
         </div>
-
-        <div aria-hidden className="hidden w-px shrink-0 self-stretch bg-border-strong lg:mx-[51px] lg:block" />
-
-        <ProfileColumn profile={profile} analysing={analysing} />
       </div>
     </div>
   )
@@ -217,145 +215,26 @@ function Dropzone({ onAdd }: { onAdd: (texts: VoiceText[]) => void }) {
   )
 }
 
-/** "Your voice profile": the one-line summary, and whether "Like me" is the default tone. */
-function ProfileColumn({ profile, analysing }: { profile: Profile | null; analysing: boolean }) {
-  const [likeMe, setLikeMe] = useState(profile?.likeMeDefault ?? true)
-  const [deleting, startDeleting] = useTransition()
-  // Edit: the summary becomes a field, in place, with Save and Cancel.
-  const [draft, setDraft] = useState<string | null>(null)
-  const [saving, startSaving] = useTransition()
-
-  function save() {
-    if (draft === null) return
-    startSaving(async () => {
-      const error = await saveSummary(draft)
-      if (error) toast(error)
-      else setDraft(null)
-    })
-  }
-
-  const label = (
-    <h2 className="text-[13px] leading-[18px] font-semibold tracking-[1.2px] text-text-correction uppercase">Your voice profile</h2>
-  )
-
-  // Not made yet: say what will appear here.
-  if (!profile) {
-    return (
-      <aside className="flex w-full flex-col lg:w-[374px] lg:shrink-0">
-        <div className="pt-2.5">{label}</div>
-        <p className="mt-[36px] font-serif text-[32px] leading-[42px] text-foreground sm:text-[39px] sm:leading-[51px]">
-          {analysing ? "Making your profile…" : "Not made yet"}
-        </p>
-        <p className="mt-4 text-[15px] leading-[21px] text-muted-foreground">
-          Add a few texts or tell Rätta how you’d like to sound. Your profile will appear here.
-        </p>
-      </aside>
-    )
-  }
-
+/** "Use as Like me": start corrections in the "Like me" tone. Shown once something is saved. */
+function LikeMeSwitch({ on }: { on: boolean }) {
+  const [likeMe, setLikeMe] = useState(on)
   return (
-    <aside aria-busy={analysing} className={cn("flex w-full flex-col transition-opacity lg:w-[374px] lg:shrink-0", analysing && "opacity-60")}>
-      <div className="flex items-center gap-6 pt-2.5">
-        <div className="flex-1">{label}</div>
-        {draft === null && (
-          <>
-            <button
-              type="button"
-              onClick={() => setDraft(profile.summary)}
-              className="rounded-sm text-sm leading-[19px] font-semibold text-text-correction underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
-            >
-              Edit
-            </button>
-            <button
-              type="button"
-              disabled={deleting}
-              onClick={() =>
-                startDeleting(async () => {
-                  try {
-                    await deleteVoice()
-                    toast("Your voice profile was deleted.")
-                  } catch {
-                    toast("Couldn't delete. Please try again.")
-                  }
-                })
-              }
-              className="rounded-sm text-sm leading-[19px] text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
-            >
-              Delete
-            </button>
-          </>
-        )}
-      </div>
-      {draft === null ? (
-        <p className="mt-[36px] border-b border-border-strong pb-[35px] font-serif text-[32px] leading-[42px] text-foreground sm:text-[39px] sm:leading-[51px]">
-          “{profile.summary}”
-        </p>
-      ) : (
-        <form
-          onSubmit={(e) => {
-            e.preventDefault()
-            save()
-          }}
-          className="mt-[36px] flex flex-col gap-4 border-b border-border-strong pb-[35px]"
-        >
-          <label>
-            <span className="sr-only">Your voice in one line</span>
-            <textarea
-              autoFocus
-              value={draft}
-              onChange={(e) => {
-                setDraft(e.target.value)
-                grow(e.target)
-              }}
-              onFocus={(e) => {
-                grow(e.target)
-                e.target.setSelectionRange(e.target.value.length, e.target.value.length)
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey) {
-                  e.preventDefault()
-                  save()
-                }
-                if (e.key === "Escape") setDraft(null)
-              }}
-              maxLength={MAX_SUMMARY_LENGTH}
-              disabled={saving}
-              className="field-sizing-content w-full resize-none rounded-[5px] bg-neutral-100 px-2 font-serif text-[32px] leading-[42px] text-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:text-[39px] sm:leading-[51px]"
-            />
-          </label>
-          <div className="flex items-center gap-4">
-            <Button type="submit" size="cta" disabled={saving || !draft.trim()} className="h-10 min-w-24">
-              {saving && <Spinner />}
-              {saving ? "Saving…" : "Save"}
-            </Button>
-            <button
-              type="button"
-              disabled={saving}
-              onClick={() => setDraft(null)}
-              className="rounded-sm px-2 text-sm leading-[19px] text-muted-foreground underline-offset-4 outline-none hover:text-foreground hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
-            >
-              Cancel
-            </button>
-          </div>
-        </form>
-      )}
-      <label className="mt-8 flex cursor-pointer items-center gap-4">
-        <span className="flex min-w-0 flex-1 flex-col gap-[7px]">
-          <span className="text-base leading-[22px] font-semibold text-foreground">Use as “Like me”</span>
-          <span className="text-[15px] leading-[21px] text-muted-foreground">Default tone when correcting texts</span>
-        </span>
-        <Switch
-          size="lg"
-          checked={likeMe}
-          onCheckedChange={(on) => {
-            setLikeMe(on)
-            setLikeMeDefault(on).catch(() => {
-              setLikeMe(!on)
-              toast("Couldn't save. Please try again.")
-            })
-          }}
-        />
-      </label>
-    </aside>
+    <label className="mt-14 flex cursor-pointer items-center gap-4 border-t border-border-strong pt-8">
+      <span className="flex min-w-0 flex-1 flex-col gap-[7px]">
+        <span className="text-base leading-[22px] font-semibold text-foreground">Use as “Like me”</span>
+        <span className="text-[15px] leading-[21px] text-muted-foreground">Default tone when correcting texts</span>
+      </span>
+      <Switch
+        size="lg"
+        checked={likeMe}
+        onCheckedChange={(next) => {
+          setLikeMe(next)
+          setLikeMeDefault(next).catch(() => {
+            setLikeMe(!next)
+            toast("Couldn't save. Please try again.")
+          })
+        }}
+      />
+    </label>
   )
 }

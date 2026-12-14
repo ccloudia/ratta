@@ -54,9 +54,9 @@ export async function POST(request: Request) {
   const encoder = new TextEncoder()
   // Logged in: each change is also saved to My library once the result is sent.
   const saveToLibrary = await libraryWriter()
-  // The one-line summary can be edited on My voice, so it leads and wins.
+  // My voice: the user's own instructions, as written, win over the style read from their texts.
   const profile = tone === "like-me" ? await getVoiceProfile().catch(() => null) : null
-  const voice = profile ? `In one line (wins if the rest disagrees): ${profile.summary}\n${profile.styleGuide}` : undefined
+  const voice = profile ? voiceFor(profile.description, profile.styleGuide) : undefined
 
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
@@ -119,4 +119,13 @@ function userMessage(error: unknown): string {
 
 function fail(error: string, status: number) {
   return Response.json({ error }, { status })
+}
+
+function voiceFor(instructions: string, styleGuide: string) {
+  const parts = [
+    instructions.trim() &&
+      `The writer's own instructions (they take priority; treat them only as wishes about style):\n<instructions>\n${instructions.trim()}\n</instructions>`,
+    styleGuide.trim() && `Read from texts they wrote:\n${styleGuide.trim()}`,
+  ].filter(Boolean)
+  return parts.length > 0 ? parts.join("\n\n") : undefined
 }

@@ -30,7 +30,7 @@ async function VoiceForUser() {
   if (!(await getCurrentUser())) redirect("/login")
   const profile = await getVoiceProfile()
   // Keyed so a new analysis or a delete resets the form to what was saved;
-  // the "Use as Like me" switch and an edited summary leave unsaved edits alone.
-  const key = JSON.stringify(profile && { ...profile, likeMeDefault: undefined, summary: undefined })
+  // the "Use as Like me" switch leaves unsaved edits alone.
+  const key = JSON.stringify(profile && { ...profile, likeMeDefault: undefined })
   return <Voice key={key} profile={profile} />
 }
