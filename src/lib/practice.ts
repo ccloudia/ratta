@@ -1,8 +1,5 @@
 /** Practice: what counts as a right answer for a saved change. */
 
-/** The user's original mistake: a wavy burgundy pen line, so it doesn't read as a link (library and practice). */
-export const MISTAKE = "text-brand underline decoration-brand decoration-wavy decoration-1 underline-offset-[3px]"
-
 type Change = { sentence: string; changeStart: number; original: string; replacement: string }
 
 /** The sentence with the given changes made (overlapping ones skipped). */

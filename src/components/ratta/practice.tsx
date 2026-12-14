@@ -1,44 +1,67 @@
 "use client"
 
+import Image from "next/image"
 import Link from "next/link"
-import { useEffect, useRef, useState, useSyncExternalStore } from "react"
+import { useRouter } from "next/navigation"
+import { useEffect, useRef, useState } from "react"
 
 import { markMastered } from "@/app/learn/practice/actions"
 import { Icon } from "@/components/ratta/icon"
-import { PaperCorrection } from "@/components/ratta/paper-correction"
 import { Button, buttonVariants } from "@/components/ui/button"
-import { Textarea } from "@/components/ui/textarea"
-import { SUGGESTION_CATEGORIES } from "@/lib/correction/types"
 import type { LibraryCard } from "@/lib/library"
-import { isRightAnswer, MISTAKE } from "@/lib/practice"
+import { isRightAnswer } from "@/lib/practice"
 import { cn } from "@/lib/utils"
 
 export type PracticeCard = LibraryCard & { answers: string[]; fixed: { before: string; after: string } }
 
-type Status = "asking" | "right" | "shown"
+/** asking → wrong (try again) or right (moves on by itself) or shown (the answer, then Next). */
+type Status = "asking" | "wrong" | "right" | "shown"
 
-/** Below `sm`: retyping a whole sentence on a phone is slow, so phones ask for the marked words only (user's call, 2026-12-09). */
-const PHONE = "(max-width: 639px)"
+/** How long a right answer stays before the next sentence comes in. */
+const HOLD_MS = 850
+/** The outgoing sentence's fade, before the next one mounts. */
+const LEAVE_MS = 160
 
-function useIsPhone() {
-  return useSyncExternalStore(
-    (onChange) => {
-      const query = window.matchMedia(PHONE)
-      query.addEventListener("change", onChange)
-      return () => query.removeEventListener("change", onChange)
-    },
-    () => window.matchMedia(PHONE).matches,
-    () => false
-  )
+/** The line over the sentence (Figma: "Put “jag” and “gick” in order"). */
+function promptFor(card: PracticeCard) {
+  const words = card.original.trim().split(/\s+/)
+  if (card.category === "word-order" && words.length === 2) return `Put “${words[0]}” and “${words[1]}” in order`
+  if (card.category === "word-order") return `Put “${card.original.trim()}” in order`
+  if (card.category === "spelling") return `Spell “${card.original.trim()}” the right way`
+  return `Fix “${card.original.trim()}”`
+}
+
+/** After a wrong answer: a nudge, not the answer. */
+const HINTS: Record<string, string> = {
+  "word-order": "Where does the verb go in this sentence?",
+  spelling: "Look closely at the letters.",
+  preposition: "Which preposition fits here?",
+  gender: "Is it an en word or an ett word?",
+  agreement: "Which ending matches the word it belongs to?",
+  "verb-form": "Which form of the verb fits here?",
+  "word-choice": "Is there a word that fits better?",
+  idiom: "How would a Swede say this?",
+  punctuation: "Look at the punctuation.",
 }
 
 /**
- * One session: write each sentence the right way, check it against the saved
- * fix, see the result, go on. A right answer on the first try moves the card
- * to Done. A wrong one says "Not quite" and lets the learner try again or see
- * the answer; either way the card comes back next time.
+ * One session (Figma "Practice / 01 Word order": Write, Review, Try again):
+ * each sentence with a gap where the mistake was. Right: the gap turns lime,
+ * a check lands on its corner and the next sentence comes in. Wrong: the gap
+ * turns pale burgundy with an X, a hint shows, and the learner tries again.
+ * A right answer on the first try moves the card to Done; a miss or "Show
+ * answer" brings it back next time.
  */
-export function Practice({ cards: sessionCards }: { cards: PracticeCard[] }) {
+export function Practice({ cards }: { cards: PracticeCard[] }) {
+  // Next.js keeps a page's state when you leave and come back (React Activity),
+  // so a finished session would still show "Bra jobbat!". bfcacheId changes on
+  // each visit by link but not on refresh (saving progress) or Back/Forward:
+  // every Practise click starts a fresh session.
+  const { bfcacheId } = useRouter()
+  return <PracticeSession key={bfcacheId} cards={cards} />
+}
+
+function PracticeSession({ cards: sessionCards }: { cards: PracticeCard[] }) {
   // Saving progress refreshes the login cookie, and Next.js then re-renders the
   // page with the mastered cards gone. Keep the cards the session started with.
   const [cards] = useState(sessionCards)
@@ -47,202 +70,259 @@ export function Practice({ cards: sessionCards }: { cards: PracticeCard[] }) {
   const [status, setStatus] = useState<Status>("asking")
   /** This card was answered wrong once, so it can't move to Done this session. */
   const [missed, setMissed] = useState(false)
-  const [rightCount, setRightCount] = useState(0)
+  const [leaving, setLeaving] = useState(false)
   const [saveError, setSaveError] = useState(false)
-  const field = useRef<HTMLTextAreaElement>(null)
+  const field = useRef<HTMLInputElement>(null)
   const nextButton = useRef<HTMLButtonElement>(null)
-  const phone = useIsPhone()
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  /** Set at once (state lags a render), so a double click or held Enter can't skip a card. */
+  const advancing = useRef(false)
 
-  // Keyboard flow: type → Enter checks → Enter goes on. On touch screens the
-  // first card waits for a tap, so the keyboard doesn't cover the button at once.
+  useEffect(() => () => {
+    if (timer.current) clearTimeout(timer.current)
+  }, [])
+
+  // Keyboard flow: type → Enter checks → right moves on by itself; shown → Enter on Next.
+  // On touch screens the first card waits for a tap, so the keyboard doesn't cover it at once.
   useEffect(() => {
-    if (status !== "asking") nextButton.current?.focus()
-    else if (index > 0 || !window.matchMedia("(pointer: coarse)").matches) field.current?.focus()
+    if (status === "shown") nextButton.current?.focus()
+    else if (status === "asking" && (index > 0 || !window.matchMedia("(pointer: coarse)").matches)) field.current?.focus()
   }, [status, index])
 
   const card = cards[index]
   const total = cards.length
+  const done = !card
 
   function check() {
-    if (!answer.trim()) return
+    if (!answer.trim() || leaving || (status !== "asking" && status !== "wrong")) return
     if (isRightAnswer(answer, card.answers)) {
       setStatus("right")
-      if (missed) return
-      setRightCount((n) => n + 1)
-      markMastered(card.id).catch(() => setSaveError(true))
+      if (!missed) markMastered(card.id).catch(() => setSaveError(true))
+      timer.current = setTimeout(advance, HOLD_MS)
     } else {
+      setStatus("wrong")
       setMissed(true)
+      // A click on Check answer swaps that button for Try again; keep typing possible.
       field.current?.focus()
     }
   }
 
-  function next() {
-    setIndex((i) => i + 1)
+  /** Try again: the field empties and takes focus. */
+  function retry() {
     setAnswer("")
     setStatus("asking")
-    setMissed(false)
+    field.current?.focus()
   }
 
+  function show() {
+    setMissed(true)
+    setStatus("shown")
+  }
+
+  function advance() {
+    if (advancing.current) return
+    advancing.current = true
+    setLeaving(true)
+    timer.current = setTimeout(() => {
+      setIndex((i) => i + 1)
+      setAnswer("")
+      setStatus("asking")
+      setMissed(false)
+      setLeaving(false)
+      advancing.current = false
+    }, LEAVE_MS)
+  }
+
+  const hint = card && (HINTS[card.category] ?? "Look again at the words in the gap.")
+  const locked = status === "right" || status === "shown"
+
   return (
-    <div className="flex w-full max-w-[744px] flex-col gap-6">
-      <div className="flex flex-col gap-2">
+    <div className="flex min-h-dvh flex-1 flex-col bg-surface-paper">
+      {/* The header stays put while sentences change under it. */}
+      <header className="grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-5 px-6 pt-8 sm:grid-cols-[1fr_auto_1fr] sm:px-12">
+        <Link
+          href="/"
+          className="w-fit rounded-md font-heading text-[34px] leading-none font-extrabold tracking-[-0.04em] text-brand outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
+          rätta
+        </Link>
+        <div className="col-span-2 row-start-2 flex items-center gap-5 sm:col-span-1 sm:col-start-2 sm:row-start-1">
+          <div
+            role="progressbar"
+            aria-label="Session progress"
+            aria-valuemin={0}
+            aria-valuemax={total}
+            aria-valuenow={done ? total : index + 1}
+            className="h-[5px] flex-1 overflow-hidden rounded-[5px] bg-progress-track sm:w-[390px] sm:flex-none"
+          >
+            <div
+              className="h-full rounded-[5px] bg-text-correction transition-[width] duration-300 ease-(--ease-standard)"
+              style={{ width: `${total ? ((done ? total : index + 1) / total) * 100 : 0}%` }}
+            />
+          </div>
+          <p className="text-sm leading-[19px] font-semibold whitespace-nowrap text-muted-foreground tabular-nums">
+            {done ? total : index + 1} / {total}
+          </p>
+        </div>
+        {/* Done: nothing to exit; the page's own button goes back. */}
         <Link
           href="/learn"
-          className="flex w-fit items-center gap-2 rounded-sm text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 pointer-coarse:-my-3 pointer-coarse:py-3"
+          className={cn(done && "invisible", "justify-self-end rounded-sm text-[15px] leading-[21px] font-semibold text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 pointer-coarse:-my-3 pointer-coarse:py-3")}
         >
-          <Icon name="arrow-left" />
-          Learn
+          Exit practice
         </Link>
-        <h1 className="text-[32px] leading-tight font-bold tracking-[-0.02em] text-foreground sm:text-[42px]">Today’s practice</h1>
-        <p className="hidden text-base text-muted-foreground sm:block">Practise with sentences you’ve written yourself.</p>
-      </div>
+      </header>
 
-      <section className="flex flex-col gap-6 rounded-[28px] bg-card px-6 py-7 shadow-[0px_6px_24px_0px_rgba(20,20,26,0.06)] sm:px-8">
-        {!card ? (
-          <SessionEnd total={total} right={rightCount} saveError={saveError} />
+      <main className="flex flex-1 flex-col items-center px-6 pt-20 pb-16 text-center sm:pt-[164px]">
+        {done ? (
+          <SessionEnd total={total} saveError={saveError} />
         ) : (
           <>
-            <div className="flex flex-col gap-3">
-              <p className="text-xs font-bold text-brand uppercase">
-                {SUGGESTION_CATEGORIES[card.category as keyof typeof SUGGESTION_CATEGORIES] ?? "Practice"} · {index + 1} of {total}
-              </p>
-              <div
-                role="progressbar"
-                aria-label="Session progress"
-                aria-valuemin={0}
-                aria-valuemax={total}
-                aria-valuenow={index + 1}
-                className="h-[7px] overflow-hidden rounded-md bg-muted"
+            {/* Keyed by card: each sentence rises in; the old one lifts away first. */}
+            <div
+              key={index}
+              className={cn(
+                "flex w-full max-w-[960px] flex-col items-center animate-in fade-in-0 slide-in-from-bottom-2 duration-200 ease-(--ease-standard)",
+                leaving && "-translate-y-2 opacity-0 transition-[opacity,translate] duration-160 ease-(--ease-exit)"
+              )}
+            >
+              <p
+                id="practice-prompt"
+                className={cn(
+                  "text-[18px] leading-[25px] text-muted-foreground transition-opacity duration-200",
+                  status !== "asking" && "opacity-0"
+                )}
               >
-                <div
-                  className="h-full rounded-md bg-progress-fill transition-[width] duration-300 motion-reduce:transition-none"
-                  // Fills as cards are answered, not as they're shown.
-                  style={{ width: `${((index + (status === "asking" ? 0 : 1)) / total) * 100}%` }}
-                />
+                {promptFor(card)}
+              </p>
+
+              <p lang="sv" className="mt-10 font-serif text-[30px] leading-[52px] text-foreground sm:mt-[58px] sm:text-[44px] sm:leading-[66px]">
+                {card.fixed.before}
+                <span className="relative mx-1 inline-block align-bottom">
+                  <input
+                    ref={field}
+                    lang="sv"
+                    aria-label="Your answer"
+                    aria-describedby="practice-prompt"
+                    aria-invalid={status === "wrong" || undefined}
+                    autoComplete="off"
+                    autoCapitalize="off"
+                    spellCheck={false}
+                    value={status === "shown" ? card.replacement : answer}
+                    readOnly={locked || leaving}
+                    onChange={(event) => {
+                      setAnswer(event.target.value)
+                      // Editing clears the error look.
+                      if (status === "wrong") setStatus("asking")
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key !== "Enter") return
+                      event.preventDefault()
+                      if (status === "wrong") retry()
+                      else check()
+                    }}
+                    // Sized to the answer (Figma: 202px for "gick jag" at 42px).
+                    style={{ width: `${Math.max(card.replacement.length, 3) * 0.5 + 0.8}em` }}
+                    className={cn(
+                      "block h-[52px] max-w-[80vw] rounded-lg px-3 text-center font-serif text-[28px] text-foreground outline-none transition-colors duration-200 sm:h-[66px] sm:text-[42px]",
+                      status === "asking" && "bg-neutral-100",
+                      (status === "right" || status === "shown") && "bg-lime-100/70",
+                      status === "wrong" && "bg-burgundy-100 text-text-correction"
+                    )}
+                  />
+                  {/* The pen line under an open gap; gone once it's answered. */}
+                  {status === "asking" && <span aria-hidden className="absolute inset-x-1.5 bottom-0 h-0.5 bg-text-correction" />}
+                  {(status === "right" || status === "wrong") && (
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "absolute -top-3 -right-3 grid size-7 place-items-center rounded-full animate-in fade-in-0 zoom-in-80 slide-in-from-bottom-[6px] ease-(--ease-standard)",
+                        // Mirrors: lime disc with a dark lime tick; burgundy disc with a pale burgundy X.
+                        status === "right" ? "bg-action-primary text-lime-800 duration-240" : "bg-text-correction text-burgundy-50 duration-200"
+                      )}
+                    >
+                      {status === "right" ? (
+                        <Icon name="circle-check" className="size-[22px] stroke-[1.75]" />
+                      ) : (
+                        <Icon name="circle-x" className="size-[22px] stroke-[1.75]" />
+                      )}
+                    </span>
+                  )}
+                </span>
+                {card.fixed.after}
+              </p>
+
+              {/* Hint after a miss; the answer's explanation after "Show answer". */}
+              <div className="mt-10 flex min-h-[52px] max-w-[620px] flex-col gap-2 sm:mt-[69px]">
+                {status === "wrong" && (
+                  <p className="text-[17px] leading-[26px] text-muted-foreground animate-in fade-in-0 duration-200">{hint}</p>
+                )}
+                {status === "shown" && (
+                  <p className="text-[17px] leading-[26px] text-muted-foreground animate-in fade-in-0 duration-200">{card.explanation}</p>
+                )}
               </div>
             </div>
 
-            <div className="flex flex-col gap-[18px] rounded-2xl bg-background px-5 pt-5 pb-6 sm:px-7 sm:pt-[26px] sm:pb-[30px]">
-              <p className="text-[11px] font-bold text-muted-foreground uppercase">Your sentence</p>
-              <p lang="sv" className="text-[22px] leading-[1.3] font-semibold tracking-[-0.01em] text-foreground sm:text-[30px]">
-                {card.sentence.slice(0, card.changeStart)}
-                <span className={MISTAKE}>{card.original}</span>
-                {card.sentence.slice(card.changeStart + card.original.length)}
-              </p>
-              <p className="text-[15px] text-muted-foreground">
-                {phone ? "How should the marked words be written?" : "Rewrite the sentence with the marked words fixed."}
-              </p>
-            </div>
+            {/* Screen readers hear the result where sighted users see it. */}
+            <p role="status" className="sr-only">
+              {status === "right"
+                ? "Correct."
+                : status === "wrong"
+                  ? `Not quite. ${hint}`
+                  : status === "shown"
+                    ? `The answer is ${card.replacement}. ${card.explanation}`
+                    : ""}
+            </p>
 
-            {/* After "Show correct answer" with nothing typed, an empty box would still ask for input. */}
-            <div className={cn("flex flex-col gap-2.5", status === "shown" && !answer.trim() && "hidden")}>
-              <label htmlFor="practice-answer" className="text-sm font-semibold text-foreground">
-                Your answer
-              </label>
-              <Textarea
-                ref={field}
-                id="practice-answer"
-                lang="sv"
-                value={answer}
-                readOnly={status !== "asking"}
-                onChange={(event) => setAnswer(event.target.value)}
-                aria-describedby={missed && status === "asking" ? "practice-miss" : undefined}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" && !event.shiftKey) {
-                    event.preventDefault()
-                    if (status === "asking") check()
-                  }
-                }}
-                placeholder={phone ? "Write the corrected words..." : "Write the sentence here..."}
-                className="min-h-[84px] resize-none rounded-xl border-foreground/15 bg-card p-[18px] text-base placeholder:text-text-tertiary read-only:bg-background md:text-base"
-              />
-            </div>
-
-            {missed && status === "asking" && (
-              <p id="practice-miss" role="status" className="-mt-3 text-sm text-muted-foreground">
-                Not quite. Look at the marked words and try again, or show the answer.
-              </p>
-            )}
-
-            {status !== "asking" && <Result card={card} status={status} retried={missed} />}
-
-            <div className="flex flex-col items-center gap-4">
-              {status === "asking" ? (
-                <>
-                  <Button
-                    size="cta"
-                    onClick={check}
-                    disabled={!answer.trim()}
-                    className="h-[46px] w-full disabled:bg-muted disabled:text-text-tertiary disabled:opacity-100"
-                  >
-                    Check answer
-                  </Button>
-                  <button
-                    type="button"
-                    onClick={() => setStatus("shown")}
-                    className="rounded-sm text-sm font-medium text-muted-foreground underline underline-offset-4 outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 pointer-coarse:-my-3 pointer-coarse:py-3"
-                  >
-                    Show correct answer
-                  </button>
-                </>
-              ) : (
-                <Button ref={nextButton} size="cta" onClick={next} aria-describedby="practice-result" className="h-[46px] w-full">
+            <div
+              className={cn(
+                "mt-[54px] flex flex-col items-center gap-[25px] transition-opacity duration-200",
+                (status === "right" || leaving) && "pointer-events-none opacity-0"
+              )}
+            >
+              {status === "shown" ? (
+                <Button ref={nextButton} size="cta" onClick={advance} className="h-[52px] w-[200px] rounded-lg">
                   {index + 1 < total ? "Next" : "Finish"}
-                  <Icon name="arrow-right" />
                 </Button>
+              ) : status === "wrong" ? (
+                <Button size="cta" onClick={retry} aria-label="Try again" className="size-[52px] rounded-full p-0">
+                  <Icon name="retry" className="stroke-[1.75]" />
+                </Button>
+              ) : (
+                <Button
+                  size="cta"
+                  // Lime from the start (Figma); with nothing typed it does nothing.
+                  onClick={check}
+                  tabIndex={status === "right" ? -1 : undefined}
+                  className="h-[52px] w-[200px] rounded-lg"
+                >
+                  Check answer
+                </Button>
+              )}
+              {status !== "shown" && (
+                <button
+                  type="button"
+                  onClick={show}
+                  tabIndex={status === "right" ? -1 : undefined}
+                  className="rounded-sm text-[15px] leading-[21px] font-semibold text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 pointer-coarse:-my-3 pointer-coarse:py-3"
+                >
+                  Show answer
+                </button>
               )}
             </div>
           </>
         )}
-      </section>
+      </main>
     </div>
   )
 }
 
 /**
- * Right: a lime note. Shown: the right sentence with the change marked, and
- * why, right under the learner's own answer. Focus moves to Next,
- * which points here with aria-describedby, so screen readers read the result
- * with the button.
+ * After the last card (Figma "Learn / Practice complete", 440:939): the
+ * proofreader's tick, "Bra jobbat!" and the way back. Also straight away
+ * when nothing is left to practise.
  */
-function Result({
-  card,
-  status,
-  retried,
-}: {
-  card: PracticeCard
-  status: Exclude<Status, "asking">
-  retried: boolean
-}) {
-  if (status === "right") {
-    return (
-      <div id="practice-result" className="flex flex-col gap-1 rounded-xl bg-accent px-5 py-4 text-accent-foreground">
-        <p className="text-[15px] font-semibold">{retried ? "Correct! This one comes back next time, to make it stick." : "Correct!"}</p>
-        <p className="text-sm">{card.explanation}</p>
-      </div>
-    )
-  }
-
-  return (
-    <div id="practice-result" className="flex flex-col gap-2 rounded-xl bg-background px-5 py-4">
-      <p className="text-[13px] font-semibold text-muted-foreground">The right sentence:</p>
-      <p lang="sv" className="text-lg leading-snug font-semibold text-foreground">
-        {card.fixed.before}
-        <mark className={cn("rounded-[4px] bg-accent py-px text-foreground", card.replacement.length <= 2 ? "px-1.5" : "px-[3px]")}>{card.replacement}</mark>
-        {card.fixed.after}
-      </p>
-      <p className="text-sm text-muted-foreground">{card.explanation}</p>
-      {card.example && (
-        <p lang="sv" className="text-sm text-muted-foreground">
-          {card.example}
-        </p>
-      )}
-    </div>
-  )
-}
-
-/** After the last card, or straight away when nothing is left to practise. */
-function SessionEnd({ total, right, saveError }: { total: number; right: number; saveError: boolean }) {
+function SessionEnd({ total, saveError }: { total: number; saveError: boolean }) {
   // After Finish the Next button is gone; move focus here so keyboard and
   // screen-reader users land on the result. Not on load with nothing to practise.
   const heading = useRef<HTMLHeadingElement>(null)
@@ -251,24 +331,26 @@ function SessionEnd({ total, right, saveError }: { total: number; right: number;
   }, [total])
 
   return (
-    <div className="flex flex-col items-center gap-2 py-4 text-center">
-      <PaperCorrection done className="mb-2 w-[180px]" />
-      <h2 ref={heading} tabIndex={-1} className="text-2xl leading-tight font-bold tracking-[-0.02em] text-foreground outline-none">
-        {total === 0 ? "Nothing to practise" : "Practice done"}
+    <div className="flex flex-col items-center animate-in fade-in-0 slide-in-from-bottom-2 duration-200 ease-(--ease-standard) sm:-mt-[46px]">
+      <Image src="/art/practice-done.png" alt="" aria-hidden width={112} height={119} className="w-[90px] sm:w-[112px]" />
+      <h2
+        ref={heading}
+        tabIndex={-1}
+        className="mt-[34px] font-serif text-[36px] leading-[48px] font-normal tracking-[-0.02em] text-foreground outline-none sm:text-[44px] sm:leading-[60px]"
+      >
+        {total === 0 ? "Nothing to practise" : "Bra jobbat!"}
       </h2>
-      <p className="max-w-[380px] text-[15px] leading-6 text-muted-foreground">
+      <p className="mt-[17px] max-w-[420px] text-[17px] leading-[27px] text-muted-foreground">
         {total === 0
-          ? "You’re all caught up. Correct a new text to add more cards."
-          : right === total
-            ? `You got all ${total} right. They’ve moved to Done.`
-            : right === 0
-              ? `${total === 1 ? "It’ll" : "They’ll"} come back next time. Every try helps.`
-              : `You got ${right} of ${total} right. ${total - right === 1 ? "The other one" : "The others"} will come back next time.`}
+          ? "You’re all caught up. Correct a new text to add more."
+          : total === 1
+            ? "You’ve practised your correction."
+            : `You’ve practised all ${total} corrections.`}
       </p>
       {saveError && (
-        <p className="text-sm text-destructive">Some answers couldn’t be saved. Those cards will come back next time.</p>
+        <p className="mt-2 text-sm text-destructive">Some answers couldn’t be saved. Those cards will come back next time.</p>
       )}
-      <Link href="/learn" className={cn(buttonVariants({ size: "cta" }), "mt-4")}>
+      <Link href="/learn" className={cn(buttonVariants({ size: "cta" }), "mt-[61px] h-[52px] w-[200px] rounded-lg")}>
         Back to Learn
       </Link>
     </div>

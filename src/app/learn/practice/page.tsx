@@ -3,7 +3,6 @@ import { Suspense } from "react"
 import { redirect } from "next/navigation"
 
 import { Practice } from "@/components/ratta/practice"
-import { SiteHeader } from "@/components/ratta/site-header"
 import { getLibrary } from "@/lib/library"
 import { answersFor, fixedAround } from "@/lib/practice"
 import { cn } from "@/lib/utils"
@@ -15,17 +14,12 @@ export const metadata: Metadata = {
 /** Cards per session (user's call, 2026-12-09): short sessions, oldest cards first. */
 const SESSION_SIZE = 10
 
-/** Today's practice (Figma "Logged in – Learn / Practice"). No background art: one task, nothing behind it. */
+/** Today's practice (Figma "Practice / 01 Word order"): its own header with the progress, one sentence at a time. */
 export default function PracticePage() {
   return (
-    <div className="relative isolate flex min-h-dvh flex-1 flex-col">
-      <SiteHeader current="learn" />
-      <main className="relative z-10 flex flex-1 justify-center px-6 pt-10 pb-16 sm:px-12">
-        <Suspense fallback={<PracticeSkeleton />}>
-          <PracticeSession />
-        </Suspense>
-      </main>
-    </div>
+    <Suspense fallback={<PracticeSkeleton />}>
+      <PracticeSession />
+    </Suspense>
   )
 }
 
@@ -42,27 +36,18 @@ async function PracticeSession() {
   return <Practice cards={session} />
 }
 
-/** While the session loads: the same layout with grey lines, so nothing jumps when the card arrives. */
+/** While the session loads: the same header and a grey sentence, so nothing jumps when it arrives. */
 function PracticeSkeleton() {
   const line = "rounded-full bg-foreground/7 motion-safe:animate-pulse"
   return (
-    <div aria-busy className="flex w-full max-w-[744px] flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <div className={cn(line, "h-4 w-24")} />
-        <h1 className="text-[32px] leading-tight font-bold tracking-[-0.02em] text-foreground sm:text-[42px]">Today’s practice</h1>
-        <div className={cn(line, "hidden h-4 w-80 sm:block")} />
-      </div>
-      <div className="flex flex-col gap-6 rounded-[28px] bg-card px-6 py-7 shadow-[0px_6px_24px_0px_rgba(20,20,26,0.06)] sm:px-8">
-        <div className="flex flex-col gap-3">
-          <div className={cn(line, "h-3 w-32")} />
-          <div className={cn(line, "h-[7px] w-full")} />
-        </div>
-        <div className="flex h-[180px] flex-col gap-4 rounded-2xl bg-background px-5 pt-5 sm:px-7 sm:pt-[26px]">
-          <div className={cn(line, "h-3 w-24")} />
-          <div className={cn(line, "h-7 w-[85%]")} />
-          <div className={cn(line, "h-7 w-[50%]")} />
-        </div>
-        <div className={cn(line, "h-[84px] w-full rounded-xl")} />
+    <div aria-busy className="flex min-h-dvh flex-1 flex-col bg-surface-paper">
+      <header className="grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-5 px-6 pt-8 sm:grid-cols-[1fr_auto_1fr] sm:px-12">
+        <span className="font-heading text-[34px] leading-none font-extrabold tracking-[-0.04em] text-brand">rätta</span>
+        <div className={cn(line, "col-span-2 row-start-2 h-[5px] sm:col-span-1 sm:col-start-2 sm:row-start-1 sm:w-[430px]")} />
+      </header>
+      <div className="flex flex-col items-center gap-[58px] px-6 pt-20 sm:pt-[164px]">
+        <div className={cn(line, "h-4 w-56")} />
+        <div className={cn(line, "h-10 w-[min(520px,80vw)]")} />
       </div>
     </div>
   )
