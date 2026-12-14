@@ -29,7 +29,9 @@ const TYPE = {
 } as const
 const BOX = {
   write: "h-[163px] min-h-[150px]",
-  page: "h-[260px] min-h-[200px]",
+  // As tall as its text, like the corrected text it replaces, so nothing below moves (2026-12-14).
+  // Height is set from the text in the layout effect below (CSS field-sizing isn't in every browser).
+  page: "min-h-0 lg:min-h-[260px]",
 } as const
 /** Caret height for 18px type; it scales with the font size. */
 const CARET_HEIGHT = 20
@@ -107,6 +109,31 @@ export function TextEditor({
     // Mount only: later caret moves are the user's.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  // "page" grows with its text: as tall as the corrected text it replaces, so nothing below moves.
+  useLayoutEffect(() => {
+    const textarea = textareaRef.current
+    if (variant !== "page" || !textarea) return
+    const fit = () => {
+      // Collapsing to measure can shorten the page for a moment and pull the
+      // scroll up while typing near the bottom: put it back.
+      const { scrollY } = window
+      textarea.style.height = "0px"
+      textarea.style.height = `${textarea.scrollHeight}px`
+      if (window.scrollY !== scrollY) window.scrollTo({ top: scrollY })
+    }
+    fit()
+    // Re-fit when the width changes (the text rewraps).
+    let width = textarea.clientWidth
+    const observer = new ResizeObserver(() => {
+      if (textarea.clientWidth !== width) {
+        width = textarea.clientWidth
+        fit()
+      }
+    })
+    observer.observe(textarea)
+    return () => observer.disconnect()
+  }, [variant, value])
 
   // Re-measure after every render that could move the caret.
   useLayoutEffect(measure, [measure, value, caretIndex])
@@ -191,9 +218,9 @@ export function TextEditor({
         lang="sv"
         className={cn(
           TEXT,
-          // ui/textarea minus its field chrome: no border, ring, padding or auto-grow.
-          BOX[variant],
-          "block field-sizing-fixed w-full resize-none rounded-none border-0 bg-transparent p-0 text-foreground caret-transparent shadow-none focus-visible:ring-0 disabled:cursor-text disabled:bg-transparent disabled:opacity-60 dark:bg-transparent dark:disabled:bg-transparent"
+          // ui/textarea minus its field chrome: no border, ring or padding; only the page variant grows.
+          "block field-sizing-fixed w-full resize-none rounded-none border-0 bg-transparent p-0 text-foreground caret-transparent shadow-none focus-visible:ring-0 disabled:cursor-text disabled:bg-transparent disabled:opacity-60 dark:bg-transparent dark:disabled:bg-transparent",
+          BOX[variant]
         )}
       />
     </div>

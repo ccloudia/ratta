@@ -68,6 +68,9 @@ export function ResultsCard({
   const editText = editing?.text ?? appliedText
   /** Nothing to correct until the text differs from what's already corrected. */
   const unchanged = editText.trim() === appliedText.trim()
+  /** Whether the last finished result had corrections: keeps the toggle's row while re-checking. */
+  const [toggleRow, setToggleRow] = useState(false)
+  if (done && toggleRow !== hasChanges) setToggleRow(hasChanges)
 
   /** Correct text again from the editor: checking happens in place, then the result. */
   function correctEdited() {
@@ -109,8 +112,14 @@ export function ResultsCard({
       )}
 
       <div className="flex flex-col gap-10 lg:flex-row lg:items-stretch">
-        <section aria-label="Your text" className="flex min-w-0 flex-col gap-5 lg:w-[618px] lg:shrink-0">
-          {hasChanges && done && !isEditing && <ViewToggle value={mode} onChange={setMode} />}
+        <section aria-label="Your text" className="group/text flex min-w-0 flex-col gap-5 lg:w-[618px] lg:shrink-0">
+          {/* Appears with a result that has corrections, pushing the text down once;
+              hidden, not removed, while editing and re-checking, so nothing moves then. */}
+          {toggleRow && (
+            <div className={hasChanges && done && !isEditing ? undefined : "invisible"}>
+              <ViewToggle value={mode} onChange={setMode} />
+            </div>
+          )}
           {/* "ratta-text": the editor widens into this on Correct text (src/lib/motion.ts). */}
           <div className="lg:min-h-[260px] lg:[view-transition-name:ratta-text]">
             {isEditing ? (
@@ -167,47 +176,47 @@ export function ResultsCard({
           </div>
           <Separator className="bg-border-strong" />
 
-          {streaming || isEditing ? (
-            // Editing and checking (Figma "Edit in place", "Checking"): just the main action.
-            <div className="flex items-center justify-end">
-              <Button
-                size="cta"
-                onClick={correctEdited}
-                disabled={!streaming && (!editText.trim() || unchanged)}
-                aria-disabled={streaming || undefined}
-                className={streaming ? "pointer-events-none" : undefined}
-              >
-                {streaming ? (
-                  <>
-                    Checking
-                    <InkDots />
-                  </>
-                ) : (
-                  "Correct text"
-                )}
-              </Button>
-            </div>
-          ) : (
+          {/* Same bar in every state (user's call, 2026-12-14): Correct text never moves. */}
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
             <div className="flex items-center gap-5">
-              {/* Nothing to re-tone when the text isn't Swedish. */}
+              {/* Nothing to re-tone when the text isn't Swedish; a new tone would drop an edit in progress. */}
               {!notSwedish && (
                 <TonePicker
                   value={tone}
                   onChange={onToneChange}
-                  disabled={loading}
+                  disabled={loading || isEditing}
                   isLoggedIn={isLoggedIn}
                   className="border-transparent bg-transparent pl-0 hover:bg-transparent dark:bg-transparent dark:hover:bg-transparent"
                 />
               )}
             </div>
-            {done && (
-              <div className="flex items-center gap-5">
-                {!notSwedish && <CopyButton text={appliedText} />}
+            {/* Phones: its own line under Tone, at the right, in every state. */}
+            <div className="flex items-center gap-5 max-sm:w-full max-sm:justify-end">
+            {/* Quiet: fades in on hover or focus of the text column (always on touch
+                screens), in space the bar already has, so nothing moves. */}
+            {done && !notSwedish && (
+              <div className={isEditing ? "invisible" : undefined}>
+                <CopyButton text={appliedText} />
               </div>
             )}
+            <Button
+              size="cta"
+              onClick={correctEdited}
+              disabled={!streaming && (!isEditing || !editText.trim() || unchanged)}
+              aria-disabled={streaming || undefined}
+              className={streaming ? "pointer-events-none" : undefined}
+            >
+              {streaming ? (
+                <>
+                  Checking
+                  <InkDots />
+                </>
+              ) : (
+                "Correct text"
+              )}
+            </Button>
+            </div>
           </div>
-          )}
 
           {/* No corrections to save when nothing changed, so no note then either. */}
           {!notSwedish && done && hasChanges && !isEditing && <ProfileNudge />}

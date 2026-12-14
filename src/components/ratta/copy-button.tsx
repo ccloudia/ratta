@@ -11,9 +11,11 @@ import { cn } from "@/lib/utils"
 const COPIED_MS = 2000
 
 /**
- * Copies the corrected text: the last step of the whole flow, so it's the
- * primary button (Figma "Copy text"). After copying it says "Copied" with a
- * check for two seconds; a failure still shows a toast.
+ * Copies the corrected text. A quiet text link beside Correct text, shown
+ * on hover or focus of the text column (group/text), always on touch
+ * screens and while it says "Copied" (user's call, 2026-12-14).
+ * After copying it says "Copied" with a check for two seconds; a failure
+ * still shows a toast.
  */
 export function CopyButton({ text }: { text: string }) {
   const [copied, setCopied] = useState(false)
@@ -36,14 +38,25 @@ export function CopyButton({ text }: { text: string }) {
 
   return (
     // Both labels share one grid cell, so the button keeps its width; they
-    // cross-fade, and the lime stays.
-    <Button size="cta" onClick={copy} className="px-5">
+    // cross-fade.
+    <Button
+      variant="ghost"
+      onClick={copy}
+      className={cn(
+        "h-auto rounded-none p-0 text-[13px] text-muted-foreground opacity-0 transition-opacity duration-(--motion-fast) hover:bg-transparent hover:text-foreground focus-visible:opacity-100 group-hover/text:opacity-100 group-focus-within/text:opacity-100 pointer-coarse:py-2.5 pointer-coarse:opacity-100 dark:hover:bg-transparent",
+        copied && "opacity-100"
+      )}
+    >
       <span className="grid">
         <span
           aria-hidden={copied}
-          className={cn("col-start-1 row-start-1 transition-opacity duration-(--motion-fast)", copied && "opacity-0")}
+          className={cn(
+            "col-start-1 row-start-1 inline-flex items-center justify-center gap-1.5 transition-opacity duration-(--motion-fast)",
+            copied && "opacity-0"
+          )}
         >
-          Copy text
+          <Icon name="copy" />
+          Copy
         </span>
         <span
           aria-hidden={!copied}
@@ -52,7 +65,7 @@ export function CopyButton({ text }: { text: string }) {
             !copied && "opacity-0"
           )}
         >
-          <Icon name="check-16" />
+          <Icon name="check" />
           Copied
         </span>
       </span>
