@@ -234,7 +234,7 @@ export function ResultsCard({
                   ? "Corrections"
                   : hasChanges
                     ? `${changes} ${changes === 1 ? "correction" : "corrections"}`
-                    : "No changes needed!"}
+                    : "No changes needed"}
               </h2>
               {done && !isEditing && !hasChanges ? (
                 <p role="status" className="mt-2 text-base leading-6 text-muted-foreground">
