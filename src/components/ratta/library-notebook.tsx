@@ -81,8 +81,7 @@ export function LibraryNotebook({ sentences }: { sentences: LibrarySentence[] })
         // Desktop: stays in view beside a long list.
         className="flex scroll-mt-6 flex-col gap-[23px] lg:sticky lg:top-8 lg:-mt-1 lg:w-[374px] lg:shrink-0 lg:self-start"
       >
-        <h2 id="library-notes-heading" className="grid grid-cols-[40px_1fr] font-serif text-[28px] leading-[38px] font-normal text-foreground">
-          <span className="pt-2 text-base leading-6 text-text-correction">{number(index)}</span>
+        <h2 id="library-notes-heading" className="font-serif text-[28px] leading-[38px] font-normal text-foreground">
           {sentence.corrections.length} {sentence.corrections.length === 1 ? "correction" : "corrections"}
         </h2>
         {/* Keyed by sentence: another sentence's notes fade in. */}
@@ -98,7 +97,7 @@ export function LibraryNotebook({ sentences }: { sentences: LibrarySentence[] })
   )
 }
 
-/** The sentence as written, its mistakes underlined in burgundy. */
+/** The sentence as written, its mistakes dotted in burgundy, as in Correct's "As written". */
 function Marked({ sentence: { text, corrections } }: { sentence: LibrarySentence }) {
   const parts: React.ReactNode[] = []
   let at = 0
@@ -108,7 +107,7 @@ function Marked({ sentence: { text, corrections } }: { sentence: LibrarySentence
     if (correction.start < at || text.slice(correction.start, end) !== correction.original) continue
     parts.push(text.slice(at, correction.start))
     parts.push(
-      <span key={correction.id} className="text-text-correction underline decoration-1 underline-offset-[0.18em]">
+      <span key={correction.id} className="underline decoration-text-correction decoration-dotted underline-offset-[0.2em]">
         {correction.original}
       </span>
     )
