@@ -5,6 +5,8 @@ import {
   CheckIcon,
   ChevronDownIcon,
   CopyIcon,
+  EyeIcon,
+  EyeOffIcon,
   InfoIcon,
   LockIcon,
   SlidersHorizontalIcon,
@@ -36,6 +38,9 @@ const ICONS = {
   "arrow-right": { icon: ArrowRightIcon, size: 16, sizeClass: "size-4" },
   check: { icon: CheckIcon, size: 14, sizeClass: "size-3.5" },
   "check-16": { icon: CheckIcon, size: 16, sizeClass: "size-4" },
+  /* Figma "Authentication / Password": show / hide password, 24px. */
+  eye: { icon: EyeIcon, size: 24, sizeClass: "size-6" },
+  "eye-off": { icon: EyeOffIcon, size: 24, sizeClass: "size-6" },
   info: { icon: InfoIcon, size: 14, sizeClass: "size-3.5" },
   user: { icon: UserIcon, size: 18, sizeClass: "size-[18px]" },
   upload: { icon: UploadIcon, size: 22, sizeClass: "size-[22px]" },

@@ -3,6 +3,7 @@
 import { useActionState, useState, type ReactNode } from "react"
 import { useSearchParams } from "next/navigation"
 
+import { Icon } from "@/components/ratta/icon"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -15,14 +16,9 @@ type Mode = "login" | "signup" | "reset"
 
 const COPY: Record<Mode, { title: ReactNode; intro?: string; submit: string; pending: string; switchPrompt: string; switchLabel: string }> = {
   login: {
-    // Figma "Log in / Welcome back": the headline alone, no intro line.
-    title: (
-      <>
-        Keep your
-        <br />
-        Swedish growing.
-      </>
-    ),
+    // Figma "Log in / Welcome back" (414:923).
+    title: "Welcome back.",
+    intro: "Pick up where you left off.",
     submit: "Log in",
     pending: "Logging in…",
     switchPrompt: "New to Rätta?",
@@ -46,14 +42,21 @@ const COPY: Record<Mode, { title: ReactNode; intro?: string; submit: string; pen
   },
 }
 
-/** Figma "Log in": a field is its placeholder over one rule, no box. */
+/*
+ * Figma "Log in / Welcome back" (414:923) and "Authentication / Password"
+ * (457:1199): a field is a 15px label over its text and one rule, no box
+ * (label 0, text area 26–74, rule at 75).
+ */
+const LABEL = "text-[15px] leading-[18px] font-normal text-foreground"
 const FIELD =
-  "h-[54px] rounded-none border-0 border-b border-neutral-500 bg-transparent px-0 pt-0 pb-4 text-[17px] text-foreground shadow-none placeholder:text-muted-foreground focus-visible:border-foreground focus-visible:shadow-[inset_0_-1px_0_var(--foreground)] focus-visible:ring-0 aria-invalid:border-destructive aria-invalid:ring-0 md:text-[17px] dark:bg-transparent"
+  "mt-2 h-[50px] rounded-none border-0 border-b border-neutral-500 bg-transparent px-0 py-0 text-[18px] text-foreground shadow-none focus-visible:border-foreground focus-visible:shadow-[inset_0_-1px_0_var(--foreground)] focus-visible:ring-0 aria-invalid:border-destructive aria-invalid:ring-0 md:text-[18px] dark:bg-transparent"
 /** The Lora headline over the form. */
-const TITLE = "font-serif text-[40px] leading-[46px] font-medium tracking-[-0.03em] text-foreground sm:text-[54px] sm:leading-[60px]"
-/** "Show" / "Hide" at the end of a password field. */
+const TITLE = "font-serif text-[40px] leading-[46px] font-normal tracking-[-0.03em] text-foreground sm:text-[54px] sm:leading-[60px]"
+/** The line under the headline. */
+const INTRO = "text-[17px] leading-[21px] text-muted-foreground"
+/** The eye at the end of a password field: 44px target, burgundy 24px icon. */
 const SHOW =
-  "absolute top-2 right-0 rounded-sm text-sm font-semibold text-foreground underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+  "absolute right-0 bottom-[3px] grid size-11 place-items-center rounded-sm text-text-correction outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
 
 /**
  * One form for logging in, signing up and resetting, switched in place. Each mode
@@ -101,18 +104,17 @@ export function AuthForm() {
   const error = state?.error ?? linkError
 
   return (
-    <div className="flex flex-col gap-[34px]">
-      <div className="flex flex-col gap-3">
+    <div className="flex flex-col">
+      <div className="flex flex-col gap-[17px]">
         <h1 className={TITLE}>{copy.title}</h1>
-        {copy.intro && <p className="text-[15px] leading-6 text-muted-foreground">{copy.intro}</p>}
+        {copy.intro && <p className={INTRO}>{copy.intro}</p>}
       </div>
 
       {/* key: switching modes starts a fresh form, so the browser's
           password manager sees "new password" vs "current password". */}
-      <form key={mode} action={{ login: loginAction, signup: signupAction, reset: resetAction }[mode]} className="mt-[22px] flex flex-col gap-9" noValidate>
+      <form key={mode} action={{ login: loginAction, signup: signupAction, reset: resetAction }[mode]} className="mt-[54px] flex flex-col gap-[30px]" noValidate>
         <div className="flex flex-col">
-          {/* The placeholder is the visible label (Figma); screen readers get this one. */}
-          <Label htmlFor="email" className="sr-only">
+          <Label htmlFor="email" className={LABEL}>
             Email address
           </Label>
           <Input
@@ -122,7 +124,6 @@ export function AuthForm() {
             autoComplete="email"
             inputMode="email"
             required
-            placeholder="Email address"
             defaultValue={state?.email}
             autoFocus
             aria-invalid={emailInvalid || undefined}
@@ -131,10 +132,22 @@ export function AuthForm() {
         </div>
 
         {/* Reset only needs the email. */}
-        <div className={mode === "reset" ? "hidden" : "flex flex-col gap-5"}>
-          <Label htmlFor="password" className="sr-only">
-            Password
-          </Label>
+        <div className={mode === "reset" ? "hidden" : "flex flex-col"}>
+          {/* "Forgot password?" sits on the label's row (Figma). */}
+          <div className="flex items-baseline justify-between gap-4">
+            <Label htmlFor="password" className={LABEL}>
+              Password
+            </Label>
+            {mode === "login" && (
+              <button
+                type="button"
+                onClick={() => setMode("reset")}
+                className="rounded-sm text-sm leading-[18px] text-text-correction underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                Forgot password?
+              </button>
+            )}
+          </div>
           <div className="relative">
             <Input
               id="password"
@@ -142,7 +155,6 @@ export function AuthForm() {
               type={showPassword ? "text" : "password"}
               autoComplete={mode === "login" ? "current-password" : "new-password"}
               required
-              placeholder="Password"
               minLength={mode === "signup" ? MIN_PASSWORD_LENGTH : undefined}
               aria-invalid={passwordInvalid || undefined}
               aria-describedby={mode === "signup" ? "password-hint" : undefined}
@@ -154,22 +166,13 @@ export function AuthForm() {
               aria-label={showPassword ? "Hide password" : "Show password"}
               className={SHOW}
             >
-              {showPassword ? "Hide" : "Show"}
+              <Icon name={showPassword ? "eye-off" : "eye"} />
             </button>
           </div>
           {mode === "signup" && (
-            <p id="password-hint" className="-mt-3 text-[13px] text-muted-foreground">
+            <p id="password-hint" className="mt-2 text-[13px] text-muted-foreground">
               At least {MIN_PASSWORD_LENGTH} characters.
             </p>
-          )}
-          {mode === "login" && (
-            <button
-              type="button"
-              onClick={() => setMode("reset")}
-              className="w-fit self-end rounded-sm text-sm text-text-correction underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
-            >
-              Forgot password?
-            </button>
           )}
         </div>
 
@@ -179,13 +182,13 @@ export function AuthForm() {
           </Alert>
         )}
 
-        <Button type="submit" size="cta" className="mt-1 h-[50px] w-full" disabled={pending}>
+        <Button type="submit" size="cta" className="mt-5 h-[52px] w-full text-base" disabled={pending}>
           {pending && <Spinner aria-hidden />}
           {pending ? copy.pending : copy.submit}
         </Button>
       </form>
 
-      <p className="text-center text-[15px] text-muted-foreground">
+      <p className="mt-[30px] text-center text-[15px] leading-[18px] text-muted-foreground">
         {copy.switchPrompt}{" "}
         <button
           type="button"
@@ -208,15 +211,15 @@ export function NewPasswordForm() {
   const [state, action, pending] = useActionState(setNewPassword, undefined)
 
   return (
-    <div className="flex flex-col gap-[34px]">
-      <div className="flex flex-col gap-3">
+    <div className="flex flex-col">
+      <div className="flex flex-col gap-[17px]">
         <h1 className={TITLE}>Choose a new password</h1>
-        <p className="text-[15px] leading-6 text-muted-foreground">You’ll use it to log in from now on.</p>
+        <p className={INTRO}>You’ll use it to log in from now on.</p>
       </div>
 
-      <form action={action} className="mt-[22px] flex flex-col gap-9" noValidate>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="password" className="sr-only">
+      <form action={action} className="mt-[54px] flex flex-col gap-[30px]" noValidate>
+        <div className="flex flex-col">
+          <Label htmlFor="password" className={LABEL}>
             New password
           </Label>
           <div className="relative">
@@ -226,7 +229,6 @@ export function NewPasswordForm() {
               type={showPassword ? "text" : "password"}
               autoComplete="new-password"
               required
-              placeholder="New password"
               minLength={MIN_PASSWORD_LENGTH}
               autoFocus
               aria-invalid={state?.field === "password" || undefined}
@@ -239,10 +241,10 @@ export function NewPasswordForm() {
               aria-label={showPassword ? "Hide password" : "Show password"}
               className={SHOW}
             >
-              {showPassword ? "Hide" : "Show"}
+              <Icon name={showPassword ? "eye-off" : "eye"} />
             </button>
           </div>
-          <p id="password-hint" className="text-[13px] text-muted-foreground">
+          <p id="password-hint" className="mt-2 text-[13px] text-muted-foreground">
             At least {MIN_PASSWORD_LENGTH} characters.
           </p>
         </div>
@@ -253,7 +255,7 @@ export function NewPasswordForm() {
           </Alert>
         )}
 
-        <Button type="submit" size="cta" className="h-[50px] w-full" disabled={pending}>
+        <Button type="submit" size="cta" className="mt-5 h-[52px] w-full text-base" disabled={pending}>
           {pending && <Spinner aria-hidden />}
           {pending ? "Saving…" : "Save password"}
         </Button>
