@@ -54,7 +54,9 @@ export async function POST(request: Request) {
   const encoder = new TextEncoder()
   // Logged in: each change is also saved to My library once the result is sent.
   const saveToLibrary = await libraryWriter()
-  const voice = tone === "like-me" ? (await getVoiceProfile().catch(() => null))?.styleGuide : undefined
+  // The one-line summary can be edited on My voice, so it leads and wins.
+  const profile = tone === "like-me" ? await getVoiceProfile().catch(() => null) : null
+  const voice = profile ? `In one line (wins if the rest disagrees): ${profile.summary}\n${profile.styleGuide}` : undefined
 
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {

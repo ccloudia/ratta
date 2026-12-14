@@ -109,7 +109,7 @@ type ModelOutput = {
 
 function toneInstruction(tone: Tone, voice?: string) {
   if (tone !== "like-me" || !voice) return TONE_INSTRUCTIONS[tone]
-  return `Besides errors, adjust the wording to match the writer's own style, described here from texts they wrote:\n${voice}`
+  return `Besides errors, adjust the wording to match the writer's own style, described here:\n${voice}`
 }
 
 /** A failure with a message that is safe to show to the user. */
