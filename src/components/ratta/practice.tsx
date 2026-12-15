@@ -146,7 +146,8 @@ function PracticeSession({ cards: sessionCards }: { cards: PracticeCard[] }) {
         >
           rätta
         </Link>
-        <div className="col-span-2 row-start-2 flex items-center gap-5 sm:col-span-1 sm:col-start-2 sm:row-start-1">
+        {/* Done: no progress to show (user's call, 2026-12-15); the space stays so nothing shifts. */}
+        <div className={cn(done && "invisible", "col-span-2 row-start-2 flex items-center gap-5 sm:col-span-1 sm:col-start-2 sm:row-start-1")}>
           <div
             role="progressbar"
             aria-label="Session progress"
@@ -160,7 +161,7 @@ function PracticeSession({ cards: sessionCards }: { cards: PracticeCard[] }) {
               style={{ width: `${total ? ((done ? total : index + 1) / total) * 100 : 0}%` }}
             />
           </div>
-          <p className={cn(done && "invisible", "text-sm leading-[19px] font-semibold whitespace-nowrap text-muted-foreground tabular-nums")}>
+          <p className="text-sm leading-[19px] font-semibold whitespace-nowrap text-muted-foreground tabular-nums">
             {done ? total : index + 1} / {total}
           </p>
         </div>

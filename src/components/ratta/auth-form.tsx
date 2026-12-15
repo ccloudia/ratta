@@ -253,7 +253,7 @@ export function NewPasswordForm() {
           {state.notice}
         </p>
         <Link href="/" className={buttonVariants({ size: "cta", className: `mt-10 ${SUBMIT}` })}>
-          Log in
+          Start writing
         </Link>
       </div>
     )
