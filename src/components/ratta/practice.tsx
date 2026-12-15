@@ -70,6 +70,8 @@ function PracticeSession({ cards: sessionCards }: { cards: PracticeCard[] }) {
   const [status, setStatus] = useState<Status>("asking")
   /** This card was answered wrong once, so it can't move to Done this session. */
   const [missed, setMissed] = useState(false)
+  /** Check answer was pressed with nothing typed. */
+  const [empty, setEmpty] = useState(false)
   const [leaving, setLeaving] = useState(false)
   const [saveError, setSaveError] = useState(false)
   const field = useRef<HTMLInputElement>(null)
@@ -94,7 +96,12 @@ function PracticeSession({ cards: sessionCards }: { cards: PracticeCard[] }) {
   const done = !card
 
   function check() {
-    if (!answer.trim() || leaving || (status !== "asking" && status !== "wrong")) return
+    if (leaving || (status !== "asking" && status !== "wrong")) return
+    if (!answer.trim()) {
+      setEmpty(true)
+      field.current?.focus()
+      return
+    }
     if (isRightAnswer(answer, card.answers)) {
       setStatus("right")
       if (!missed) markMastered(card.id).catch(() => setSaveError(true))
@@ -115,6 +122,7 @@ function PracticeSession({ cards: sessionCards }: { cards: PracticeCard[] }) {
   }
 
   function show() {
+    setEmpty(false)
     setMissed(true)
     setStatus("shown")
   }
@@ -191,7 +199,7 @@ function PracticeSession({ cards: sessionCards }: { cards: PracticeCard[] }) {
                 id="practice-prompt"
                 className={cn(
                   "text-[18px] leading-[25px] text-muted-foreground transition-opacity duration-200",
-                  status !== "asking" && "opacity-0"
+                  locked && "opacity-0"
                 )}
               >
                 {promptFor(card)}
@@ -213,6 +221,7 @@ function PracticeSession({ cards: sessionCards }: { cards: PracticeCard[] }) {
                     readOnly={locked || leaving}
                     onChange={(event) => {
                       setAnswer(event.target.value)
+                      setEmpty(false)
                       // Editing clears the error look.
                       if (status === "wrong") setStatus("asking")
                     }}
@@ -255,6 +264,9 @@ function PracticeSession({ cards: sessionCards }: { cards: PracticeCard[] }) {
 
               {/* Hint after a miss; the answer's explanation after "Show answer". */}
               <div className="mt-10 flex min-h-[52px] max-w-[620px] flex-col gap-2 sm:mt-[69px]">
+                {empty && (
+                  <p className="text-[17px] leading-[26px] text-muted-foreground animate-in fade-in-0 duration-200">Type your answer first.</p>
+                )}
                 {status === "wrong" && (
                   <p className="text-[17px] leading-[26px] text-muted-foreground animate-in fade-in-0 duration-200">{hint}</p>
                 )}
@@ -266,7 +278,9 @@ function PracticeSession({ cards: sessionCards }: { cards: PracticeCard[] }) {
 
             {/* Screen readers hear the result where sighted users see it. */}
             <p role="status" className="sr-only">
-              {status === "right"
+              {empty
+                ? "Type your answer first."
+                : status === "right"
                 ? "Correct."
                 : status === "wrong"
                   ? `Not quite. ${hint}`
@@ -292,7 +306,7 @@ function PracticeSession({ cards: sessionCards }: { cards: PracticeCard[] }) {
               ) : (
                 <Button
                   size="cta"
-                  // Lime from the start (Figma); with nothing typed it does nothing.
+                  // Lime from the start (Figma); with nothing typed it asks for an answer.
                   onClick={check}
                   tabIndex={status === "right" ? -1 : undefined}
                   className="h-[52px] w-[200px] rounded-lg"
