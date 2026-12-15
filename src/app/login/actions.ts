@@ -154,7 +154,7 @@ export async function setNewPassword(_prev: AuthFormState, formData: FormData): 
   if (error) return friendlyError(error.code, error.message)
 
   // Figma "Password updated" (460:997); the reset link already logged them in, so they stay in.
-  return { notice: "You can now log in with your new password." }
+  return { notice: "Your new password is saved, and you’re logged in." }
 }
 
 export async function logOut() {
