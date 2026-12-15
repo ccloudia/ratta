@@ -24,30 +24,28 @@ type Profile = {
 
 /** Lora section heading, as on Learn. */
 const HEADING = "font-serif text-[28px] leading-[38px] font-normal text-foreground"
-const SUB = "text-[15px] leading-[21px] text-muted-foreground"
+// Between 1024 and 1136px one of the two wraps: both take two lines, so the boxes stay level.
+const SUB = "text-[15px] leading-[21px] text-muted-foreground lg:max-[1136px]:min-h-[42px]"
 
-/** Firefox has no field-sizing yet: grow the instructions field by hand there. */
-function grow(field: HTMLTextAreaElement | null) {
-  if (!field || CSS.supports("field-sizing", "content")) return
-  field.style.height = "auto"
-  field.style.height = `${field.scrollHeight}px`
-}
+/** Two equal columns on desktop, stacked below 1024px (user's call, 2026-12-15). */
+const COLUMNS = "grid gap-x-14 lg:grid-cols-2"
+/** Samples shown before "Show all". */
+const SHOWN_TEXTS = 3
 
 function words(text: string) {
   return text.split(/\s+/).filter(Boolean).length
 }
 
 /**
- * My voice (Figma "Personalize / My voice", 494:957, left column): writing
- * samples and instructions, saved as they are; no generated profile to show
- * (user's call, 2026-12-14). No cards: rules and type do the separating.
+ * My voice: instructions and writing samples side by side, instructions first
+ * because they're quicker to give (user's call, 2026-12-15; Figma 494:957 has
+ * one column). Saved as they are; no generated profile to show.
  */
 export function Voice({ profile }: { profile: Profile | null }) {
   const [texts, setTexts] = useState<VoiceText[]>(profile?.texts ?? [])
   const [description, setDescription] = useState(profile?.description ?? "")
   const [saving, startSaving] = useTransition()
-  const instructions = useRef<HTMLTextAreaElement>(null)
-  useEffect(() => grow(instructions.current), [])
+  const [showAll, setShowAll] = useState(false)
 
   function addTexts(added: VoiceText[]) {
     const kept = added.filter((t) => t.text.trim() && t.text.length <= MAX_TEXT_LENGTH)
@@ -110,8 +108,30 @@ export function Voice({ profile }: { profile: Profile | null }) {
       <VoiceHeading />
 
       <div className="flex animate-arrive flex-col pt-8">
-        <div className="flex w-full min-w-0 flex-col lg:w-[626px] lg:shrink-0">
-          <section aria-labelledby="voice-samples" className="flex flex-col">
+        <div className={cn(COLUMNS, "gap-y-12")}>
+          <section aria-labelledby="voice-instructions" className="flex min-w-0 flex-col">
+            <h2 id="voice-instructions" className={HEADING}>
+              How would you like to sound?
+            </h2>
+            <p className={cn(SUB, "mt-[9px]")}>Your instructions take priority over your writing samples.</p>
+            {/* The white box from Write and results, as tall as the drop area beside it. */}
+            <label className="mt-[22px] block h-[200px] cursor-text rounded-[16px] border border-border-default bg-surface-card p-5 shadow-[0px_4px_16px_0px_#2e24140a] transition-colors duration-(--motion-fast) focus-within:border-border-writing sm:p-6">
+              <span className="sr-only">Your instructions</span>
+              <textarea
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                maxLength={MAX_DESCRIPTION_LENGTH}
+                aria-describedby="voice-count"
+                placeholder="Keep it short and cheerful!"
+                className="block size-full resize-none bg-transparent font-serif text-[23px] leading-8 text-foreground caret-action-primary outline-none placeholder:text-muted-foreground"
+              />
+            </label>
+            <p id="voice-count" className="mt-3 self-end text-[13px] leading-[19px] text-muted-foreground tabular-nums">
+              {description.length.toLocaleString("en")} / {MAX_DESCRIPTION_LENGTH.toLocaleString("en")}
+            </p>
+          </section>
+
+          <section aria-labelledby="voice-samples" className="flex min-w-0 flex-col">
             <h2 id="voice-samples" className={HEADING}>
               Writing samples
             </h2>
@@ -130,65 +150,51 @@ export function Voice({ profile }: { profile: Profile | null }) {
             >
               Paste text
             </button>
-            {texts.length > 0 && (
-              <ul className="mt-4 flex flex-col">
-                {texts.map((t, i) => (
-                  <li key={i} className="flex items-center gap-3 border-b border-border-strong py-3">
-                    <p className="min-w-0 flex-1 truncate text-[15px] text-foreground">{t.name}</p>
-                    <p className="shrink-0 text-[13px] text-muted-foreground">{words(t.text).toLocaleString("en")} {words(t.text) === 1 ? "word" : "words"}</p>
-                    <button
-                      type="button"
-                      aria-label={`Remove ${t.name}`}
-                      onClick={() => remove(i)}
-                      className="-m-1 rounded-sm p-1 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
-                    >
-                      <Icon name="remove" />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-
-          {/* Figma's 83px is from the drop area; under a list of texts, less. */}
-          <section aria-labelledby="voice-instructions" className={cn("flex flex-col", texts.length > 0 ? "mt-14" : "mt-[83px]")}>
-            <h2 id="voice-instructions" className={HEADING}>
-              How would you like to sound?
-            </h2>
-            <p className={cn(SUB, "mt-3")}>Your instructions take priority over your writing samples.</p>
-            {/* One line that grows, over a rule, with the count on the right (Figma "Writing field baseline"). */}
-            <label className="mt-6 flex items-end gap-4 border-b border-border-strong pb-2 focus-within:border-foreground">
-              <span className="sr-only">Your instructions</span>
-              <textarea
-                ref={instructions}
-                value={description}
-                onChange={(e) => {
-                  setDescription(e.target.value)
-                  grow(e.target)
-                }}
-                maxLength={MAX_DESCRIPTION_LENGTH}
-                rows={1}
-                placeholder="Keep it short and cheerful!"
-                className="field-sizing-content min-h-8 flex-1 resize-none bg-transparent font-serif text-[23px] leading-8 text-foreground outline-none placeholder:text-muted-foreground"
-              />
-              <span className="shrink-0 pb-1.5 text-[13px] leading-[18px] text-muted-foreground tabular-nums">
-                {description.length.toLocaleString("en")} / {MAX_DESCRIPTION_LENGTH.toLocaleString("en")}
-              </span>
-            </label>
-          </section>
-
-          <div className="mt-[39px] flex flex-wrap items-center justify-between gap-4">
-            <p className="flex items-center gap-2 text-sm leading-[19px] text-muted-foreground">
+            <p className="mt-3 flex items-center gap-2 text-sm leading-[19px] text-muted-foreground">
               <Icon name="lock" />
               Only used for your “Like me” tone. Remove it anytime.
             </p>
-            <Button size="cta" disabled={!canSave} onClick={save} className="h-[46px] min-w-[176px]">
-              {saving && <Spinner />}
-              {saving ? "Saving…" : "Save"}
-            </Button>
-          </div>
+            {texts.length > 0 && (
+              <ul className="mt-3 flex flex-col">
+                {/* Newest first, so a text you just added is always in view. */}
+                {texts
+                  .map((t, i) => (
+                    <li key={i} className="flex items-center gap-3 border-b border-border-strong py-3">
+                      <p className="min-w-0 flex-1 truncate text-[15px] text-foreground">{t.name}</p>
+                      <p className="shrink-0 text-[13px] text-muted-foreground">{words(t.text).toLocaleString("en")} {words(t.text) === 1 ? "word" : "words"}</p>
+                      <button
+                        type="button"
+                        aria-label={`Remove ${t.name}`}
+                        onClick={() => remove(i)}
+                        className="-m-1 rounded-sm p-1 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+                      >
+                        <Icon name="remove" />
+                      </button>
+                    </li>
+                  ))
+                  .reverse()
+                  .slice(0, showAll ? undefined : SHOWN_TEXTS)}
+              </ul>
+            )}
+            {texts.length > SHOWN_TEXTS && (
+              <button
+                type="button"
+                aria-expanded={showAll}
+                onClick={() => setShowAll(!showAll)}
+                className="mt-3 w-fit cursor-pointer rounded-sm text-[15px] leading-[22px] font-semibold text-text-correction outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 pointer-coarse:py-2.5"
+              >
+                {showAll ? "Show fewer" : `Show all ${texts.length}`}
+              </button>
+            )}
+          </section>
+        </div>
 
+        <div className={cn(COLUMNS, "mt-8 items-center gap-y-6 border-t border-border-strong pt-7")}>
           {profile && <LikeMeSwitch on={profile.likeMeDefault} />}
+          <Button size="cta" disabled={!canSave} onClick={save} className="h-[46px] min-w-[176px] justify-self-end lg:col-start-2">
+            {saving && <Spinner />}
+            {saving ? "Saving…" : "Save"}
+          </Button>
         </div>
       </div>
     </div>
@@ -212,12 +218,14 @@ export function VoiceSkeleton() {
   return (
     <div aria-busy className="mx-auto flex w-full max-w-[1104px] flex-col">
       <VoiceHeading />
-      <div className="flex animate-late flex-col pt-8 lg:w-[626px]">
-        <div className={cn(line, "mt-2 h-6 w-48")} />
-        <div className={cn(line, "mt-5 h-3 w-[70%]")} />
-        <div className="mt-[26px] h-[124px] rounded-[5px] border border-dashed border-border-strong" />
-        <div className={cn(line, "mt-[93px] h-6 w-72 max-w-full")} />
-        <div className={cn(line, "mt-5 h-3 w-[60%]")} />
+      <div className={cn(COLUMNS, "animate-late gap-y-12 pt-8")}>
+        {["border-solid", "border-dashed"].map((box) => (
+          <div key={box}>
+            <div className={cn(line, "mt-2 h-6 w-64 max-w-full")} />
+            <div className={cn(line, "mt-5 h-3 w-[70%]")} />
+            <div className={cn("mt-[26px] h-[200px] rounded-[16px] border border-border-strong", box)} />
+          </div>
+        ))}
       </div>
     </div>
   )
@@ -250,9 +258,9 @@ function Dropzone({ onAdd }: { onAdd: (texts: VoiceText[]) => void }) {
         setOver(false)
         read(e.dataTransfer.files)
       }}
-      // Figma "Drop area": a dashed frame on the paper, 124 tall.
+      // Figma "Drop area": a dashed frame on the paper, as tall as the instructions beside it on desktop.
       className={cn(
-        "mt-[22px] flex h-[124px] w-full cursor-pointer flex-col items-center justify-center rounded-[5px] border border-dashed border-border-strong outline-none transition-colors hover:border-foreground/40 focus-visible:ring-3 focus-visible:ring-ring/50",
+        "mt-[22px] flex h-[124px] lg:h-[200px] w-full cursor-pointer flex-col items-center justify-center rounded-[16px] border border-dashed border-border-strong outline-none transition-colors hover:border-foreground/40 focus-visible:ring-3 focus-visible:ring-ring/50",
         over && "border-foreground/40 bg-surface-highlight/50"
       )}
     >
@@ -281,7 +289,7 @@ function Dropzone({ onAdd }: { onAdd: (texts: VoiceText[]) => void }) {
 function LikeMeSwitch({ on }: { on: boolean }) {
   const [likeMe, setLikeMe] = useState(on)
   return (
-    <label className="mt-14 flex cursor-pointer items-center gap-4 border-t border-border-strong pt-8">
+    <label className="flex cursor-pointer items-center gap-4">
       <span className="flex min-w-0 flex-1 flex-col gap-[7px]">
         <span className="text-base leading-[22px] font-semibold text-foreground">Use as “Like me”</span>
         <span className="text-[15px] leading-[21px] text-muted-foreground">Default tone when correcting texts</span>
