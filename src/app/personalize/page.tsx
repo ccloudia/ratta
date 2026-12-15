@@ -8,7 +8,7 @@ import { getCurrentUser } from "@/lib/auth"
 import { getVoiceProfile } from "@/lib/voice"
 
 export const metadata: Metadata = {
-  title: "My voice · Rätta",
+  title: "Personalize · Rätta",
 }
 
 /** Plain paper, no art (Figma "Personalize / My voice", 494:957), like Learn. */

@@ -160,7 +160,7 @@ function PracticeSession({ cards: sessionCards }: { cards: PracticeCard[] }) {
               style={{ width: `${total ? ((done ? total : index + 1) / total) * 100 : 0}%` }}
             />
           </div>
-          <p className="text-sm leading-[19px] font-semibold whitespace-nowrap text-muted-foreground tabular-nums">
+          <p className={cn(done && "invisible", "text-sm leading-[19px] font-semibold whitespace-nowrap text-muted-foreground tabular-nums")}>
             {done ? total : index + 1} / {total}
           </p>
         </div>
@@ -351,7 +351,7 @@ function SessionEnd({ total, saveError }: { total: number; saveError: boolean })
         <p className="mt-2 text-sm text-destructive">Some answers couldn’t be saved. Those cards will come back next time.</p>
       )}
       <Link href="/learn" className={cn(buttonVariants({ size: "cta" }), "mt-[61px] h-[52px] w-[200px] rounded-lg")}>
-        Back to Learn
+        Back to library
       </Link>
     </div>
   )

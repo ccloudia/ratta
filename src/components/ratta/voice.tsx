@@ -85,7 +85,7 @@ export function Voice({ profile }: { profile: Profile | null }) {
   return (
     <div className="mx-auto flex w-full max-w-[1104px] flex-col">
       <header className="flex flex-col gap-[11px] border-b border-border-strong pb-[30px]">
-        <h1 className="font-serif text-[40px] leading-[56px] font-normal text-foreground sm:text-[56px] sm:leading-[76px]">My voice</h1>
+        <h1 className="font-serif text-[40px] leading-[56px] font-normal text-foreground sm:text-[56px] sm:leading-[76px]">Personalize</h1>
         <p className="text-[17px] leading-[23px] text-muted-foreground">
           Share writing samples, give instructions or do both to shape your “Like me” tone.
         </p>

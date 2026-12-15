@@ -119,7 +119,7 @@ function NoCardsYet() {
           Nothing to review yet.
         </h2>
         <p className="mt-[22px] max-w-[470px] text-[17px] leading-[27px] text-muted-foreground">
-          Check a Swedish text and save the corrections you want to practise. You’ll find them here.
+          Check a Swedish text and your corrections will be saved here, ready to practise.
         </p>
         <Link href="/" className={cn(buttonVariants({ size: "cta" }), "mt-[39px] h-[46px] w-[152px] text-sm")}>
           Check a text
