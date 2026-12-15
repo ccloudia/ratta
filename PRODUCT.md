@@ -39,7 +39,8 @@ Every change is explained: a short reason, a fuller explanation and an example, 
 - Detects text that isn't Swedish and says so.
 - Texts up to 5,000 characters.
 - Terminology: "correction", "Keep mine", "tip", "tone". Sections: "Correct", "Learn", "Personalize". Spelling: "practise" (verb), "practice" (noun), "Personalize" with a z.
-- Not built yet: Word and PDF samples, a limit on how much one person can correct.
+- Daily limits: 10 corrections logged out, 50 logged in, 500 for everyone together, and 10 saves of new writing samples (`src/lib/usage.ts`).
+- Not built yet: Word and PDF samples.
 - Stack: Next.js 16 (App Router, breaking changes; see AGENTS.md), Tailwind, shadcn-style components, Lucide icons, OpenAI on the server.
 
 ## Brand Commitments

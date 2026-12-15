@@ -3,7 +3,9 @@
 import { revalidatePath } from "next/cache"
 
 import { getCurrentUser } from "@/lib/auth"
+import { openaiKey } from "@/lib/openai/client"
 import { createSupabaseServerClient } from "@/lib/supabase/server"
+import { countUse } from "@/lib/usage"
 import {
   analyseVoice,
   getVoiceProfile,
@@ -41,6 +43,8 @@ export async function saveVoice(texts: VoiceText[], description: string): Promis
   let styleGuide = ""
   if (saved && JSON.stringify(saved.texts) === JSON.stringify(texts)) styleGuide = saved.styleGuide
   else if (texts.length > 0) {
+    const limitReached = openaiKey() ? await countUse("voice") : null
+    if (limitReached) return limitReached
     try {
       styleGuide = (await analyseVoice(texts)).styleGuide
     } catch (error) {

@@ -11,6 +11,7 @@ import {
 } from "@/lib/correction/types"
 import { libraryWriter } from "@/lib/library"
 import { openaiKey } from "@/lib/openai/client"
+import { countUse } from "@/lib/usage"
 import { getVoiceProfile } from "@/lib/voice"
 
 // A correction usually takes 8–10 s; leave room for a slow one.
@@ -51,6 +52,9 @@ export async function POST(request: Request) {
   // normalises the same way, so streamed offsets match its copy of the text.
   const input = text.normalize("NFC")
   const apiKey = openaiKey()
+  // Daily limit; the free mock doesn't count.
+  const limitReached = apiKey ? await countUse("correct") : null
+  if (limitReached) return fail(limitReached, 429)
   const encoder = new TextEncoder()
   // Logged in: each change is also saved to My library just before the result is sent.
   const saveToLibrary = await libraryWriter()
