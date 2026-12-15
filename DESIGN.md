@@ -285,7 +285,7 @@ Nearly square, like cut paper: the writing sheet 2px, buttons and word marks 4px
 
 ### Buttons
 One loud button, and the rest quiet.
-- **Primary** (`<Button size="cta">`): lime, ink label, 44px tall, 4px corners. Practice uses 52 × 200px and login 52px at full width. Disabled is solid grey, not faded lime. While working it stays lime and says so ("Correcting", "Checking") with two ink dots, after the dots of the ä.
+- **Primary** (`<Button size="cta">`): lime, ink label, 44px tall, 4px corners. Practice uses 52 × 200px and login 52px at full width. Disabled is solid grey, not faded lime. While working it stays lime and the same size, and the label becomes the wordmark's ä in ink, its two dots hopping in turn.
 - **Secondary** (`variant="outline"`): transparent with a burgundy outline and label. Used for "Log in" in the header.
 - **Quiet** (Edit, New text, Copy): 13px secondary ink, no box, ink on hover.
 - **Text link** (Keep mine, Undo, login links): burgundy, 600. Underlined on hover, or always under a form.

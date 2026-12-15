@@ -156,8 +156,8 @@
   --animate-rise: rise var(--motion-page) var(--ease-standard) both;
   /* The corrections column: 12px in from the right. */
   --animate-enter-right: enter-right var(--motion-expand) var(--ease-standard) both;
-  /* "Correcting" dots, after the two dots of the ä. */
-  --animate-ink-dot: ink-dot 1.1s ease-in-out infinite;
+  /* The working ä: its dots hop in turn, with a rest between rounds. */
+  --animate-ink-dot: ink-dot 1.1s infinite;
 
   @keyframes rise {
     from {
@@ -173,11 +173,14 @@
   }
   @keyframes ink-dot {
     0%,
+    36%,
     100% {
-      opacity: 0.25;
+      translate: 0 0;
+      animation-timing-function: ease-out;
     }
-    50% {
-      opacity: 1;
+    15% {
+      translate: 0 -2.5px;
+      animation-timing-function: ease-in-out;
     }
   }
   @keyframes ink-reveal {

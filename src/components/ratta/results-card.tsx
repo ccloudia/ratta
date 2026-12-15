@@ -12,7 +12,7 @@ import { TonePicker } from "@/components/ratta/tone-picker"
 import { SuggestionView } from "@/components/ratta/suggestion-view"
 import { TipCard } from "@/components/ratta/tip-card"
 import { ViewToggle, type ViewMode } from "@/components/ratta/view-toggle"
-import { InkDots } from "@/components/ratta/writing-card"
+import { WorkingA } from "@/components/ratta/writing-card"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
@@ -219,16 +219,10 @@ export function ResultsCard({
               onClick={correctEdited}
               disabled={!streaming && (!isEditing || !editText.trim() || unchanged)}
               aria-disabled={streaming || undefined}
-              className={streaming ? "pointer-events-none" : undefined}
+              className={cn("relative", streaming && "pointer-events-none")}
             >
-              {streaming ? (
-                <>
-                  Checking
-                  <InkDots />
-                </>
-              ) : (
-                "Correct text"
-              )}
+              {streaming && <WorkingA label="Checking…" />}
+              <span className={cn(streaming && "invisible")}>Correct text</span>
             </Button>
             </div>
           </div>

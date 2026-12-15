@@ -102,32 +102,24 @@ export function WritingCard({
               isLoggedIn={isLoggedIn}
               className="border-transparent bg-transparent pl-0 hover:bg-transparent dark:bg-transparent dark:hover:bg-transparent"
             />
-            {/* While correcting it stays lime and says so; a second press does
+            {/* While correcting it stays lime and shows the working ä; a second press does
                 nothing (aria-disabled, and the hook ignores it). */}
             <Button
               size="cta"
               onClick={onSubmit}
               disabled={!loading && (!text.trim() || over > 0)}
               aria-disabled={loading || undefined}
-              className={cn(loading && "cursor-progress")}
+              className={cn("relative", loading && "cursor-progress")}
             >
-              {loading ? (
-                <>
-                  Correcting
-                  <InkDots />
-                </>
-              ) : (
-                "Correct text"
-              )}
+              {loading && <WorkingA label="Correcting…" />}
+              <span className={cn(loading && "invisible")}>Correct text</span>
               {/* The shortcut, quietly (F26); hidden on touch screens, which have no keyboard. */}
-              {!loading && (
-                <kbd
-                  aria-label="Enter"
-                  className="font-sans text-xs font-medium opacity-55 max-sm:hidden pointer-coarse:hidden"
-                >
-                  ↵
-                </kbd>
-              )}
+              <kbd
+                aria-label="Enter"
+                className={cn("font-sans text-xs font-medium opacity-55 max-sm:hidden pointer-coarse:hidden", loading && "invisible")}
+              >
+                ↵
+              </kbd>
             </Button>
           </CardFooter>
         </Card>
@@ -137,15 +129,22 @@ export function WritingCard({
 }
 
 /**
- * The ellipsis of "Correcting…", after the two dots of the ä: two dots that
- * take turns, quietly. Screen readers get a plain "…".
+ * The button while it works: Rätta's ä in place of the label, its two dots
+ * hopping in turn (user's call, 2026-12-15). It sits over the hidden label, so
+ * the button keeps its size. Like the Wordmark, the letter is laid out three
+ * times in the same place, each copy clipped to its part. Screen readers get
+ * the words.
  */
-export function InkDots() {
+export function WorkingA({ label }: { label: string }) {
+  const dot = "absolute inset-0 animate-ink-dot"
   return (
-    <span className="-ml-1 inline-flex gap-[3px] self-start pt-[15px]">
-      <span aria-hidden className="size-1 rounded-full bg-current animate-ink-dot" />
-      <span aria-hidden className="size-1 rounded-full bg-current animate-ink-dot [animation-delay:180ms]" />
-      <span className="sr-only">…</span>
+    <span className="absolute inset-0 grid place-items-center">
+      <span className="sr-only">{label}</span>
+      <span aria-hidden className="relative top-px font-heading text-[26px] leading-none font-extrabold">
+        <span className="block [clip-path:inset(6.5px_-4px_-4px_-4px)]">ä</span>
+        <span className={cn(dot, "[clip-path:inset(-6px_50%_calc(100%-6.5px)_-4px)]")}>ä</span>
+        <span className={cn(dot, "[animation-delay:140ms] [clip-path:inset(-6px_-4px_calc(100%-6.5px)_50%)]")}>ä</span>
+      </span>
     </span>
   )
 }
