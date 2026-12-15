@@ -16,6 +16,7 @@ import { WorkingA } from "@/components/ratta/writing-card"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
+import { marksIn, moveMarks, type TextMark } from "@/lib/correction/apply"
 import type { CorrectionResult, Tone } from "@/lib/correction/types"
 import { cn } from "@/lib/utils"
 
@@ -61,9 +62,9 @@ export function ResultsCard({
   const [hoverId, setHoverId] = useState<string | null>(null)
   /**
    * Editing in place (Figma "Correct / Edit in place"): the text as it now
-   * reads (Keep mine choices included) and where the caret starts.
+   * reads (Keep mine choices included), where the caret starts and which words are marked.
    */
-  const [editing, setEditing] = useState<{ text: string; caret: number } | null>(null)
+  const [editing, setEditing] = useState<{ text: string; caret: number; marks: TextMark[] } | null>(null)
   const changes = result.suggestions.length
   const hasChanges = changes > 0
   const { notSwedish } = result
@@ -82,6 +83,10 @@ export function ResultsCard({
   const [toggleRow, setToggleRow] = useState(false)
   if (done && toggleRow !== hasChanges) setToggleRow(hasChanges)
 
+  function startEditing(caret: number) {
+    setEditing({ text: appliedText, caret, marks: marksIn(result.originalText, result.suggestions) })
+  }
+
   /** Correct text again from the editor: checking happens in place, then the result. */
   async function correctEdited() {
     if (!editText.trim() || unchanged || loading) return
@@ -90,7 +95,7 @@ export function ResultsCard({
     if (await onNewText(editText)) return
     // It failed: back to the editor with what was typed, ready to try again.
     setFresh(fresh)
-    setEditing({ text: editText, caret: editText.length })
+    setEditing({ text: editText, caret: editText.length, marks: editing?.marks ?? [] })
   }
 
   // Figma "02 / Your text, corrected" (331:432): heading over a rule, then
@@ -141,9 +146,14 @@ export function ResultsCard({
                 <TextEditor
                   variant="page"
                   value={editText}
-                  onChange={(text) => setEditing((current) => ({ text, caret: current?.caret ?? text.length }))}
+                  onChange={(text) => setEditing((current) => ({
+                      text,
+                      caret: current?.caret ?? text.length,
+                      marks: current ? moveMarks(current.marks, current.text, text) : [],
+                    }))}
                   onSubmit={correctEdited}
                   disabled={loading}
+                  marks={editing?.marks}
                   initialCaret={editing?.caret ?? editText.length}
                 />
               </div>
@@ -164,7 +174,7 @@ export function ResultsCard({
               // differs from what you'll edit, so it goes to the end.
               onEditAt={
                 done
-                  ? (caret) => setEditing({ text: appliedText, caret: mode === "corrected" ? caret : appliedText.length })
+                  ? (caret) => startEditing(mode === "corrected" ? caret : appliedText.length)
                   : undefined
               }
               busy={streaming}
@@ -197,7 +207,7 @@ export function ResultsCard({
                 {/* Clicking the text edits it too; this says so (critique F2). Hidden, not removed, while editing. */}
                 <Button
                   variant="ghost"
-                  onClick={() => setEditing({ text: appliedText, caret: appliedText.length })}
+                  onClick={() => startEditing(appliedText.length)}
                   className={cn(QUIET, isEditing && "invisible")}
                 >
                   <Icon name="edit" />
@@ -208,7 +218,7 @@ export function ResultsCard({
                   variant="ghost"
                   onClick={() => {
                     setFresh(true)
-                    setEditing({ text: "", caret: 0 })
+                    setEditing({ text: "", caret: 0, marks: [] })
                   }}
                   className={QUIET}
                 >

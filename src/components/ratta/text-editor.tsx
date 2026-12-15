@@ -1,8 +1,9 @@
 "use client"
 
-import { useCallback, useLayoutEffect, useRef, useState } from "react"
+import { Fragment, useCallback, useLayoutEffect, useRef, useState } from "react"
 
 import { Textarea } from "@/components/ui/textarea"
+import type { TextMark } from "@/lib/correction/apply"
 import { cn } from "@/lib/utils"
 
 type TextEditorProps = {
@@ -17,6 +18,8 @@ type TextEditorProps = {
   variant?: "write" | "page"
   /** Focus with the caret at this index on mount (editing starts where the text was clicked). */
   initialCaret?: number
+  /** Changed words, marked behind the text as on the results page. */
+  marks?: TextMark[]
 }
 
 /* Shared by the textarea and its measuring mirror so both wrap identically. */
@@ -56,6 +59,7 @@ export function TextEditor({
   autoFocus,
   variant = "write",
   initialCaret,
+  marks = [],
 }: TextEditorProps) {
   const TEXT = TYPE[variant]
   const textareaRef = useRef<HTMLTextAreaElement>(null)
@@ -168,6 +172,27 @@ export function TextEditor({
         </div>
       )}
 
+      {/* The marks: the same text, invisible, under the textarea's own. */}
+      {marks.length > 0 && (
+        <div aria-hidden className={cn(TEXT, "pointer-events-none absolute inset-x-0 top-0 text-transparent")}>
+          {marks.map((mark, i) => (
+            <Fragment key={i}>
+              {value.slice(marks[i - 1]?.end ?? 0, mark.start)}
+              <span
+                className={cn(
+                  "-mx-0.5 rounded-[4px] box-decoration-clone px-0.5",
+                  // py: as tall as the line, like the marks on the results page.
+                  mark.kept ? "underline decoration-muted-foreground decoration-dotted underline-offset-[0.2em]" : "bg-surface-highlight py-[0.09em]"
+                )}
+              >
+                {value.slice(mark.start, mark.end)}
+              </span>
+            </Fragment>
+          ))}
+          {value.slice(marks.at(-1)!.end)}
+        </div>
+      )}
+
       {/* Measuring mirror: same box and typography, never visible. */}
       <div
         ref={mirrorRef}
@@ -221,7 +246,7 @@ export function TextEditor({
         className={cn(
           TEXT,
           // ui/textarea minus its field chrome: no border, ring or padding; only the page variant grows.
-          "block field-sizing-fixed w-full resize-none rounded-none border-0 bg-transparent p-0 text-foreground caret-transparent shadow-none focus-visible:ring-0 disabled:cursor-text disabled:bg-transparent disabled:opacity-60 dark:bg-transparent dark:disabled:bg-transparent",
+          "relative block field-sizing-fixed w-full resize-none rounded-none border-0 bg-transparent p-0 text-foreground caret-transparent shadow-none focus-visible:ring-0 disabled:cursor-text disabled:bg-transparent disabled:opacity-60 dark:bg-transparent dark:disabled:bg-transparent",
           BOX[variant]
         )}
       />

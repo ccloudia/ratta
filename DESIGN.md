@@ -300,7 +300,7 @@ The signature of the product. A changed word is a button that flows like text.
 - **As written:** the user's word with a dotted burgundy underline.
 - **Kept:** the user's word with a dotted grey underline, in both views.
 - **Hover or focus:** a marker stroke is drawn left to right, on the word and its correction together. A pinned word takes the stronger lime.
-- **Elsewhere in the text:** clicking starts editing in place, at that spot.
+- **Elsewhere in the text:** clicking starts editing in place, at that spot. The marks stay while editing and move with the text; changing a marked word removes its mark.
 - **View switch:** two text links on the headline's line, with a burgundy underline that slides.
 
 ### Corrections column

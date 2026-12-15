@@ -51,7 +51,7 @@ export function SuggestionView({
       aria-busy={busy}
       onClick={(event) => {
         // Words open their explanation; everywhere else edits.
-        if (!onEditAt || (event.target as Element).closest("button")) return
+        if (!onEditAt || (event.target as Element).closest("[role=button]")) return
         onEditAt(caretIndexAt(event.currentTarget, event.clientX, event.clientY))
       }}
       className={cn(onEditAt && "cursor-text", "animate-in duration-(--motion-default) fade-in-0 font-serif text-[22px] leading-[34px] whitespace-pre-wrap text-foreground sm:text-[30px] sm:leading-[44px]")}
@@ -135,6 +135,9 @@ export function ChangeMark({ suggestion, mode, active, highlighted = false, onCl
   return (
     <Button
       variant="ghost"
+      // A real <button> can't break across lines, which left a full stop alone on the next one.
+      render={<span />}
+      nativeButton={false}
       onClick={onClick}
       aria-label={description}
       aria-expanded={active}
@@ -146,7 +149,7 @@ export function ChangeMark({ suggestion, mode, active, highlighted = false, onCl
       // Flows inside the paragraph like text: inline, wrapping, inheriting type.
       className={cn(
         // -mx cancels the px, so the highlight doesn't push words apart.
-        "-mx-0.5 inline h-auto cursor-pointer rounded-[4px] border-0 px-0.5 py-0 align-baseline text-[length:inherit] leading-[inherit] font-normal whitespace-normal text-foreground select-text marker-stroke active:not-aria-[haspopup]:translate-y-0 aria-expanded:[--marker:var(--action-primary)]",
+        "-mx-0.5 inline h-auto cursor-pointer rounded-[4px] border-0 box-decoration-clone px-0.5 py-[0.09em] align-baseline text-[length:inherit] leading-[inherit] font-normal whitespace-normal text-foreground select-text marker-stroke active:not-aria-[haspopup]:translate-y-0 aria-expanded:[--marker:var(--action-primary)]",
         kept || mode === "original"
           ? "underline decoration-dotted underline-offset-[0.2em] [--marker:var(--surface-highlight)] hover:bg-transparent aria-expanded:bg-transparent"
           : "bg-surface-highlight [--marker:var(--action-primary-hover)] hover:bg-surface-highlight aria-expanded:bg-surface-highlight",
