@@ -21,33 +21,23 @@ export function toSegments(text: string, suggestions: Suggestion[]): TextSegment
   return segments
 }
 
-/**
- * The copy-ready text: every suggestion applied unless the user chose
- * "Keep mine", in which case their original words stay.
- */
+/** The copy-ready text: every suggestion applied. */
 export function applySuggestions(text: string, suggestions: Suggestion[]): string {
   return toSegments(text, suggestions)
-    .map((segment) =>
-      segment.kind === "text"
-        ? segment.text
-        : segment.suggestion.status === "kept"
-          ? segment.suggestion.original
-          : segment.suggestion.replacement
-    )
+    .map((segment) => (segment.kind === "text" ? segment.text : segment.suggestion.replacement))
     .join("")
 }
 
-/** A changed word in the text as it reads now, for the editor's marks. */
-export type TextMark = { start: number; end: number; kept: boolean }
+/** A changed word in the text being edited, for the editor's marks. `written`: the user's own word ("Original"). */
+export type TextMark = { start: number; end: number; written: boolean }
 
-/** Where each change sits in the copy-ready text (applySuggestions). */
-export function marksIn(text: string, suggestions: Suggestion[]): TextMark[] {
+/** Where each change sits in the copy-ready text (applySuggestions), or in the text as written. */
+export function marksIn(text: string, suggestions: Suggestion[], written = false): TextMark[] {
   const marks: TextMark[] = []
   let at = 0
   for (const segment of toSegments(text, suggestions)) {
-    const kept = segment.kind === "change" && segment.suggestion.status === "kept"
-    const shown = segment.kind === "text" ? segment.text : kept ? segment.suggestion.original : segment.suggestion.replacement
-    if (segment.kind === "change") marks.push({ start: at, end: at + shown.length, kept })
+    const shown = segment.kind === "text" ? segment.text : written ? segment.suggestion.original : segment.suggestion.replacement
+    if (segment.kind === "change") marks.push({ start: at, end: at + shown.length, written })
     at += shown.length
   }
   return marks

@@ -2,11 +2,11 @@
 
 import Image from "next/image"
 
+import { Icon } from "@/components/ratta/icon"
 import { TextEditor } from "@/components/ratta/text-editor"
 import { TonePicker } from "@/components/ratta/tone-picker"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
 import { MAX_TEXT_LENGTH, type Tone } from "@/lib/correction/types"
 import { cn } from "@/lib/utils"
 
@@ -38,91 +38,87 @@ export function WritingCard({
   const over = text.length - MAX_TEXT_LENGTH
 
   return (
-    // Figma "01 / Write — Cut paper" (322:742), laid out on its 1280 frame:
-    // the sheet sits 16px from the right, the collage 585px left of it and
-    // 87px higher, partly under it. Phones and tablets: the sheet alone.
+    // Figma "01 / Write — White rounded editor" (536:960), laid out on its 1280
+    // frame: the words and editor sit 16px from the right, the collage runs up
+    // to their left edge. Phones and tablets: no collage.
     <div className="flex w-full justify-center lg:max-w-[1280px] lg:justify-end lg:pr-4">
-      <div className="relative w-full max-w-[807px]">
+      <div className="relative w-full max-w-[860px] lg:max-w-[min(860px,67.2vw)]">
         <CutPaperArt intro={intro} />
-        <Card className="relative w-full gap-[30px] rounded-[2px] border border-black/10 bg-surface-paper px-6 py-8 ring-0 [--card-spacing:0px] has-data-[slot=card-footer]:pb-8 sm:p-[50px] sm:has-data-[slot=card-footer]:pb-[50px] lg:min-h-[582px]">
-          <CardHeader className="gap-3">
-            {/* Intro: headline, then 60ms later the line under it, then the editor. */}
-            <h1
-              className={cn(
-                "font-serif text-[40px] leading-[48px] font-normal tracking-[-0.03em] text-foreground sm:text-[62px] sm:leading-[72px] lg:[view-transition-name:ratta-title]",
-                intro && "animate-rise"
-              )}
-            >
-              Sound like yourself
-              <br />
-              <span className="sm:text-[66px]">in Swedish.</span>
-            </h1>
-            <p className={cn("font-serif text-base leading-6 text-foreground", intro && "animate-rise [animation-delay:60ms]")}>
-              Write naturally. Learn from every correction.
-            </p>
-          </CardHeader>
-
-          {/* Figma "Swedish text editor": the writing area between two rules. */}
-          {/* "ratta-text": on Correct text it widens into the corrected text. */}
-          <CardContent
+        <div className="relative flex flex-col gap-[30px] px-2 sm:px-6 lg:p-[50px]">
+          {/* Intro: headline, then 60ms later the editor. */}
+          <h1
             className={cn(
-              "flex flex-1 flex-col gap-[21px] border-y border-border-strong py-[21px] lg:[view-transition-name:ratta-text]",
-              intro && "animate-rise [animation-delay:120ms]"
+              "font-serif text-[36px] leading-[46px] font-normal tracking-[-0.03em] text-foreground sm:text-[56px] sm:leading-[72px] lg:[view-transition-name:ratta-title]",
+              intro && "animate-rise"
             )}
           >
-            <TextEditor
-              value={text}
-              onChange={onTextChange}
-              onSubmit={onSubmit}
-              disabled={loading}
-              autoFocus
-            />
-          </CardContent>
+            Sound like yourself
+            <br />
+            in Swedish.
+          </h1>
 
-          {over > 0 && (
-            <p aria-live="polite" className="-mt-4 text-right text-[13px] font-medium text-destructive tabular-nums">
-              {over.toLocaleString("en")} {over === 1 ? "character" : "characters"} over the{" "}
-              {MAX_TEXT_LENGTH.toLocaleString("en")} limit
-            </p>
-          )}
+          {/* Figma "Swedish text editor": the writing area, then the actions. "ratta-box": it becomes the box on the results page. */}
+          <div
+            className={cn(
+              "flex flex-col gap-4 rounded-[16px] border border-border-default bg-surface-card p-5 transition-colors duration-(--motion-fast) has-[textarea:focus]:border-border-writing shadow-[0px_4px_16px_0px_#2e24140a] sm:p-8 lg:[view-transition-name:ratta-box]",
+              intro && "animate-rise [animation-delay:60ms]"
+            )}
+          >
+            {/* "ratta-text": on Correct text it widens into the corrected text. */}
+            <div className="lg:[view-transition-name:ratta-text]">
+              <TextEditor
+                value={text}
+                onChange={onTextChange}
+                onSubmit={onSubmit}
+                disabled={loading}
+                autoFocus
+              />
+            </div>
 
-          {error && (
-            <Alert variant="destructive" className="-mt-4 border-0 bg-transparent p-0">
-              <AlertDescription>{error}</AlertDescription>
-            </Alert>
-          )}
+            {over > 0 && (
+              <p aria-live="polite" className="text-right text-[13px] font-medium text-destructive tabular-nums">
+                {over.toLocaleString("en")} {over === 1 ? "character" : "characters"} over the{" "}
+                {MAX_TEXT_LENGTH.toLocaleString("en")} limit
+              </p>
+            )}
 
-          {/* 21px under the rule, as in Figma (the card's gap is 30). */}
-          <CardFooter className="-mt-[9px] justify-between gap-3 rounded-none border-t-0 bg-transparent">
-            {/* Figma "Tone picker": plain text on the sheet, no field box. */}
-            <TonePicker
-              value={tone}
-              onChange={onToneChange}
-              disabled={loading}
-              isLoggedIn={isLoggedIn}
-              className="border-transparent bg-transparent pl-0 hover:bg-transparent dark:bg-transparent dark:hover:bg-transparent"
-            />
-            {/* While correcting it stays lime and shows the working ä; a second press does
-                nothing (aria-disabled, and the hook ignores it). */}
-            <Button
-              size="cta"
-              onClick={onSubmit}
-              disabled={!loading && (!text.trim() || over > 0)}
-              aria-disabled={loading || undefined}
-              className={cn("relative", loading && "cursor-progress")}
-            >
-              {loading && <WorkingA label="Correcting…" />}
-              <span className={cn(loading && "invisible")}>Correct text</span>
-              {/* The shortcut, quietly (F26); hidden on touch screens, which have no keyboard. */}
-              <kbd
-                aria-label="Enter"
-                className={cn("font-sans text-xs font-medium opacity-55 max-sm:hidden pointer-coarse:hidden", loading && "invisible")}
+            {error && (
+              <Alert variant="destructive" className="border-0 bg-transparent p-0">
+                <AlertDescription>{error}</AlertDescription>
+              </Alert>
+            )}
+
+            <div className="flex items-center justify-between gap-2">
+              {/* Figma "Tone picker": plain text, grey behind it on hover and while open. Narrow phones drop "Tone:" so the row fits. */}
+              <TonePicker
+                value={tone}
+                onChange={onToneChange}
+                disabled={loading}
+                isLoggedIn={isLoggedIn}
+                className="rounded-[8px] border-transparent bg-transparent px-2.5 hover:bg-surface-sunken data-popup-open:bg-surface-sunken max-[420px]:px-0 max-[420px]:[&>span:first-of-type]:hidden dark:bg-transparent"
+              />
+              {/* While correcting it stays lime and shows the working ä; a second press does
+                  nothing (aria-disabled, and the hook ignores it). */}
+              <Button
+                size="cta"
+                onClick={onSubmit}
+                disabled={!loading && (!text.trim() || over > 0)}
+                aria-disabled={loading || undefined}
+                className={cn("relative h-[46px] gap-3 rounded-[8px]! bg-clip-border font-bold sm:px-7", loading && "cursor-progress")}
               >
-                ↵
-              </kbd>
-            </Button>
-          </CardFooter>
-        </Card>
+                {loading && <WorkingA label="Correcting…" />}
+                <span className={cn(loading && "invisible")}>Correct text</span>
+                {/* The shortcut, quietly (F26); hidden on touch screens, which have no keyboard. */}
+                <kbd
+                  aria-label="Enter"
+                  className={cn("opacity-80 max-sm:hidden pointer-coarse:hidden", loading && "invisible")}
+                >
+                  <Icon name="enter" />
+                </kbd>
+              </Button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   )
@@ -150,29 +146,20 @@ export function WorkingA({ label }: { label: string }) {
 }
 
 /**
- * Figma "Print / chartreuse ink": the cut-paper collage, masked to its paper
- * shapes, with a chartreuse ink layer darkened onto it at 85%. Intro: it
- * prints onto the page behind a sweeping mask.
+ * The cut-paper collage (Figma "image 11"), 656 square, cut off straight where
+ * the words and editor begin. Intro: it prints onto the page behind a sweeping mask.
  */
 function CutPaperArt({ intro }: { intro: boolean }) {
-  const mask = {
-    maskImage: "url(/art/collage-mask.png)",
-    maskSize: "100% 100%",
-    maskRepeat: "no-repeat",
-  }
   return (
     <div
       aria-hidden
       style={{ viewTransitionName: "ratta-print" }}
       className={cn(
-        "pointer-events-none absolute top-[-87px] left-[-585px] size-[732px] max-lg:hidden",
+        "pointer-events-none absolute top-[32px] left-[-523px] h-[656px] w-[523px] overflow-clip max-lg:hidden",
         intro && "animate-ink-reveal"
       )}
     >
-      <div className="absolute inset-0" style={mask}>
-        <Image src="/art/collage.png" alt="" fill sizes="732px" loading="eager" fetchPriority="high" className="object-cover" />
-      </div>
-      <div className="absolute inset-0 bg-[#cedd42] opacity-85 mix-blend-darken" style={mask} />
+      <Image src="/art/collage.png" alt="" width={656} height={656} loading="eager" fetchPriority="high" className="max-w-none" />
     </div>
   )
 }

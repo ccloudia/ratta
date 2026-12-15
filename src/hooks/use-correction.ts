@@ -2,14 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 
-import { setKept } from "@/app/learn/actions"
 import { applySuggestions } from "@/lib/correction/apply"
 import { MAX_TEXT_LENGTH } from "@/lib/correction/types"
 import type {
   CorrectionEvent,
   CorrectionResult,
   Suggestion,
-  SuggestionStatus,
   Tone,
 } from "@/lib/correction/types"
 
@@ -64,30 +62,6 @@ async function streamCorrection(
   throw new CorrectionRequestError(GENERIC_ERROR)
 }
 
-/**
- * Carries "Keep mine" choices over to a new result for the same text (a tone
- * change, F9 in the 2026-12-06 critique): a new suggestion for exactly the
- * same words in the same place stays kept. Anything else starts applied.
- */
-function carryKept(next: CorrectionResult, previous: CorrectionResult | null): CorrectionResult {
-  if (!previous || previous.originalText !== next.originalText) return next
-  const kept = new Set(
-    previous.suggestions.filter((s) => s.status === "kept").map((s) => `${s.start}:${s.end}`)
-  )
-  if (kept.size === 0) return next
-  return {
-    ...next,
-    suggestions: next.suggestions.map((s) =>
-      kept.has(`${s.start}:${s.end}`) ? { ...s, status: "kept" } : s
-    ),
-  }
-}
-
-/** Keeps the library in step with "Keep mine" and Undo. A bonus: a failure never disturbs the results. */
-function syncLibrary(originalText: string, suggestion: Suggestion, kept: boolean) {
-  setKept(originalText, suggestion, kept).catch((error) => console.error("[library] keep failed", error))
-}
-
 /** Applies a state change at once; the default for `reveal`. */
 const immediately = (change: () => void) => change()
 
@@ -139,9 +113,7 @@ export function useCorrection({ reveal = immediately }: { reveal?: (change: () =
     async (
       input: string,
       withTone: Tone,
-      from: CorrectionPhase,
-      /** A tone change on the same text: the result to carry "Keep mine" choices over from. */
-      previous: CorrectionResult | null = null
+      from: CorrectionPhase
     ): Promise<boolean> => {
       const id = ++requestId.current
       const isCurrent = () => id === requestId.current
@@ -192,10 +164,7 @@ export function useCorrection({ reveal = immediately }: { reveal?: (change: () =
           })
           return true
         }
-        const merged = carryKept(next, previous)
-        setResult(merged)
-        // The server has just saved every change again, the kept ones too.
-        for (const s of merged.suggestions) if (s.status === "kept") syncLibrary(merged.originalText, s, true)
+        setResult(next)
         return true
       } catch (err) {
         failed = true
@@ -244,17 +213,16 @@ export function useCorrection({ reveal = immediately }: { reveal?: (change: () =
   )
 
   /**
-   * On the results screen a new tone produces new suggestions. Words you
-   * kept stay kept when the new tone suggests a change to the same words
-   * (carryKept); other choices reset. If that fails, the picker goes back to the tone the
-   * suggestions on screen were made with.
+   * On the results screen a new tone produces new suggestions. If that
+   * fails, the picker goes back to the tone the suggestions on screen were
+   * made with.
    */
   const changeTone = useCallback(
     (next: Tone) => {
       const previous = tone
       setTone(next)
       if (phase !== "results") return
-      const request = run(result?.originalText ?? text, next, "results", result)
+      const request = run(result?.originalText ?? text, next, "results")
       const id = requestId.current // run() bumps it before its first await
       void request.then((applied) => {
         // Only if no newer request (another tone, "New text") has taken over.
@@ -263,17 +231,6 @@ export function useCorrection({ reveal = immediately }: { reveal?: (change: () =
     },
     [phase, result, run, text, tone]
   )
-
-  const setStatus = (id: string, status: SuggestionStatus) => {
-    const changed = result?.suggestions.find((s) => s.id === id)
-    if (result && changed) syncLibrary(result.originalText, changed, status === "kept")
-    setResult((current) =>
-      current && {
-        ...current,
-        suggestions: current.suggestions.map((s) => (s.id === id ? { ...s, status } : s)),
-      }
-    )
-  }
 
   const backToWriting = useCallback(() => {
     requestId.current++
@@ -318,8 +275,6 @@ export function useCorrection({ reveal = immediately }: { reveal?: (change: () =
     appliedText,
     activeId,
     toggleActive: (id: string) => setActiveId((current) => (current === id ? null : id)),
-    keep: (id: string) => setStatus(id, "kept"),
-    undo: (id: string) => setStatus(id, "applied"),
     submit,
     correctNew,
     startNew,

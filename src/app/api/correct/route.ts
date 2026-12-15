@@ -81,7 +81,7 @@ export async function POST(request: Request) {
               voice,
             })
           : await streamMock(input, tone as Tone, onSuggestion)
-        // Saved before `done`, so a "Keep mine" right after it finds the card to remove.
+        // Saved before `done`, while the stream is still open.
         await saveToLibrary?.(result).catch((error) => console.error("[library] save failed", error))
         send({ type: "done", result })
       } catch (error) {

@@ -207,7 +207,7 @@
    like ink transferring from a roller. The artwork itself never scales. */
 @utility animate-ink-reveal {
   mask-image: linear-gradient(100deg, #000 40%, transparent 60%);
-  mask-size: 250% 100%;
+  mask-size: 300% 100%;
   mask-repeat: no-repeat;
   animation: ink-reveal 600ms var(--ease-standard) both;
 }
@@ -229,20 +229,26 @@
 }
 
 /* Write ⇄ Corrections as one view transition (src/lib/motion.ts). Named
-   parts, wide screens only: ratta-print (the ä ⇄ the corner print),
-   ratta-title (the headline), ratta-text (the editor ⇄ the corrected text).
+   parts, wide screens only: ratta-print (the collage ⇄ the corner
+   print), ratta-title (the headline), ratta-box (the white box) and ratta-text (the words in it).
    Everything else, including the wordmark and login button, cross-fades in
    place, so it stays still. */
 ::view-transition-group(*) {
   animation-duration: var(--motion-page);
   animation-timing-function: var(--ease-standard);
 }
+/* The new page fades in over the old one. The browser's own cross-fade adds
+   the two up, which flashed white. */
 ::view-transition-old(root) {
-  animation-duration: var(--motion-fast);
-  animation-timing-function: var(--ease-exit);
+  animation: none;
 }
 ::view-transition-new(root) {
-  animation-duration: var(--motion-default);
+  animation: page-in var(--motion-default) var(--ease-standard) both;
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
 }
 /* The ä travels to the corner and is cropped by its shrinking frame, never
    stretched: both prints cover the frame and cross-fade inside it. */
@@ -319,6 +325,7 @@
   /* border */
   --border-default: var(--color-neutral-200);
   --border-strong: var(--color-neutral-300);
+  --border-writing: var(--color-neutral-400); /* the text box while you write in it */
   --border-focus: var(--color-burgundy-700);
   --border-secondary-action: var(--color-burgundy-700);
 
@@ -382,6 +389,7 @@
 
   --border-default: var(--color-neutral-800);
   --border-strong: var(--color-neutral-700);
+  --border-writing: var(--color-neutral-500);
   --border-focus: var(--color-burgundy-400);
   --border-secondary-action: var(--color-burgundy-300);
 
@@ -526,6 +534,7 @@
   --color-surface-paper: var(--surface-paper);
   --color-border-default: var(--border-default);
   --color-border-strong: var(--border-strong);
+  --color-border-writing: var(--border-writing);
   --color-border-focus: var(--border-focus);
   --color-border-secondary-action: var(--border-secondary-action);
   --color-action-primary: var(--action-primary);

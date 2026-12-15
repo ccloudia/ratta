@@ -13,7 +13,7 @@ import type { CorrectionResult, Suggestion, SuggestionCategory, Tone } from "./t
  * `tone` is accepted but ignored for now.
  */
 
-type Match = Omit<Suggestion, "id" | "status" | "category" | "label" | "explanation" | "example">
+type Match = Omit<Suggestion, "id" | "category" | "label" | "explanation" | "example">
 
 type Rule = {
   category: SuggestionCategory
@@ -147,7 +147,6 @@ export async function mockCorrect(text: string, tone: Tone): Promise<CorrectionR
       label: rule.label,
       explanation: rule.explanation,
       example: rule.example,
-      status: "applied",
     })
     cursor = match.end
   }

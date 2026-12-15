@@ -85,8 +85,8 @@ export function RattaApp({ start }: { start?: Promise<StartState> }) {
           // top-anchored and hugs its content (F7, 2026-12-06; it used to
           // grow to the bottom of the screen).
           showResults
-            ? "flex-col items-center justify-start pb-16 lg:pt-[27px]"
-            : "items-center sm:pb-[162px] lg:items-start lg:px-0 lg:pt-[91px] lg:pb-16"
+            ? "flex-col items-center justify-start pb-16 lg:pt-[30px]"
+            : "items-center sm:pb-[162px] lg:items-start lg:px-0 lg:pt-2 lg:pb-0"
         )}
       >
         {showResults ? (
@@ -98,8 +98,6 @@ export function RattaApp({ start }: { start?: Promise<StartState> }) {
             onToneChange={correction.changeTone}
             activeId={correction.activeId}
             onSelect={correction.toggleActive}
-            onKeep={correction.keep}
-            onUndo={correction.undo}
             onNewText={correction.correctNew}
             loading={correction.loading}
             error={correction.error}

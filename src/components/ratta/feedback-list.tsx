@@ -2,10 +2,8 @@
 
 import { useEffect, useRef } from "react"
 
-import { SuggestionActions } from "@/components/ratta/suggestion-actions"
 import {
   Accordion,
-  AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion"
@@ -25,14 +23,12 @@ type FeedbackListProps = {
   highlightId?: string | null
   onSelect: (id: string) => void
   onHighlight?: (id: string | null) => void
-  onKeep: (id: string) => void
-  onUndo: (id: string) => void
 }
 
 /**
  * The corrections column (Figma "02 / Your text, corrected"): one row per
  * change, "old → new" and why, with rules between. Opening a row (here or
- * from its word in the text) reveals the example and "Keep mine".
+ * from its word in the text) marks both in the stronger lime.
  */
 export function FeedbackList({
   suggestions,
@@ -42,8 +38,6 @@ export function FeedbackList({
   highlightId = null,
   onSelect,
   onHighlight,
-  onKeep,
-  onUndo,
 }: FeedbackListProps) {
   const listRef = useRef<HTMLDivElement>(null)
 
@@ -83,8 +77,6 @@ export function FeedbackList({
             delay={streaming ? 0 : index * MOTION.stagger}
             highlighted={suggestion.id === highlightId}
             onHighlight={(on) => onHighlight?.(on ? suggestion.id : null)}
-            onKeep={() => onKeep(suggestion.id)}
-            onUndo={() => onUndo(suggestion.id)}
           />
         ))}
       </Accordion>
@@ -104,12 +96,9 @@ type FeedbackRowProps = {
   delay?: number
   highlighted?: boolean
   onHighlight?: (on: boolean) => void
-  onKeep: () => void
-  onUndo: () => void
 }
 
-export function FeedbackRow({ suggestion, delay = 0, highlighted = false, onHighlight, onKeep, onUndo }: FeedbackRowProps) {
-  const kept = suggestion.status === "kept"
+export function FeedbackRow({ suggestion, delay = 0, highlighted = false, onHighlight }: FeedbackRowProps) {
   return (
     <AccordionItem
       value={suggestion.id}
@@ -123,27 +112,15 @@ export function FeedbackRow({ suggestion, delay = 0, highlighted = false, onHigh
     >
       <AccordionTrigger
         hideIcon
-        aria-label={`${suggestion.label}: ${suggestion.original} → ${suggestion.replacement}${kept ? ", kept your version" : ""}`}
+        aria-label={`${suggestion.label}: ${suggestion.original} → ${suggestion.replacement}`}
         onFocus={() => onHighlight?.(true)}
         onBlur={() => onHighlight?.(false)}
         // While rows stream in they can't be opened yet, so they don't look clickable (F12).
-        // A rejected (kept) correction steps back.
-        className={cn(
-          "group flex-col items-start gap-1.5 rounded-none border-0 py-4 font-sans font-normal transition-opacity duration-(--motion-fast) hover:no-underline data-disabled:pointer-events-none",
-          kept && "opacity-55"
-        )}
+        className="group flex-col items-start gap-1.5 rounded-none border-0 py-4 font-sans font-normal hover:no-underline data-disabled:pointer-events-none"
       >
         <Summary suggestion={suggestion} marked={highlighted} />
         <span className="text-[15px] leading-[21px] text-foreground">{suggestion.explanation}</span>
       </AccordionTrigger>
-      <AccordionContent className="flex flex-col gap-2 pb-4 [&_p:not(:last-child)]:mb-0">
-        {suggestion.example && (
-          <p lang="sv" className="font-serif text-[15px] leading-[22px] text-muted-foreground">
-            {suggestion.example}
-          </p>
-        )}
-        <SuggestionActions status={suggestion.status} onKeep={onKeep} onUndo={onUndo} />
-      </AccordionContent>
     </AccordionItem>
   )
 }
@@ -155,19 +132,10 @@ const MAX_ARROW_LENGTH = 32
  * "sedan → i": the old words struck through in grey, the new ones in
  * burgundy (Figma), built from the suggestion itself so every row has the
  * same shape. The open row's new words get the stronger lime, like the
- * word in the text. Once kept, the row shows the user's own words and "kept",
- * never struck through.
+ * word in the text.
  */
 function Summary({ suggestion, marked = false }: { suggestion: Suggestion; marked?: boolean }) {
-  const { original, replacement, summary, status } = suggestion
-
-  if (status === "kept") {
-    return (
-      <span className="text-[15px] leading-[22px] text-muted-foreground">
-        <span lang="sv" className="font-semibold text-foreground">{original}</span> · kept
-      </span>
-    )
-  }
+  const { original, replacement, summary } = suggestion
 
   const fits = original.length + replacement.length + 3 <= MAX_ARROW_LENGTH
   const [from, to] = fits ? [original, replacement] : splitSummary(summary)

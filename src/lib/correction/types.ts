@@ -21,9 +21,6 @@ export const SUGGESTION_CATEGORIES = {
 
 export type SuggestionCategory = keyof typeof SUGGESTION_CATEGORIES
 
-/** Every suggestion is applied unless the user chose "Keep mine". */
-export type SuggestionStatus = "applied" | "kept"
-
 export type Suggestion = {
   id: string
   category: SuggestionCategory
@@ -39,7 +36,6 @@ export type Suggestion = {
   /** Why it changed, 1–2 sentences. */
   explanation: string
   example?: string
-  status: SuggestionStatus
 }
 
 export type CorrectionResult = {

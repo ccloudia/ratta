@@ -16,7 +16,7 @@ Rätta helps people find the right Swedish words. You write or paste a text and 
 
 ## Positioning
 
-Every change is explained: a short reason, a fuller explanation and an example, so the user learns from each correction instead of just accepting a rewrite. A grammar checker or a general chatbot can rewrite the text; Rätta makes each change understandable.
+Every change is explained: a short reason and a tip for the whole text, so the user learns from each correction instead of just accepting a rewrite. A grammar checker or a general chatbot can rewrite the text; Rätta makes each change understandable.
 
 ## Operating Context
 
@@ -28,17 +28,17 @@ Every change is explained: a short reason, a fuller explanation and an example, 
 
 ## Capabilities and Constraints
 
-- Suggestions are applied by default; "Keep mine" puts the user's words back, with undo. There is no Accept button.
-- Two views of the text: Corrected (default, copy-ready, new words highlighted) and As written (the user's words, mistakes underlined).
-- Tones: Original, Neutral, Warm, Professional, and "Like me" (needs login). Changing tone re-runs the correction.
+- Suggestions are applied by default; to go back to their own words, the user edits the text. There is no Accept button, and no "Keep mine" (removed 2026-12-15).
+- Two views of the text: Corrected (default, copy-ready, new words highlighted) and Original (the user's words, mistakes underlined).
+- Tones: My tone, Neutral, Warm, Professional, and "Like me" (needs login). Changing tone re-runs the correction.
 - Accounts: email and password (Supabase), with email confirmation and password reset. Correcting works without an account.
-- Learn (logged in): corrections are saved automatically, grouped by sentence. Tone rewordings aren't saved, and "Keep mine" takes a correction out.
+- Learn (logged in): corrections are saved automatically, grouped by sentence. Tone rewordings aren't saved.
 - Practice: fill the gap where the mistake was. A right answer on the first try takes the correction off the list; a miss or "Show answer" brings it back next time.
 - Personalize (logged in): writing samples (pasted or .txt, up to 20) and the user's own instructions shape the "Like me" tone. The instructions take priority.
 - Capital letters alone are never corrected or marked wrong.
 - Detects text that isn't Swedish and says so.
 - Texts up to 5,000 characters.
-- Terminology: "correction", "Keep mine", "tip", "tone". Sections: "Correct", "Learn", "Personalize". Spelling: "practise" (verb), "practice" (noun), "Personalize" with a z.
+- Terminology: "correction", "tip", "tone". Sections: "Correct", "Learn", "Personalize". Spelling: "practise" (verb), "practice" (noun), "Personalize" with a z.
 - Daily limits: 10 corrections logged out, 50 logged in, 500 for everyone together, and 10 saves of new writing samples (`src/lib/usage.ts`).
 - Not built yet: Word and PDF samples.
 - Stack: Next.js 16 (App Router, breaking changes; see AGENTS.md), Tailwind, shadcn-style components, Lucide icons, OpenAI on the server.

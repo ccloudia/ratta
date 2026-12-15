@@ -29,7 +29,7 @@ typography:
     letterSpacing: "-0.04em"
   display-write:
     fontFamily: "Lora, serif"
-    fontSize: "62px"
+    fontSize: "56px"
     fontWeight: 400
     lineHeight: "72px"
     letterSpacing: "-0.03em"
@@ -40,10 +40,9 @@ typography:
     lineHeight: "76px"
   display-results:
     fontFamily: "Lora, serif"
-    fontSize: "54px"
+    fontSize: "51px"
     fontWeight: 400
-    lineHeight: "74px"
-    letterSpacing: "-0.009em"
+    lineHeight: "69px"
   display-notice:
     fontFamily: "Lora, serif"
     fontSize: "44px"
@@ -58,9 +57,10 @@ typography:
     letterSpacing: "-0.03em"
   text-corrected:
     fontFamily: "Lora, serif"
-    fontSize: "30px"
+    fontSize: "24px"
     fontWeight: 400
-    lineHeight: "44px"
+    lineHeight: "35px"
+    letterSpacing: "-0.01em"
   section:
     fontFamily: "Lora, serif"
     fontSize: "28px"
@@ -73,9 +73,9 @@ typography:
     lineHeight: "32px"
   text-editor:
     fontFamily: "Lora, serif"
-    fontSize: "18px"
+    fontSize: "24px"
     fontWeight: 400
-    lineHeight: "28px"
+    lineHeight: "35px"
     letterSpacing: "-0.01em"
   lead:
     fontFamily: "Inter, sans-serif"
@@ -103,7 +103,7 @@ typography:
     fontWeight: 400
     lineHeight: "18px"
 rounded:
-  sheet: "2px"
+  sheet: "16px"
   button: "4px"
   mark: "4px"
   drop-area: "5px"
@@ -120,7 +120,7 @@ spacing:
   2xl: "40px"
   page-x: "48px"
   page-x-phone: "24px"
-  sheet: "50px"
+  sheet: "32px"
 components:
   button-primary:
     backgroundColor: "{colors.action-lime}"
@@ -147,10 +147,10 @@ components:
     backgroundColor: "{colors.lime-faint}"
     textColor: "{colors.brand-burgundy}"
   writing-sheet:
-    backgroundColor: "{colors.paper}"
+    backgroundColor: "{colors.menu-white}"
     textColor: "{colors.ink}"
     rounded: "{rounded.sheet}"
-    padding: "50px"
+    padding: "32px"
   highlight-mark:
     backgroundColor: "{colors.highlight-lime}"
     textColor: "{colors.ink}"
@@ -209,14 +209,15 @@ Colours live in three layers in `src/app/globals.css`: **primitives** (full 50�
 - **Avatar Blush** (`avatar-blush`, `bg-surface-avatar`): the round account button.
 
 ### Neutral
-- **Paper** (`paper`, `bg-surface-paper`): the background of every screen and the writing sheet.
+- **Paper** (`paper`, `bg-surface-paper`): the background of every screen.
 - **Ink** (`ink`, `text-foreground`): headlines, the user's text, explanations.
 - **Secondary Ink** (`ink-secondary`, `text-muted-foreground`): supporting lines, dates, quiet buttons, the old word in "old → new".
 - **Tertiary Ink** (`ink-tertiary`): labels on disabled buttons only.
 - **Strong Border** (`border-strong`, `border-border-strong`): the rules between areas.
+- **Writing Grey** (`border-writing`, #a7a49e): the edge of the text box while the caret is in it. Light on purpose (2.5:1 on white). Not burgundy, which marks mistakes and errors, and not lime, which is too faint on white (1.4:1) and belongs to the right word and the main button.
 - **Border** (`border-default`): disabled buttons and the progress track.
 - **Gap Grey** (`gap-grey`): an open gap in Practice.
-- **Menu White** (`menu-white`) and **Menu Selected** (`menu-selected`): menus and toasts, the only white surfaces.
+- **Menu White** (`menu-white`) and **Menu Selected** (`menu-selected`): menus, toasts and the text box, the only white surfaces (the box uses `bg-surface-card`).
 
 ### Feedback
 - **Error** (`error-red`): a message or an over-the-limit count. Plain text, no box. Form rules in error use the burgundy `destructive` token.
@@ -226,7 +227,7 @@ Colours live in three layers in `src/app/globals.css`: **primitives** (full 50�
 
 **The Right-Word Rule.** Lime marks the right word. Burgundy marks the user's original mistake or the pen's note about it. Never mark a mistake in lime.
 
-**The Semantic-Only Rule.** Use semantic or shadcn utilities in components, not raw hex or primitives. The known exceptions are the Practice cues (lime and burgundy ramp steps), the form-field rule (`neutral-500`), the menu shadow and the chartreuse ink layer on the Write collage. Don't add more: add a semantic token instead.
+**The Semantic-Only Rule.** Use semantic or shadcn utilities in components, not raw hex or primitives. The known exceptions are the Practice cues (lime and burgundy ramp steps), the form-field rule (`neutral-500`) and the two shadows (menus, writing box). Don't add more: add a semantic token instead.
 
 ## Typography
 
@@ -238,8 +239,8 @@ Colours live in three layers in `src/app/globals.css`: **primitives** (full 50�
 
 ### Hierarchy
 - **Wordmark** (800, 34px): lowercase "rätta", burgundy.
-- **Display** (Lora 400): one headline per screen. 62px on Write (its second line 66px), 56px on Learn and Personalize, 54px on results and login, 48px on "Password updated", 44px on the empty Learn page and the end of Practice. Phones: 34–40px.
-- **Corrected text** (Lora 400, 30/44; phones 22/34): the user's text on the results screen, both to read and to edit in place.
+- **Display** (Lora 400): one headline per screen. 56px on Write, Learn and Personalize, 51px on results, 54px on login, 48px on "Password updated", 44px on the empty Learn page and the end of Practice. Phones: 34–40px.
+- **Corrected text** (Lora 400, 24/35; phones 20/28): the user's text on the results screen, both to read and to edit in place.
 - **Practice sentence** (Lora 400, 44/66; phones 30/52).
 - **Section** (Lora 400, 26–28/38): "3 corrections", "Writing samples".
 - **Library sentence** (Lora 400, 21/32; phones 19/30).
@@ -258,10 +259,10 @@ Colours live in three layers in `src/app/globals.css`: **primitives** (full 50�
 ## Layout
 
 - **Page:** 48px side padding and 32px above the header on desktop, 24px at the sides on phones. The header is the wordmark on the left, the sections in the middle and the account on the right. On phones the sections drop to their own row.
-- **Write:** one sheet, up to 807px wide, 16px from the right of a 1280px frame, with the collage partly under its left edge. Below 1024px the sheet stands alone.
-- **Results:** up to 1098px. A headline over a rule, then the text (618px), a vertical rule and the corrections (397px). Below 1024px they stack, text first.
-- **Learn:** up to 1104px. Numbered sentences (648px), a vertical rule, then the selected sentence's corrections (374px), which stay in view on desktop. On phones the corrections sit below the list: choosing a sentence scrolls to them, and "Back to sentences" returns.
-- **Personalize:** the same 1104px heading and rule, with one 626px column below.
+- **Write:** the headline and a white writing box, 760px wide, on the right of a 1280px frame. The collage (656px) fills the left and is cut off straight 50px before them. Below 1024px there is no collage.
+- **Results:** up to 1075px. The headline, on the box’s left edge, then the white box (642px, at least 384px tall, with the bar inside it), then 48px and the corrections (385px). No divider between them, no rule under the headline. The dictionary print is at the top right and the ä print in the bottom left corner of the page. Below 1024px they stack, text first; on phones New text and Copy get their own line.
+- **Learn:** up to 1104px. The headline and a line under it, as on Personalize. Numbered sentences, 48px, then the selected sentence's corrections in a white panel (408px), which stays in view on desktop. On phones the corrections sit below the list: choosing a sentence scrolls to them, and "Back to sentences" returns.
+- **Personalize:** the same 1104px heading and rule, then two equal columns 56px apart: instructions, then writing samples. A full-width rule, then “Use as Like me” on the left and Save on the right. Below 1024px everything stacks.
 - **Practice:** no sections in the header. The wordmark, the progress bar (390px) and "Exit practice", then one centred sentence. The last screen has no progress bar.
 - **Log in:** from 1024px the collage fills a 584px column on the left and the form (up to 444px) is centred in the rest. Below that, the form alone.
 - **Nothing jumps.** Controls keep their place between states: the results bar is the same in every state, and controls that don't apply are hidden with their space kept.
@@ -269,7 +270,7 @@ Colours live in three layers in `src/app/globals.css`: **primitives** (full 50�
 
 ## Elevation & Depth
 
-The page is flat. Areas are separated by rules, space and type. Print art overlaps the writing sheet's edge, and that is the only layering on a page.
+The page is flat. Areas are separated by rules, space and type. Only the writing boxes and the corrections panel on Learn are white, with a thin edge and the faintest shadow.
 
 ### Shadow Vocabulary
 - **Menu** (`box-shadow: 0px 2px 6px 0px rgba(0,0,0,0.06), 0px 20px 44px -8px rgba(20,20,26,0.16)`): the tone menu. Toasts use their default shadow.
@@ -279,7 +280,7 @@ The page is flat. Areas are separated by rules, space and type. Print art overla
 
 ## Shapes
 
-Nearly square, like cut paper: the writing sheet 2px, buttons and word marks 4px, the drop area 5px. Softer corners belong to things above the page (menus 14px) and to the gap in Practice (12px). Circles are for the account avatar, "Try again" and the right/wrong cues. The selected number in Learn sits on a lime patch tilted by 3 degrees.
+Nearly square, like cut paper: buttons and word marks 4px, the drop area 5px. Softer corners belong to things above the page (menus 14px) to the writing box (16px) and to the gap in Practice (12px). Circles are for the account avatar, "Try again" and the right/wrong cues. The selected number in Learn sits on a lime patch tilted by 3 degrees.
 
 ## Components
 
@@ -287,24 +288,23 @@ Nearly square, like cut paper: the writing sheet 2px, buttons and word marks 4px
 One loud button, and the rest quiet.
 - **Primary** (`<Button size="cta">`): lime, ink label, 44px tall, 4px corners. Practice uses 52 × 200px and login 52px at full width. Disabled is solid grey, not faded lime. While working it stays lime and the same size, and the label becomes the wordmark's ä in ink, its two dots hopping in turn.
 - **Secondary** (`variant="outline"`): transparent with a burgundy outline and label. Used for "Log in" in the header.
-- **Quiet** (Edit, New text, Copy): 13px secondary ink, no box, ink on hover.
-- **Text link** (Keep mine, Undo, login links): burgundy, 600. Underlined on hover, or always under a form.
+- **Quiet** (New text, Copy): 13px secondary ink, no box, ink on hover.
+- **Text link** (Show all, login links): burgundy, 600. Underlined on hover, or always under a form.
 - **Focus:** a 3px burgundy ring at 50%. Pressing moves a button down 1px.
 
-### Writing sheet
-Paper on paper, with a faint 1px edge and 50px padding (24 × 32px on phones). The writing area sits between two rules with a 2px lime caret that blinks while focused. Below it are the tone on the left and "Correct text" on the right, with a quiet ↵ hint. Enter corrects and Shift + Enter makes a new line; on touch screens Return makes a new line.
+### Writing box
+White, with a faint 1px edge, 16px corners, 32px padding (20px on phones) and a barely-there shadow (`0px 4px 16px #2e24140a`). The same box holds the text on Write and on results. Lora 24/35 (20/28 on phones). "Start writing in Swedish…" while empty, with a 2px lime caret that blinks while focused; Write starts with the caret in the box. While you write, the edge turns Writing Grey, with no glow. The tone is on the left, with grey behind it on hover and while open. "Correct text" is on the right, 46px tall with 8px corners and, on Write, a quiet ↵ hint. Enter corrects and Shift + Enter makes a new line; on touch screens Return makes a new line.
 
 ### Corrected text
 The signature of the product. A changed word is a button that flows like text.
 - **Corrected view:** the new word on Highlighter Lime.
-- **As written:** the user's word with a dotted burgundy underline.
-- **Kept:** the user's word with a dotted grey underline, in both views.
+- **Original view:** the user's word with a dotted burgundy underline.
 - **Hover or focus:** a marker stroke is drawn left to right, on the word and its correction together. A pinned word takes the stronger lime.
-- **Elsewhere in the text:** clicking starts editing in place, at that spot. The marks stay while editing and move with the text; changing a marked word removes its mark.
-- **View switch:** two text links on the headline's line, with a burgundy underline that slides.
+- **Elsewhere in the text:** clicking starts editing in place, at that spot, in both views; in the empty space below, at the end. There is no Edit button. The Tab key lands on the white box (burgundy ring) and Enter starts editing. The marks stay while editing and move with the text; changing a marked word removes its mark.
+- **View switch:** two 16px tabs on the headline’s line, with a burgundy underline that slides. Their labels can’t be selected as text. They stay while editing, and each tab keeps its own changes until “Correct text” checks the open one.
 
 ### Corrections column
-Rows between rules: the old word struck through in grey, an arrow and the new word in burgundy, then the reason. Opening a row shows an example and "Keep mine". A kept row fades to 55%. Below are, when logged in, a short note on where corrections are saved, and the tip, both as small text with no box.
+Rows between rules: the old word struck through in grey, an arrow and the new word in burgundy, then the reason. Choosing a row marks it and its word in the stronger lime. Below is the tip, as small text with no box.
 
 ### Form fields
 A 15px label, the text and one rule. No box. The rule turns ink and doubles on focus, and burgundy on error. Passwords have a 24px eye button. Browser autofill is painted over with Paper.
@@ -313,16 +313,16 @@ A 15px label, the text and one rule. No box. The rule turns ink and doubles on f
 Plain 15px links, 45px apart. The current section is burgundy and 600 with a 2px rule under it. The account button is a 40px blush circle with the email's first letter in burgundy Bricolage. The header stays in place between Correct, Learn and Personalize. The burgundy line slides to the section you pick, right on the click.
 
 ### Learn
-Numbered sentences with dates (the year only when it isn't this year). The selected one has its mistakes underlined, and its corrections in the margin: category, "old → new", reason. The bin is faint (50%) until hover or focus, and full strength on touch. Removing leaves "Correction removed. Undo" for five seconds.
+Numbered sentences with dates (the year only when it isn't this year). Rows are 64px, or two lines at most with an ellipsis. The selected one is shown in full at weight 500 with its mistakes underlined, and its corrections are in a white panel styled like the writing box: category, "old → new", reason. The bin is faint (50%) until hover or focus, and full strength on touch. Removing leaves "Correction removed. Undo" for five seconds.
 
 ### Practice
 One sentence with a gap. Right: the gap turns lime, a tick lands on its corner and the next sentence comes in. Wrong: the gap turns burgundy wash with a cross, the prompt stays and a hint appears. "Check answer" with nothing typed asks for an answer.
 
 ### Personalize
-A dashed drop area in paper, a list of samples between rules, and an instructions field that is one line over a rule. Adding a pasted text or removing one shows a toast with Undo.
+The instructions are in the white writing box and the samples in a dashed drop area beside it, both 200px tall with 16px corners, with the character count and the privacy line under them. The three newest samples show between rules; “Show all” opens the rest. Adding a pasted text or removing one shows a toast with Undo.
 
 ### Tone menu
-"Tone: Original" as plain text with an icon and chevron. The menu is white with 14px corners, and each tone has a one-line description. "Like me" sits below a rule and says "Needs login" when logged out. Choosing it then opens log in.
+"Tone: My tone" as plain text with an icon and chevron. The menu is white with 14px corners, and each tone has a one-line description. "Like me" sits below a rule and says "Needs login" when logged out. Choosing it then opens log in.
 
 ### Messages
 - **Errors** are plain text right under the thing that failed.
@@ -330,13 +330,13 @@ A dashed drop area in paper, a list of samples between rules, and an instruction
 - **Empty states** are a print, a serif headline, one line and at most one button.
 
 ### Print art
-Cut-paper prints in `public/art/`: the Write collage, the dictionary vignette and corner ä on results, the login collage, the open book on an empty Learn page and the tick at the end of Practice. Always `aria-hidden`. The page art is hidden below 1024px; the two small prints also show on phones.
+Cut-paper prints in `public/art/`: the Write collage, the dictionary vignette and corner ä on results, the login collage, the open book on an empty Learn page and the tick at the end of Practice. Always `aria-hidden`. The page art is hidden below 1024px, except the small ones on Learn and at the end of Practice.
 
 ### Icons
 Every icon is from Lucide through `<Icon name="…" />` (`src/components/ratta/icon.tsx`), never a Figma SVG. To add one, add it to the `ICONS` map with its Figma size.
 
 ### Motion
-"From print to prose": things print, fade or settle. No bounce. Fast 150ms, default 220ms, expanding 280ms, page 600ms; ease `cubic-bezier(0.22, 1, 0.36, 1)`. On a first visit the collage prints in behind a sweeping mask. Going from Write to results, the collage becomes the corner print and the headline and text move into place. Hovering the wordmark draws a pen line under it (300ms, back in 200ms) and the dots of the ä hop 2.5px, 60ms apart. With reduced motion, every change is instant. On Learn and Personalize the heading shows at once and the rest fades in 4px from below. Grey loading lines appear only after 200ms.
+"From print to prose": things print, fade or settle. No bounce. Fast 150ms, default 220ms, expanding 280ms, page 600ms; ease `cubic-bezier(0.22, 1, 0.36, 1)`. On a first visit the collage prints in behind a sweeping mask. Going from Write to results, the collage becomes the corner print and the headline, box and text move into place. Hovering the wordmark draws a pen line under it (300ms, back in 200ms) and the dots of the ä hop 2.5px, 60ms apart. With reduced motion, every change is instant. On Learn and Personalize the heading shows at once and the rest fades in 4px from below. Grey loading lines appear only after 200ms.
 
 ## Do's and Don'ts
 

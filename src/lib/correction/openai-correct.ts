@@ -214,7 +214,6 @@ function toSuggestion(s: Located<ModelSuggestion>): Suggestion {
     summary: s.summary || `${s.original} → ${s.replacement}`,
     explanation: s.explanation,
     example: s.example || undefined,
-    status: "applied",
   }
 }
 

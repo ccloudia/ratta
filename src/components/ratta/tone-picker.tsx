@@ -26,7 +26,7 @@ export const TONE_OPTIONS: {
   description: string
   requiresLogin?: boolean
 }[] = [
-  { tone: "original", label: "Original", description: "Your own voice. Only mistakes are fixed" },
+  { tone: "original", label: "My tone", description: "Your own voice. Only mistakes are fixed" },
   { tone: "neutral", label: "Neutral", description: "Plain, everyday Swedish" },
   { tone: "warm", label: "Warm", description: "Friendly, as to a colleague you like" },
   { tone: "professional", label: "Professional", description: "Polished, for work email" },
@@ -36,7 +36,7 @@ export const TONE_OPTIONS: {
 type TonePickerProps = {
   value: Tone
   onChange: (tone: Tone) => void
-  /** `field`: "Tone: Original" on the writing screen. `chip`: the smaller "Tone: Original" on results. */
+  /** `field`: "Tone: My tone" on the writing screen. `chip`: the smaller "Tone: My tone" on results. */
   variant?: "field" | "chip"
   isLoggedIn?: boolean
   disabled?: boolean

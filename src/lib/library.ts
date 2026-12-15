@@ -1,6 +1,6 @@
 import "server-only"
 
-import type { CorrectionResult, Suggestion } from "@/lib/correction/types"
+import type { CorrectionResult } from "@/lib/correction/types"
 import { getCurrentUser } from "@/lib/auth"
 import { createSupabaseServerClient } from "@/lib/supabase/server"
 
@@ -69,33 +69,6 @@ export async function libraryWriter() {
     // Saving is a bonus: a failure here must never break the correction.
     if (error) console.error("[library] save failed", error.message)
   }
-}
-
-/**
- * "Keep mine": takes the change out of the library, so it doesn't come up in
- * Practice. Finds it the way libraryWriter skips duplicates: the exact card,
- * or else the same change in an edited version of the sentence.
- */
-export async function removeKept(originalText: string, s: Suggestion) {
-  const user = await getCurrentUser()
-  const supabase = await createSupabaseServerClient()
-  if (!user || !supabase) return
-
-  const { sentence, offset } = sentenceAround(originalText, s.start, s.end)
-  const { data: saved, error } = await supabase
-    .from("saved_changes")
-    .select("id, sentence, change_start")
-    .eq("original", s.original)
-    .eq("replacement", s.replacement)
-    .is("mastered_at", null)
-  if (error) throw new Error(`Couldn't find the card: ${error.message}`)
-
-  const same = saved.filter((row) => sameSentence(row.sentence, sentence))
-  const exact = same.filter((row) => row.sentence === sentence && row.change_start === s.start - offset)
-  const ids = (exact.length > 0 ? exact : same).map((row) => row.id)
-  if (ids.length === 0) return
-  const { error: failed } = await supabase.from("saved_changes").delete().in("id", ids)
-  if (failed) throw new Error(`Couldn't remove the card: ${failed.message}`)
 }
 
 /** The logged-in user's cards, newest first, or null when logged out. */

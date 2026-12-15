@@ -1,6 +1,6 @@
 "use client"
 
-import { Fragment, useCallback, useLayoutEffect, useRef, useState } from "react"
+import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 
 import { Textarea } from "@/components/ui/textarea"
 import type { TextMark } from "@/lib/correction/apply"
@@ -14,7 +14,7 @@ type TextEditorProps = {
   placeholder?: string
   disabled?: boolean
   autoFocus?: boolean
-  /** "write": the Write screen's editor (Lora 18). "page": editing in place on the results page, at the text's own size (Lora 30). */
+  /** "write": the Write screen's editor, a fixed height. "page": editing in place on the results page, as tall as its text. */
   variant?: "write" | "page"
   /** Focus with the caret at this index on mount (editing starts where the text was clicked). */
   initialCaret?: number
@@ -22,19 +22,14 @@ type TextEditorProps = {
   marks?: TextMark[]
 }
 
-/* Shared by the textarea and its measuring mirror so both wrap identically. */
-/* Type per variant, shared by the textarea and its measuring mirror so both wrap identically. */
-const TYPE = {
-  // Figma "Cut paper": Lora 18, -1% tracking.
-  write: "font-serif text-lg leading-7 tracking-[-0.01em] whitespace-pre-wrap break-words md:text-lg",
-  // As the corrected text on the results page (Figma "Correct / Edit in place").
-  page: "font-serif text-[22px] leading-[34px] whitespace-pre-wrap break-words sm:text-[30px] sm:leading-[44px] md:text-[30px]",
-} as const
+/** Figma "White rounded editor": Lora 24/35, -1% tracking. Shared by the textarea, its measuring mirror and the corrected text, so all wrap identically. */
+export const TEXT =
+  "font-serif text-[20px] leading-7 tracking-[-0.01em] whitespace-pre-wrap break-words sm:text-[24px] sm:leading-[35px] md:text-[24px]"
 const BOX = {
-  write: "h-[163px] min-h-[150px]",
+  write: "h-[252px] lg:h-[284px]",
   // As tall as its text, like the corrected text it replaces, so nothing below moves (2026-12-14).
   // Height is set from the text in the layout effect below (CSS field-sizing isn't in every browser).
-  page: "min-h-0 lg:min-h-[260px]",
+  page: "min-h-0 lg:min-h-[256px]",
 } as const
 /** Caret height for 18px type; it scales with the font size. */
 const CARET_HEIGHT = 20
@@ -44,8 +39,8 @@ type CaretPosition = { top: number; left: number; height: number }
 /**
  * Borderless writing area with a custom caret: the native caret can only be
  * recoloured, not thickened, so it's hidden and a lime bar is drawn at the
- * caret position instead. The same bar is the "ready for text" marker in
- * front of the placeholder when the box is empty.
+ * caret position instead. Only while focused; an empty box at rest shows just
+ * the placeholder (Figma 545:998).
  *
  * Position is measured with a hidden mirror: the text up to the caret plus a
  * marker span, laid out with the textarea's exact width and typography.
@@ -54,14 +49,13 @@ export function TextEditor({
   value,
   onChange,
   onSubmit,
-  placeholder = "Write or paste your Swedish text here…",
+  placeholder = "Start writing in Swedish…",
   disabled,
   autoFocus,
   variant = "write",
   initialCaret,
   marks = [],
 }: TextEditorProps) {
-  const TEXT = TYPE[variant]
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const mirrorRef = useRef<HTMLDivElement>(null)
   const markerRef = useRef<HTMLSpanElement>(null)
@@ -95,9 +89,9 @@ export function TextEditor({
       height,
       top: marker.offsetTop - textarea.scrollTop + (marker.offsetHeight - height) / 2,
       // At the start of a line the caret sits just left of the text, so it
-      // doesn't cover the first letter (F27). An empty box keeps it at 0, in
-      // front of the placeholder's indent.
-      left: marker.offsetLeft === 0 ? (textarea.value ? -5 : 0) : marker.offsetLeft - 1,
+      // doesn't cover the first letter (F27), typed or placeholder; nothing
+      // moves on focus.
+      left: marker.offsetLeft === 0 ? -5 : marker.offsetLeft - 1,
     })
   }, [])
 
@@ -113,6 +107,12 @@ export function TextEditor({
     // Mount only: later caret moves are the user's.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  // Coming back from another page: React keeps this one mounted but hidden, so
+  // autoFocus doesn't run again; effects do.
+  useEffect(() => {
+    if (autoFocus) textareaRef.current?.focus({ preventScroll: true })
+  }, [autoFocus])
 
   // "page" grows with its text: as tall as the corrected text it replaces, so nothing below moves.
   useLayoutEffect(() => {
@@ -159,14 +159,14 @@ export function TextEditor({
     return () => observer.disconnect()
   }, [measure])
 
-  const showCaret = !disabled && collapsed && (focused || empty)
+  const showCaret = !disabled && collapsed && focused
 
   return (
     <div className="relative w-full">
       {empty && (
         <div
           aria-hidden
-          className={cn(TEXT, "pointer-events-none absolute inset-x-0 top-0 pl-2 text-text-secondary")}
+          className={cn(TEXT, "pointer-events-none absolute inset-x-0 top-0 text-text-secondary")}
         >
           {placeholder}
         </div>
@@ -182,7 +182,7 @@ export function TextEditor({
                 className={cn(
                   "-mx-0.5 rounded-[4px] box-decoration-clone px-0.5",
                   // py: as tall as the line, like the marks on the results page.
-                  mark.kept ? "underline decoration-muted-foreground decoration-dotted underline-offset-[0.2em]" : "bg-surface-highlight py-[0.09em]"
+                  mark.written ? "underline decoration-text-correction decoration-dotted underline-offset-[0.2em]" : "bg-surface-highlight py-[0.09em]"
                 )}
               >
                 {value.slice(mark.start, mark.end)}
@@ -208,11 +208,7 @@ export function TextEditor({
           key={moveCount}
           aria-hidden
           style={{ top: position.top, left: position.left, height: position.height }}
-          className={cn(
-            "pointer-events-none absolute w-[2px] bg-action-primary",
-            // Blinks only while you can type; otherwise a dim, still "ready" marker (F27).
-            focused ? "animate-text-caret motion-reduce:animate-none" : "opacity-40"
-          )}
+          className="pointer-events-none absolute w-[2px] animate-text-caret bg-action-primary motion-reduce:animate-none"
         />
       )}
 

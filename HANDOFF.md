@@ -105,7 +105,7 @@ Everyone together: 500 a day. Logged-out people are counted by internet connecti
 | `src/hooks/use-correction.ts` | All state for writing, correcting and reviewing |
 | `writing-card.tsx`, `text-editor.tsx`, `tone-picker.tsx` | Writing screen. `writing-card.tsx` also has the working ä |
 | `results-card.tsx`, `suggestion-view.tsx`, `view-toggle.tsx` | Results: the text |
-| `feedback-list.tsx`, `suggestion-actions.tsx`, `tip-card.tsx` | Results: the corrections |
+| `feedback-list.tsx`, `tip-card.tsx` | Results: the corrections |
 | `src/app/api/correct/route.ts`, `src/lib/correction/` | The corrector, the mock and the shared types |
 | `src/app/(app)/learn/`, `library.tsx`, `library-notebook.tsx`, `src/lib/library.ts` | Learn: saved corrections |
 | `src/app/learn/practice/`, `practice.tsx`, `src/lib/practice.ts` | Practice, and what counts as a right answer |
@@ -121,7 +121,7 @@ File names without a folder are in `src/components/ratta/`.
 ## Decisions to keep
 
 **Correcting**
-- There is no Accept button. Changes are applied unless the user presses "Keep mine", which also takes the change out of Learn. Kept words stay kept when only the tone changes.
+- There is no Accept button. Changes are applied; the user edits the text to undo one. "Keep mine", the example sentence and the "Saved to Learn" line were removed on 2026-12-15.
 - The text stays editable after a correction. Enter corrects, Shift + Enter makes a new line. On touch screens Return makes a new line, and the lime button corrects.
 - While Rätta works, the lime button shows an ä with hopping dots.
 - Nothing is shown about length until a text is over the limit.
@@ -136,7 +136,7 @@ File names without a folder are in `src/components/ratta/`.
 
 **Personalize**
 - It's a plain settings page. The user's own instructions go to the corrector as written; only writing samples are analysed.
-- "Like me" needs login. Without a profile it corrects like "Original".
+- "Like me" needs login. Without a profile it corrects like "My tone".
 
 **Design**
 - All text is Lora or Inter. Bricolage Grotesque is only for the logo, the avatar letter and the working ä.

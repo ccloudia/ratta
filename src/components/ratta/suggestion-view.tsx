@@ -1,5 +1,6 @@
 "use client"
 
+import { TEXT } from "@/components/ratta/text-editor"
 import type { ViewMode } from "@/components/ratta/view-toggle"
 import { Button } from "@/components/ui/button"
 import { toSegments } from "@/lib/correction/apply"
@@ -25,8 +26,7 @@ type SuggestionViewProps = {
 }
 
 /**
- * The text, set like a page (Figma "02 / Your text, corrected": Lora 30/44,
- * no sheet). "corrected" shows the copy-ready text with changed words
+ * The text, set exactly as in the editor (Figma 540:915). "corrected" shows the copy-ready text with changed words
  * highlighted in lime, the same lime they light up in while checking (user's
  * call, 2026-12-12); "original" shows the user's own words with a dotted
  * burgundy line. In both, a changed word opens its explanation on click,
@@ -44,7 +44,7 @@ export function SuggestionView({
   busy,
 }: SuggestionViewProps) {
   return (
-    // Keyed by view: switching Corrected / As written cross-fades the text.
+    // Keyed by view: switching Corrected / Original cross-fades the text.
     <p
       key={mode}
       lang="sv"
@@ -54,7 +54,7 @@ export function SuggestionView({
         if (!onEditAt || (event.target as Element).closest("[role=button]")) return
         onEditAt(caretIndexAt(event.currentTarget, event.clientX, event.clientY))
       }}
-      className={cn(onEditAt && "cursor-text", "animate-in duration-(--motion-default) fade-in-0 font-serif text-[22px] leading-[34px] whitespace-pre-wrap text-foreground sm:text-[30px] sm:leading-[44px]")}
+      className={cn(TEXT, onEditAt && "cursor-text", "animate-in text-foreground duration-(--motion-default) fade-in-0")}
     >
       {toSegments(originalText, suggestions).map((segment, index) =>
         segment.kind === "text" ? (
@@ -117,18 +117,15 @@ type ChangeMarkProps = {
 /**
  * One changed word in the text; clicking it opens its explanation in the
  * list. Corrected view: the new word on a lime highlight. Original view:
- * the user's word with a dotted burgundy line. A kept suggestion ("Keep
- * mine") shows the user's word with a light dotted grey line in both views.
+ * the user's word with a dotted burgundy line.
  * Hovering or focusing it (or its row) draws a marker stroke over it, left
  * to right; the open (pinned) one keeps the stronger lime, like its row.
  * Mouse only for hover: on touch, a tap pins it instead.
  */
 export function ChangeMark({ suggestion, mode, active, highlighted = false, onClick, onHighlight }: ChangeMarkProps) {
-  const { original, replacement, status, label } = suggestion
-  const kept = status === "kept"
-  const description = kept
-    ? `${label}: kept “${original}”`
-    : mode === "corrected"
+  const { original, replacement, label } = suggestion
+  const description =
+    mode === "corrected"
       ? `${label}: “${replacement}”, was “${original}”`
       : `${label}: “${original}”, suggested “${replacement}”`
 
@@ -150,16 +147,12 @@ export function ChangeMark({ suggestion, mode, active, highlighted = false, onCl
       className={cn(
         // -mx cancels the px, so the highlight doesn't push words apart.
         "-mx-0.5 inline h-auto cursor-pointer rounded-[4px] border-0 box-decoration-clone px-0.5 py-[0.09em] align-baseline text-[length:inherit] leading-[inherit] font-normal whitespace-normal text-foreground select-text marker-stroke active:not-aria-[haspopup]:translate-y-0 aria-expanded:[--marker:var(--action-primary)]",
-        kept || mode === "original"
-          ? "underline decoration-dotted underline-offset-[0.2em] [--marker:var(--surface-highlight)] hover:bg-transparent aria-expanded:bg-transparent"
-          : "bg-surface-highlight [--marker:var(--action-primary-hover)] hover:bg-surface-highlight aria-expanded:bg-surface-highlight",
-        kept ? "decoration-muted-foreground" : "decoration-text-correction"
+        mode === "original"
+          ? "underline decoration-text-correction decoration-dotted underline-offset-[0.2em] [--marker:var(--surface-highlight)] hover:bg-transparent aria-expanded:bg-transparent"
+          : "bg-surface-highlight [--marker:var(--action-primary-hover)] hover:bg-surface-highlight aria-expanded:bg-surface-highlight"
       )}
     >
-      {/* Keyed by what it shows: Keep mine / Undo cross-fades the words. */}
-      <span key={kept ? "kept" : "applied"} className="animate-in duration-(--motion-fast) fade-in-0">
-        {kept || mode === "original" ? original : replacement}
-      </span>
+      {mode === "original" ? original : replacement}
     </Button>
   )
 }
