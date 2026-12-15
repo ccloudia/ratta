@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils"
 type TextEditorProps = {
   value: string
   onChange: (value: string) => void
-  /** Called on ⌘/Ctrl + Enter. */
+  /** Called on Enter (Shift + Enter is a new line). On touch screens Return is a new line; ⌘/Ctrl + Enter works everywhere. */
   onSubmit?: () => void
   placeholder?: string
   disabled?: boolean
@@ -207,7 +207,9 @@ export function TextEditor({
         }}
         onBlur={() => setFocused(false)}
         onKeyDown={(event) => {
-          if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+          // Not while an input method is still composing a word.
+          if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return
+          if (event.metaKey || event.ctrlKey || !window.matchMedia("(pointer: coarse)").matches) {
             event.preventDefault()
             onSubmit?.()
           }

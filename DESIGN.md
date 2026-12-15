@@ -292,7 +292,7 @@ One loud button, and the rest quiet.
 - **Focus:** a 3px burgundy ring at 50%. Pressing moves a button down 1px.
 
 ### Writing sheet
-Paper on paper, with a faint 1px edge and 50px padding (24 × 32px on phones). The writing area sits between two rules with a 2px lime caret that blinks while focused. Below it are the tone on the left and "Correct text" on the right, with a quiet ⌘ ↵ hint.
+Paper on paper, with a faint 1px edge and 50px padding (24 × 32px on phones). The writing area sits between two rules with a 2px lime caret that blinks while focused. Below it are the tone on the left and "Correct text" on the right, with a quiet ↵ hint. Enter corrects and Shift + Enter makes a new line; on touch screens Return makes a new line.
 
 ### Corrected text
 The signature of the product. A changed word is a button that flows like text.

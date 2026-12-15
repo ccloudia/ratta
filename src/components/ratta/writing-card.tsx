@@ -1,7 +1,6 @@
 "use client"
 
 import Image from "next/image"
-import { useSyncExternalStore } from "react"
 
 import { TextEditor } from "@/components/ratta/text-editor"
 import { TonePicker } from "@/components/ratta/tone-picker"
@@ -10,15 +9,6 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
 import { MAX_TEXT_LENGTH, type Tone } from "@/lib/correction/types"
 import { cn } from "@/lib/utils"
-
-/** "⌘" on Apple devices, "Ctrl" elsewhere; null on the server, so nothing renders until it's known. */
-function useShortcutKey(): string | null {
-  return useSyncExternalStore(
-    () => () => {},
-    () => (/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl"),
-    () => null
-  )
-}
 
 type WritingCardProps = {
   text: string
@@ -46,7 +36,6 @@ export function WritingCard({
 }: WritingCardProps) {
   // Only shown once the text is over the limit (F11; user's call, 2026-12-06).
   const over = text.length - MAX_TEXT_LENGTH
-  const shortcutKey = useShortcutKey()
 
   return (
     // Figma "01 / Write — Cut paper" (322:742), laid out on its 1280 frame:
@@ -131,12 +120,12 @@ export function WritingCard({
                 "Correct text"
               )}
               {/* The shortcut, quietly (F26); hidden on touch screens, which have no keyboard. */}
-              {shortcutKey && !loading && (
+              {!loading && (
                 <kbd
-                  aria-label={`${shortcutKey === "⌘" ? "Command" : "Control"} Enter`}
+                  aria-label="Enter"
                   className="font-sans text-xs font-medium opacity-55 max-sm:hidden pointer-coarse:hidden"
                 >
-                  {shortcutKey} ↵
+                  ↵
                 </kbd>
               )}
             </Button>
