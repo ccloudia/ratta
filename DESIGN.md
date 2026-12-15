@@ -108,7 +108,7 @@ rounded:
   mark: "4px"
   drop-area: "5px"
   menu-item: "6px"
-  practice: "12px"
+  practice-gap: "12px"
   menu: "14px"
   full: "9999px"
 spacing:
@@ -159,7 +159,7 @@ components:
   practice-gap:
     backgroundColor: "{colors.gap-grey}"
     textColor: "{colors.ink}"
-    rounded: "{rounded.practice}"
+    rounded: "{rounded.practice-gap}"
     height: "66px"
   practice-gap-wrong:
     backgroundColor: "{colors.burgundy-wash}"
@@ -279,7 +279,7 @@ The page is flat. Areas are separated by rules, space and type. Print art overla
 
 ## Shapes
 
-Nearly square, like cut paper: the writing sheet 2px, buttons and word marks 4px, the drop area 5px. Softer corners belong to things above the page (menus 14px) and to Practice, where the gap and buttons are 12px. Circles are for the account avatar, "Try again" and the right/wrong cues. The selected number in Learn sits on a lime patch tilted by 3 degrees.
+Nearly square, like cut paper: the writing sheet 2px, buttons and word marks 4px, the drop area 5px. Softer corners belong to things above the page (menus 14px) and to the gap in Practice (12px). Circles are for the account avatar, "Try again" and the right/wrong cues. The selected number in Learn sits on a lime patch tilted by 3 degrees.
 
 ## Components
 

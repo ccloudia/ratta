@@ -296,7 +296,7 @@ function PracticeSession({ cards: sessionCards }: { cards: PracticeCard[] }) {
               )}
             >
               {status === "shown" ? (
-                <Button ref={nextButton} size="cta" onClick={advance} className="h-[52px] w-[200px] rounded-lg">
+                <Button ref={nextButton} size="cta" onClick={advance} className="h-[52px] w-[200px]">
                   {index + 1 < total ? "Next" : "Finish"}
                 </Button>
               ) : status === "wrong" ? (
@@ -309,7 +309,7 @@ function PracticeSession({ cards: sessionCards }: { cards: PracticeCard[] }) {
                   // Lime from the start (Figma); with nothing typed it asks for an answer.
                   onClick={check}
                   tabIndex={status === "right" ? -1 : undefined}
-                  className="h-[52px] w-[200px] rounded-lg"
+                  className="h-[52px] w-[200px]"
                 >
                   Check answer
                 </Button>
@@ -365,7 +365,7 @@ function SessionEnd({ total, saveError }: { total: number; saveError: boolean })
       {saveError && (
         <p className="mt-2 text-sm text-destructive">Some answers couldn’t be saved. Those cards will come back next time.</p>
       )}
-      <Link href="/learn" className={cn(buttonVariants({ size: "cta" }), "mt-[61px] h-[52px] w-[200px] rounded-lg")}>
+      <Link href="/learn" className={cn(buttonVariants({ size: "cta" }), "mt-[61px] h-[52px] w-[200px]")}>
         Back to library
       </Link>
     </div>
