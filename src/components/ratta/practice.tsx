@@ -48,8 +48,8 @@ const HINTS: Record<string, string> = {
 /**
  * One session (Figma "Practice / 01 Word order": Write, Review, Try again):
  * each sentence with a gap where the mistake was. Right: the gap turns lime,
- * a check lands on its corner and the next sentence comes in. Wrong: the gap
- * turns pale burgundy with an X, a hint shows, and the learner tries again.
+ * a pen tick is drawn at its corner and the next sentence comes in. Wrong: the
+ * gap turns pale burgundy with a pen cross, a hint shows, and the learner tries again.
  * A right answer on the first try moves the card to Done; a miss or "Show
  * answer" brings it back next time.
  */
@@ -245,22 +245,7 @@ function PracticeSession({ cards: sessionCards }: { cards: PracticeCard[] }) {
                   />
                   {/* The pen line under an open gap; gone once it's answered. */}
                   {status === "asking" && <span aria-hidden className="absolute inset-x-1.5 bottom-0 h-0.5 bg-text-correction" />}
-                  {(status === "right" || status === "wrong") && (
-                    <span
-                      aria-hidden
-                      className={cn(
-                        "absolute -top-3 -right-3 grid size-7 place-items-center rounded-full animate-in fade-in-0 zoom-in-80 slide-in-from-bottom-[6px] ease-(--ease-standard)",
-                        // Mirrors: lime disc with a dark lime tick; burgundy disc with a pale burgundy X.
-                        status === "right" ? "bg-action-primary text-lime-800 duration-240" : "bg-text-correction text-burgundy-50 duration-200"
-                      )}
-                    >
-                      {status === "right" ? (
-                        <Icon name="circle-check" className="size-[22px] stroke-[1.75]" />
-                      ) : (
-                        <Icon name="circle-x" className="size-[22px] stroke-[1.75]" />
-                      )}
-                    </span>
-                  )}
+                  {(status === "right" || status === "wrong") && <PenMark right={status === "right"} />}
                 </span>
                 {card.fixed.after}
               </p>
@@ -332,6 +317,46 @@ function PracticeSession({ cards: sessionCards }: { cards: PracticeCard[] }) {
         )}
       </main>
     </div>
+  )
+}
+
+/**
+ * The teacher's pen mark at the gap's top-right corner: an olive tick in one
+ * stroke, or a burgundy cross in two, one after the other (280ms in all). Each
+ * stroke is two lines drawn together, slightly apart, so its width varies like
+ * ink (about 2.5–3px). Mounted once per checked answer, so it draws once.
+ */
+const TICK = [["M3.6 14.6C5.6 16 7.7 18.7 9.2 21.9C11.5 15.7 16.1 8.5 23 3.8", "M3.8 14.9C5.6 16.4 7.5 18.9 9.1 21.5C11.8 15.5 16.5 8.8 22.8 4"]]
+const CROSS = [
+  ["M5 5.2C9.4 8.5 14.9 14.7 20.8 21.5", "M5.2 5.1C9.9 8.6 15.3 14.6 20.7 21.2"],
+  ["M21.7 4.3C16.5 8 9.7 15.1 4.8 22.2", "M21.5 4.4C16.2 8.5 9.9 15.5 5 22"],
+]
+
+function PenMark({ right }: { right: boolean }) {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 26 26"
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={cn("pointer-events-none absolute -top-4 -right-3 size-[26px]", right ? "text-lime-800" : "text-brand")}
+    >
+      {(right ? TICK : CROSS).map((lines, stroke) =>
+        lines.map((d) => (
+          <path
+            key={d}
+            d={d}
+            pathLength={1}
+            strokeWidth={2.5}
+            strokeDasharray="1 2"
+            className="animate-ink-draw"
+            style={{ animationDuration: right ? "280ms" : "140ms", animationDelay: `${stroke * 140}ms` }}
+          />
+        ))
+      )}
+    </svg>
   )
 }
 

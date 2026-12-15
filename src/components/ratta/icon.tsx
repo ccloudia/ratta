@@ -4,8 +4,6 @@ import {
   ArrowUpIcon,
   CheckIcon,
   ChevronDownIcon,
-  CircleCheckIcon,
-  CircleXIcon,
   CopyIcon,
   CornerDownLeftIcon,
   EyeIcon,
@@ -48,9 +46,7 @@ const ICONS = {
   /* Figma "Authentication / Password": show / hide password, 24px. */
   eye: { icon: EyeIcon, size: 24, sizeClass: "size-6" },
   "eye-off": { icon: EyeOffIcon, size: 24, sizeClass: "size-6" },
-  /* Figma "Practice / Word order": the right / wrong cue on the gap, and Try again. */
-  "circle-check": { icon: CircleCheckIcon, size: 24, sizeClass: "size-6" },
-  "circle-x": { icon: CircleXIcon, size: 24, sizeClass: "size-6" },
+  /* Figma "Practice / Word order": Try again. */
   retry: { icon: RotateCcwIcon, size: 24, sizeClass: "size-6" },
   info: { icon: InfoIcon, size: 14, sizeClass: "size-3.5" },
   user: { icon: UserIcon, size: 18, sizeClass: "size-[18px]" },

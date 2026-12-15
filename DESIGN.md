@@ -280,7 +280,7 @@ The page is flat. Areas are separated by rules, space and type. Only the writing
 
 ## Shapes
 
-Nearly square, like cut paper: buttons and word marks 4px, the drop area 5px. Softer corners belong to things above the page (menus 14px) to the writing box (16px) and to the gap in Practice (12px). Circles are for the account avatar, "Try again" and the right/wrong cues. The selected number in Learn sits on a lime patch tilted by 3 degrees.
+Nearly square, like cut paper: buttons and word marks 4px, the drop area 5px. Softer corners belong to things above the page (menus 14px) to the writing box (16px) and to the gap in Practice (12px). Circles are for the account avatar and "Try again". The selected number in Learn sits on a lime patch tilted by 3 degrees.
 
 ## Components
 
@@ -316,7 +316,7 @@ Plain 15px links, 45px apart. The current section is burgundy and 600 with a 2px
 Numbered sentences with dates (the year only when it isn't this year). Rows are 64px, or two lines at most with an ellipsis. The selected one is shown in full at weight 500 with its mistakes underlined, and its corrections are in a white panel styled like the writing box: category, "old → new", reason. The bin is faint (50%) until hover or focus, and full strength on touch. Removing leaves "Correction removed. Undo" for five seconds.
 
 ### Practice
-One sentence with a gap. Right: the gap turns lime, a tick lands on its corner and the next sentence comes in. Wrong: the gap turns burgundy wash with a cross, the prompt stays and a hint appears. "Check answer" with nothing typed asks for an answer.
+One sentence with a gap. Right: the gap turns lime, a hand-drawn olive tick is drawn at its top-right corner and the next sentence comes in. Wrong: the gap turns burgundy wash with a hand-drawn burgundy cross (two pen strokes), the prompt stays and a hint appears. "Check answer" with nothing typed asks for an answer.
 
 ### Personalize
 The instructions are in the white writing box and the samples in a dashed drop area beside it, both 200px tall with 16px corners, with the character count and the privacy line under them. The three newest samples show between rules; “Show all” opens the rest. Adding a pasted text or removing one shows a toast with Undo.
@@ -333,10 +333,10 @@ The instructions are in the white writing box and the samples in a dashed drop a
 Cut-paper prints in `public/art/`: the Write collage, the dictionary vignette and corner ä on results, the login collage, the book beside the Learn title and the quotation marks beside Personalize (about 70px, not on phones), the open book on an empty Learn page and the tick at the end of Practice. Always `aria-hidden`. The page art is hidden below 1024px, except the small ones on Learn and at the end of Practice.
 
 ### Icons
-Every icon is from Lucide through `<Icon name="…" />` (`src/components/ratta/icon.tsx`), never a Figma SVG. To add one, add it to the `ICONS` map with its Figma size.
+Every icon is from Lucide through `<Icon name="…" />` (`src/components/ratta/icon.tsx`), never a Figma SVG. To add one, add it to the `ICONS` map with its Figma size. The one exception is the tick and cross in Practice, drawn by hand as pen marks (`PenMark` in `practice.tsx`): 26px, no circle behind them.
 
 ### Motion
-"From print to prose": things print, fade or settle. No bounce. Fast 150ms, default 220ms, expanding 280ms, page 600ms; ease `cubic-bezier(0.22, 1, 0.36, 1)`. On a first visit the collage prints in behind a sweeping mask. Going from Write to results, the collage becomes the corner print and the headline, box and text move into place. Hovering the wordmark draws a pen line under it (300ms, back in 200ms) and the dots of the ä hop 2.5px, 60ms apart. With reduced motion, every change is instant. On Learn and Personalize the heading shows at once and the rest fades in 4px from below. Grey loading lines appear only after 200ms.
+"From print to prose": things print, fade or settle. No bounce. Fast 150ms, default 220ms, expanding 280ms, page 600ms; ease `cubic-bezier(0.22, 1, 0.36, 1)`. On a first visit the collage prints in behind a sweeping mask. Going from Write to results, the collage becomes the corner print and the headline, box and text move into place. Hovering the wordmark draws a pen line under it (300ms, back in 200ms) and the dots of the ä hop 2.5px, 60ms apart. The pen marks in Practice draw in 280ms. With reduced motion, every change is instant. On Learn and Personalize the heading shows at once and the rest fades in 4px from below. Grey loading lines appear only after 200ms.
 
 ## Do's and Don'ts
 
