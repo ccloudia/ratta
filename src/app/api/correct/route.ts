@@ -52,7 +52,7 @@ export async function POST(request: Request) {
   const input = text.normalize("NFC")
   const apiKey = openaiKey()
   const encoder = new TextEncoder()
-  // Logged in: each change is also saved to My library once the result is sent.
+  // Logged in: each change is also saved to My library just before the result is sent.
   const saveToLibrary = await libraryWriter()
   // My voice: the user's own instructions, as written, win over the style read from their texts.
   const profile = tone === "like-me" ? await getVoiceProfile().catch(() => null) : null
@@ -77,8 +77,9 @@ export async function POST(request: Request) {
               voice,
             })
           : await streamMock(input, tone as Tone, onSuggestion)
+        // Saved before `done`, so a "Keep mine" right after it finds the card to remove.
+        await saveToLibrary?.(result).catch((error) => console.error("[library] save failed", error))
         send({ type: "done", result })
-        await saveToLibrary?.(result)
       } catch (error) {
         if (!request.signal.aborted) send({ type: "error", error: userMessage(error) })
       } finally {

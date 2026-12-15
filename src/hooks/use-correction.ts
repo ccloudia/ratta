@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 
+import { setKept } from "@/app/learn/actions"
 import { applySuggestions } from "@/lib/correction/apply"
 import { MAX_TEXT_LENGTH } from "@/lib/correction/types"
 import type {
@@ -82,6 +83,11 @@ function carryKept(next: CorrectionResult, previous: CorrectionResult | null): C
   }
 }
 
+/** Keeps the library in step with "Keep mine" and Undo. A bonus: a failure never disturbs the results. */
+function syncLibrary(originalText: string, suggestion: Suggestion, kept: boolean) {
+  setKept(originalText, suggestion, kept).catch((error) => console.error("[library] keep failed", error))
+}
+
 /** Applies a state change at once; the default for `reveal`. */
 const immediately = (change: () => void) => change()
 
@@ -134,8 +140,8 @@ export function useCorrection({ reveal = immediately }: { reveal?: (change: () =
       input: string,
       withTone: Tone,
       from: CorrectionPhase,
-      /** A tone change on the same text: carry "Keep mine" choices over. */
-      keepChoices = false
+      /** A tone change on the same text: the result to carry "Keep mine" choices over from. */
+      previous: CorrectionResult | null = null
     ): Promise<boolean> => {
       const id = ++requestId.current
       const isCurrent = () => id === requestId.current
@@ -186,7 +192,10 @@ export function useCorrection({ reveal = immediately }: { reveal?: (change: () =
           })
           return true
         }
-        setResult((previous) => (keepChoices ? carryKept(next, previous) : next))
+        const merged = carryKept(next, previous)
+        setResult(merged)
+        // The server has just saved every change again, the kept ones too.
+        for (const s of merged.suggestions) if (s.status === "kept") syncLibrary(merged.originalText, s, true)
         return true
       } catch (err) {
         failed = true
@@ -245,24 +254,26 @@ export function useCorrection({ reveal = immediately }: { reveal?: (change: () =
       const previous = tone
       setTone(next)
       if (phase !== "results") return
-      const request = run(text, next, "results", true)
+      const request = run(text, next, "results", result)
       const id = requestId.current // run() bumps it before its first await
       void request.then((applied) => {
         // Only if no newer request (another tone, "New text") has taken over.
         if (!applied && requestId.current === id) setTone(previous)
       })
     },
-    [phase, run, text, tone]
+    [phase, result, run, text, tone]
   )
 
-  const setStatus = useCallback((id: string, status: SuggestionStatus) => {
+  const setStatus = (id: string, status: SuggestionStatus) => {
+    const changed = result?.suggestions.find((s) => s.id === id)
+    if (result && changed) syncLibrary(result.originalText, changed, status === "kept")
     setResult((current) =>
       current && {
         ...current,
         suggestions: current.suggestions.map((s) => (s.id === id ? { ...s, status } : s)),
       }
     )
-  }, [])
+  }
 
   const backToWriting = useCallback(() => {
     requestId.current++

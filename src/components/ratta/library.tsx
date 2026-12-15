@@ -9,6 +9,13 @@ import { getLibrary, type LibraryCard } from "@/lib/library"
 import { cn } from "@/lib/utils"
 
 const DATE = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" })
+const DATE_YEAR = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" })
+
+/** "15 Dec", with the year once it isn't this year. */
+function dateLabel(iso: string) {
+  const date = new Date(iso)
+  return (date.getFullYear() === new Date().getFullYear() ? DATE : DATE_YEAR).format(date)
+}
 
 /**
  * My library (Figma "Learn / MVP", 399:697–399:1074): the user's sentences,
@@ -51,7 +58,7 @@ function bySentence(cards: LibraryCard[]): LibrarySentence[] {
     let entry = sentences.get(card.sentence)
     if (!entry) {
       // Cards come newest first, so the first one dates the sentence.
-      entry = { text: card.sentence, date: DATE.format(new Date(card.createdAt)), corrections: [] }
+      entry = { text: card.sentence, date: dateLabel(card.createdAt), corrections: [] }
       sentences.set(card.sentence, entry)
     }
     entry.corrections.push({

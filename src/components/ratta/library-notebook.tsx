@@ -32,6 +32,7 @@ export function LibraryNotebook({ sentences }: { sentences: LibrarySentence[] })
   /** Corrections removed but still undoable (they go for good after UNDO_MS). */
   const [removed, setRemoved] = useState<ReadonlySet<string>>(new Set())
   const notes = useRef<HTMLElement>(null)
+  const list = useRef<HTMLOListElement>(null)
   // A removal can take a sentence away; stay in range.
   const index = Math.min(selected, sentences.length - 1)
   const sentence = sentences[index]
@@ -46,18 +47,27 @@ export function LibraryNotebook({ sentences }: { sentences: LibrarySentence[] })
     })
   }
 
+  function scrollTo(element: HTMLElement | null | undefined, block: ScrollLogicalPosition) {
+    const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    element?.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block })
+  }
+
   function select(next: number) {
     setSelected(next)
     // Phones: the margin is below the list, so bring it into view.
-    if (!window.matchMedia("(min-width: 1024px)").matches) {
-      const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      requestAnimationFrame(() => notes.current?.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" }))
-    }
+    if (!window.matchMedia("(min-width: 1024px)").matches) requestAnimationFrame(() => scrollTo(notes.current, "start"))
+  }
+
+  /** Phones: from the notes back to the sentence they belong to. */
+  function backToSentences() {
+    const row = list.current?.querySelector<HTMLElement>("[aria-pressed=true]")
+    row?.focus({ preventScroll: true })
+    scrollTo(row, "center")
   }
 
   return (
     <div className="flex flex-col gap-10 pt-[31px] lg:flex-row lg:gap-0">
-      <ol className="flex flex-col gap-[5px] lg:w-[648px] lg:shrink-0">
+      <ol ref={list} className="flex flex-col gap-[5px] lg:w-[648px] lg:shrink-0">
         {sentences.map((entry, i) => {
           const active = i === index
           return (
@@ -116,6 +126,15 @@ export function LibraryNotebook({ sentences }: { sentences: LibrarySentence[] })
             </li>
           ))}
         </ul>
+        {sentences.length > 1 && (
+          <button
+            type="button"
+            onClick={backToSentences}
+            className="min-h-11 w-fit cursor-pointer rounded-sm text-[15px] font-semibold text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 lg:hidden"
+          >
+            Back to sentences
+          </button>
+        )}
       </section>
     </div>
   )
@@ -143,7 +162,7 @@ function Marked({ sentence: { text, corrections } }: { sentence: LibrarySentence
 
 /**
  * One correction in the margin (Figma "MVP notes"): its category, the change,
- * and why. Remove shows on hover or focus (always on touch screens); it hides
+ * and why. Remove is faint until hover or focus (full on touch screens); it hides
  * the note at once with Undo, and deletes after a few seconds, or when the
  * user leaves the page.
  */
@@ -234,7 +253,7 @@ function Note({
         onClick={remove}
         aria-label={`Remove correction: ${correction.original} → ${correction.replacement}`}
         title="Remove correction"
-        className="absolute top-4 right-0 flex size-9 cursor-pointer items-center justify-center rounded-[6px] border border-transparent text-foreground opacity-0 outline-none group-focus-within/note:opacity-100 group-hover/note:opacity-100 focus-visible:border-neutral-700 pointer-coarse:opacity-100"
+        className="absolute top-4 right-0 flex size-9 cursor-pointer items-center justify-center rounded-[6px] border border-transparent text-foreground opacity-50 outline-none group-focus-within/note:opacity-100 group-hover/note:opacity-100 focus-visible:border-neutral-700 pointer-coarse:opacity-100"
       >
         <Icon name="trash-18" />
       </button>
