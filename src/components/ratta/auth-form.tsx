@@ -47,15 +47,17 @@ const COPY: Record<Mode, { title: ReactNode; submit: string; pending: string; sw
  */
 const LABEL = "text-[15px] leading-[18px] font-normal text-foreground"
 const FIELD =
-  "mt-2 h-[50px] rounded-none border-0 border-b border-neutral-500 bg-transparent px-0 py-0 text-[18px] text-foreground shadow-none focus-visible:border-foreground focus-visible:shadow-[inset_0_-1px_0_var(--foreground)] focus-visible:ring-0 aria-invalid:border-destructive aria-invalid:ring-0 md:text-[18px] dark:bg-transparent [&[type=password]]:tracking-[2px]"
+  "mt-2 h-[50px] rounded-none border-0 border-b border-neutral-500 bg-transparent px-0 py-0 text-[18px] text-foreground shadow-none focus-visible:border-foreground focus-visible:shadow-[inset_0_-1px_0_var(--foreground)] focus-visible:ring-0 aria-invalid:border-destructive aria-invalid:ring-0 md:text-[18px] dark:bg-transparent [&[type=password]]:tracking-[2px]" +
+  // The browser's blue autofill box, painted over with the page's paper.
+  " autofill:shadow-[inset_0_0_0_50px_var(--surface-paper)] autofill:[-webkit-text-fill-color:var(--foreground)] autofill:focus-visible:shadow-[inset_0_-1px_0_var(--foreground),inset_0_0_0_50px_var(--surface-paper)]"
 /** The Lora headline over the form. */
 const TITLE = "font-serif text-[40px] leading-[46px] font-normal tracking-[-0.03em] text-foreground sm:text-[54px] sm:leading-[60px]"
 /** The eye at the end of a password field: 44px target, burgundy 24px icon. */
 /** Text under a notice's headline (Figma "Password reset" 02–04). */
 const BODY = "mt-4 text-[17px] leading-[25px] text-muted-foreground"
-/** The underlined burgundy link under a form or notice. */
+/** The underlined burgundy link under a form or notice; taller to tap on touch screens. */
 const LINK =
-  "rounded-sm font-semibold text-text-correction underline underline-offset-2 outline-none hover:decoration-2 focus-visible:ring-3 focus-visible:ring-ring/50"
+  "rounded-sm font-semibold text-text-correction underline underline-offset-2 outline-none hover:decoration-2 focus-visible:ring-3 focus-visible:ring-ring/50 pointer-coarse:-my-3.5 pointer-coarse:py-3.5"
 const SUBMIT = "h-[52px] w-full text-base"
 const SHOW =
   "absolute right-0 bottom-[3px] grid size-11 place-items-center rounded-sm text-text-correction outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
@@ -70,6 +72,8 @@ export function AuthForm() {
   const resetFailed = searchParams.get("reset") === "failed"
   // A failed link opens the form that sends a new one.
   const [mode, setMode] = useState<Mode>(confirmFailed ? "signup" : resetFailed ? "reset" : "login")
+  /** What's typed, kept when switching between log in, sign up and reset. */
+  const [email, setEmail] = useState("")
   const [showPassword, setShowPassword] = useState(false)
   const [loginState, loginAction, loginPending] = useActionState(logIn, undefined)
   const [signupState, signupAction, signupPending] = useActionState(signUp, undefined)
@@ -156,7 +160,8 @@ export function AuthForm() {
             autoComplete="email"
             inputMode="email"
             required
-            defaultValue={state?.email}
+            defaultValue={email || state?.email}
+            onChange={(event) => setEmail(event.target.value)}
             autoFocus
             aria-invalid={emailInvalid || undefined}
             className={FIELD}
@@ -174,7 +179,7 @@ export function AuthForm() {
               <button
                 type="button"
                 onClick={() => setMode("reset")}
-                className="rounded-sm text-sm leading-[18px] text-text-correction underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+                className="rounded-sm text-sm leading-[18px] text-text-correction underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50 pointer-coarse:-my-3.5 pointer-coarse:py-3.5"
               >
                 Forgot password?
               </button>
