@@ -56,15 +56,29 @@ export function Voice({ profile }: { profile: Profile | null }) {
     setTexts([...texts, ...kept].slice(0, MAX_TEXTS))
   }
 
-  // "Paste text": a paste anywhere on the page, outside the instructions field, adds a text.
+  /** Adds a pasted text and says so, with Undo: a paste can be a slip. */
+  function addPasted(pasted: string) {
+    const text = pasted.trim()
+    if (!text) return
+    const first = text.split(/\s+/).slice(0, 6).join(" ")
+    const added = { name: words(text) > 6 ? `${first}…` : first, text }
+    addTexts([added])
+    if (text.length > MAX_TEXT_LENGTH || texts.length >= MAX_TEXTS) return
+    toast("Text added", { action: { label: "Undo", onClick: () => setTexts((current) => current.filter((t) => t !== added)) } })
+  }
+
+  function remove(index: number) {
+    const removed = texts[index]
+    setTexts((current) => current.filter((t) => t !== removed))
+    toast("Text removed", { action: { label: "Undo", onClick: () => setTexts((current) => current.toSpliced(index, 0, removed)) } })
+  }
+
+  // A paste anywhere on the page, outside the instructions field, adds a text.
   useEffect(() => {
     function onPaste(event: ClipboardEvent) {
       const target = event.target as HTMLElement
       if (target.closest("textarea, input, [contenteditable]")) return
-      const text = event.clipboardData?.getData("text/plain").trim()
-      if (!text) return
-      const first = text.split(/\s+/).slice(0, 6).join(" ")
-      addTexts([{ name: words(text) > 6 ? `${first}…` : first, text }])
+      addPasted(event.clipboardData?.getData("text/plain") ?? "")
     }
     document.addEventListener("paste", onPaste)
     return () => document.removeEventListener("paste", onPaste)
@@ -72,6 +86,7 @@ export function Voice({ profile }: { profile: Profile | null }) {
 
   function save() {
     const clearing = texts.length === 0 && !description.trim()
+    toast.dismiss() // an Undo from before the save would no longer work
     startSaving(async () => {
       const error = await saveVoice(texts, description)
       toast(error ?? (clearing ? "Your voice was cleared." : "Your voice is saved."))
@@ -81,6 +96,14 @@ export function Voice({ profile }: { profile: Profile | null }) {
   // Save only what changed; with everything removed, saving clears the voice.
   const changed = JSON.stringify([texts, description]) !== JSON.stringify([profile?.texts ?? [], profile?.description ?? ""])
   const canSave = changed && !saving
+
+  // Moving between pages keeps unsaved work (React Activity); closing or reloading asks first.
+  useEffect(() => {
+    if (!changed) return
+    const ask = (event: BeforeUnloadEvent) => event.preventDefault()
+    window.addEventListener("beforeunload", ask)
+    return () => window.removeEventListener("beforeunload", ask)
+  }, [changed])
 
   return (
     <div className="mx-auto flex w-full max-w-[1104px] flex-col">
@@ -99,6 +122,19 @@ export function Voice({ profile }: { profile: Profile | null }) {
             </h2>
             <p className={cn(SUB, "mt-[9px]")}>Add emails, messages or posts you’ve written, preferably in Swedish.</p>
             <Dropzone onAdd={addTexts} />
+            {/* Touch screens have no paste shortcut, so they get a button. */}
+            <button
+              type="button"
+              onClick={() =>
+                navigator.clipboard
+                  .readText()
+                  .then(addPasted)
+                  .catch(() => toast("Couldn’t paste. Allow pasting in your browser and try again."))
+              }
+              className="mt-1 hidden min-h-11 w-fit cursor-pointer items-center self-center rounded-sm px-3 text-[15px] font-semibold text-text-correction outline-none focus-visible:ring-3 focus-visible:ring-ring/50 pointer-coarse:inline-flex"
+            >
+              Paste text
+            </button>
             {texts.length > 0 && (
               <ul className="mt-4 flex flex-col">
                 {texts.map((t, i) => (
@@ -108,7 +144,7 @@ export function Voice({ profile }: { profile: Profile | null }) {
                     <button
                       type="button"
                       aria-label={`Remove ${t.name}`}
-                      onClick={() => setTexts((current) => current.filter((_, j) => j !== i))}
+                      onClick={() => remove(i)}
                       className="-m-1 rounded-sm p-1 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
                     >
                       <Icon name="remove" />
@@ -198,7 +234,10 @@ function Dropzone({ onAdd }: { onAdd: (texts: VoiceText[]) => void }) {
       )}
     >
       <Icon name="upload" className="text-foreground" />
-      <span className="mt-2 text-base leading-[22px] font-semibold text-text-correction">Drop files here or paste text</span>
+      <span className="mt-2 text-base leading-[22px] font-semibold text-text-correction">
+        <span className="pointer-coarse:hidden">Drop files here or paste text</span>
+        <span className="hidden pointer-coarse:inline">Choose files</span>
+      </span>
       <span className="mt-[7px] text-sm leading-[19px] whitespace-pre text-muted-foreground">{`.txt  ·  max ${MAX_TEXTS} texts`}</span>
       <input
         ref={input}
