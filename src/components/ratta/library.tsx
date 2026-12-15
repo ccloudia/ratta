@@ -44,7 +44,22 @@ export async function Library() {
 function LibraryHeading({ exercises }: { exercises: number }) {
   return (
     <header className="grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-[11px] border-b border-border-strong pb-[30px]">
-      <h1 className="font-serif text-[40px] leading-[56px] font-normal text-foreground sm:text-[56px] sm:leading-[76px]">Learn</h1>
+      <div className="relative w-fit">
+        <h1 className="font-serif text-[40px] leading-[56px] font-normal text-foreground sm:text-[56px] sm:leading-[76px]">Learn</h1>
+        {/* The book print beside the title (Figma 558:1046).
+            Not on phones (no room), nor on the empty page, which has its own book. */}
+        {exercises > 0 && (
+          <Image
+            src="/art/learn-book.png"
+            alt=""
+            aria-hidden
+            priority
+            width={71}
+            height={73}
+            className="pointer-events-none absolute top-0.5 left-[calc(100%+24px)] max-w-none max-sm:hidden"
+          />
+        )}
+      </div>
       {exercises > 0 && (
         <Link href="/learn/practice" className={cn(buttonVariants({ size: "cta" }), "sm:min-w-[136px]")}>
           Practise ({exercises})

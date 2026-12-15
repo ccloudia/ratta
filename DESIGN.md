@@ -330,7 +330,7 @@ The instructions are in the white writing box and the samples in a dashed drop a
 - **Empty states** are a print, a serif headline, one line and at most one button.
 
 ### Print art
-Cut-paper prints in `public/art/`: the Write collage, the dictionary vignette and corner ä on results, the login collage, the open book on an empty Learn page and the tick at the end of Practice. Always `aria-hidden`. The page art is hidden below 1024px, except the small ones on Learn and at the end of Practice.
+Cut-paper prints in `public/art/`: the Write collage, the dictionary vignette and corner ä on results, the login collage, the book beside the Learn title and the quotation marks beside Personalize (about 70px, not on phones), the open book on an empty Learn page and the tick at the end of Practice. Always `aria-hidden`. The page art is hidden below 1024px, except the small ones on Learn and at the end of Practice.
 
 ### Icons
 Every icon is from Lucide through `<Icon name="…" />` (`src/components/ratta/icon.tsx`), never a Figma SVG. To add one, add it to the `ICONS` map with its Figma size.

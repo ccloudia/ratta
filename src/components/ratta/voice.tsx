@@ -1,5 +1,6 @@
 "use client"
 
+import Image from "next/image"
 import { useEffect, useRef, useState, useTransition } from "react"
 import { toast } from "sonner"
 
@@ -204,7 +205,19 @@ export function Voice({ profile }: { profile: Profile | null }) {
 function VoiceHeading() {
   return (
     <header className="flex flex-col gap-[11px] border-b border-border-strong pb-[30px]">
-      <h1 className="font-serif text-[40px] leading-[56px] font-normal text-foreground sm:text-[56px] sm:leading-[76px]">Personalize</h1>
+      <div className="relative w-fit">
+        <h1 className="font-serif text-[40px] leading-[56px] font-normal text-foreground sm:text-[56px] sm:leading-[76px]">Personalize</h1>
+        {/* The quotation-mark print beside the title (Figma 560:972). Not on phones, like the book on Learn. */}
+        <Image
+          src="/art/personalize-quote.png"
+          alt=""
+          aria-hidden
+          priority
+          width={68}
+          height={66}
+          className="pointer-events-none absolute top-1 left-[calc(100%+24px)] max-w-none max-sm:hidden"
+        />
+      </div>
       <p className="text-[17px] leading-[23px] text-muted-foreground">
         Share writing samples, give instructions or do both to shape your “Like me” tone.
       </p>
