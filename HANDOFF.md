@@ -101,17 +101,18 @@ Everyone together: 500 a day. Logged-out people are counted by internet connecti
 
 | Path | What |
 |---|---|
-| `src/app/page.tsx`, `ratta-app.tsx` | Correct: switches between writing and results |
+| `src/app/(app)/page.tsx`, `ratta-app.tsx` | Correct: switches between writing and results |
 | `src/hooks/use-correction.ts` | All state for writing, correcting and reviewing |
 | `writing-card.tsx`, `text-editor.tsx`, `tone-picker.tsx` | Writing screen. `writing-card.tsx` also has the working ä |
 | `results-card.tsx`, `suggestion-view.tsx`, `view-toggle.tsx` | Results: the text |
 | `feedback-list.tsx`, `suggestion-actions.tsx`, `tip-card.tsx` | Results: the corrections |
 | `src/app/api/correct/route.ts`, `src/lib/correction/` | The corrector, the mock and the shared types |
-| `src/app/learn/`, `library.tsx`, `library-notebook.tsx`, `src/lib/library.ts` | Learn: saved corrections |
+| `src/app/(app)/learn/`, `library.tsx`, `library-notebook.tsx`, `src/lib/library.ts` | Learn: saved corrections |
 | `src/app/learn/practice/`, `practice.tsx`, `src/lib/practice.ts` | Practice, and what counts as a right answer |
-| `src/app/personalize/`, `voice.tsx`, `src/lib/voice.ts` | Personalize: writing samples and instructions for "Like me" |
+| `src/app/(app)/personalize/`, `src/app/personalize/actions.ts`, `voice.tsx`, `src/lib/voice.ts` | Personalize: writing samples and instructions for "Like me" |
 | `src/app/login/`, `auth-form.tsx`, `auth-layout.tsx`, `src/app/auth/confirm/` | Login, sign-up and password reset |
-| `site-header.tsx`, `account-menu.tsx`, `wordmark.tsx`, `icon.tsx` | Shared pieces |
+| `src/app/(app)/layout.tsx`, `site-header.tsx`, `section-nav.tsx` | The header and menu shared by Correct, Learn and Personalize |
+| `account-menu.tsx`, `wordmark.tsx`, `icon.tsx` | Shared pieces |
 | `src/app/styleguide/` | Style guide, only on your own computer |
 | `supabase/migrations/` | `saved_changes`, `voice_profiles`, `usage_counts` |
 

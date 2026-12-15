@@ -310,7 +310,7 @@ Rows between rules: the old word struck through in grey, an arrow and the new wo
 A 15px label, the text and one rule. No box. The rule turns ink and doubles on focus, and burgundy on error. Passwords have a 24px eye button. Browser autofill is painted over with Paper.
 
 ### Header
-Plain 15px links, 45px apart. The current section is burgundy and 600 with a 2px rule under it. The account button is a 40px blush circle with the email's first letter in burgundy Bricolage.
+Plain 15px links, 45px apart. The current section is burgundy and 600 with a 2px rule under it. The account button is a 40px blush circle with the email's first letter in burgundy Bricolage. The header stays in place between Correct, Learn and Personalize. The burgundy line slides to the section you pick, right on the click.
 
 ### Learn
 Numbered sentences with dates (the year only when it isn't this year). The selected one has its mistakes underlined, and its corrections in the margin: category, "old → new", reason. The bin is faint (50%) until hover or focus, and full strength on touch. Removing leaves "Correction removed. Undo" for five seconds.
@@ -336,7 +336,7 @@ Cut-paper prints in `public/art/`: the Write collage, the dictionary vignette an
 Every icon is from Lucide through `<Icon name="…" />` (`src/components/ratta/icon.tsx`), never a Figma SVG. To add one, add it to the `ICONS` map with its Figma size.
 
 ### Motion
-"From print to prose": things print, fade or settle. No bounce. Fast 150ms, default 220ms, expanding 280ms, page 600ms; ease `cubic-bezier(0.22, 1, 0.36, 1)`. On a first visit the collage prints in behind a sweeping mask. Going from Write to results, the collage becomes the corner print and the headline and text move into place. Hovering the wordmark draws a pen line under it (300ms, back in 200ms) and the dots of the ä hop 2.5px, 60ms apart. With reduced motion, every change is instant.
+"From print to prose": things print, fade or settle. No bounce. Fast 150ms, default 220ms, expanding 280ms, page 600ms; ease `cubic-bezier(0.22, 1, 0.36, 1)`. On a first visit the collage prints in behind a sweeping mask. Going from Write to results, the collage becomes the corner print and the headline and text move into place. Hovering the wordmark draws a pen line under it (300ms, back in 200ms) and the dots of the ä hop 2.5px, 60ms apart. With reduced motion, every change is instant. On Learn and Personalize the heading shows at once and the rest fades in 4px from below. Grey loading lines appear only after 200ms.
 
 ## Do's and Don'ts
 

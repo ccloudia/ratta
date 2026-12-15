@@ -32,7 +32,9 @@ export async function Library() {
   return (
     <div className="mx-auto flex w-full max-w-[1104px] flex-col">
       <LibraryHeading practise={cards.length > 0} />
-      {cards.length > 0 ? <LibraryNotebook sentences={bySentence(cards)} /> : <NoCardsYet />}
+      <div className="animate-arrive">
+        {cards.length > 0 ? <LibraryNotebook sentences={bySentence(cards)} /> : <NoCardsYet />}
+      </div>
     </div>
   )
 }
@@ -77,14 +79,15 @@ function bySentence(cards: LibraryCard[]): LibrarySentence[] {
 
 /**
  * While the library loads: the same layout, with grey lines where the text
- * will be, so switching to Learn shows the page at once. Only the lines pulse.
+ * will be, so switching to Learn shows the page at once. Only the lines pulse,
+ * and only when loading takes a moment.
  */
 export function LibrarySkeleton() {
   const line = "rounded-full bg-foreground/7 motion-safe:animate-pulse"
   return (
     <div aria-busy className="mx-auto flex w-full max-w-[1104px] flex-col">
       <LibraryHeading practise={false} />
-      <div className="flex flex-col gap-10 pt-[31px] lg:flex-row">
+      <div className="flex animate-late flex-col gap-10 pt-[31px] lg:flex-row">
         <div className="flex flex-col gap-[63px] lg:w-[648px]">
           {[["w-[90%]", "w-[60%]"], ["w-[45%]"], ["w-[55%]"]].map((widths, i) => (
             <div key={i} className="flex flex-col gap-4 pt-2 pl-10">

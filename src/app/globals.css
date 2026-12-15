@@ -154,6 +154,10 @@
 
   /* Headline and editor arriving: fade with an 8px rise. */
   --animate-rise: rise var(--motion-page) var(--ease-standard) both;
+  /* Learn and Personalize under their heading: a quick fade with a 4px rise. */
+  --animate-arrive: arrive var(--motion-expand) var(--ease-standard) both;
+  /* Grey loading lines: only after 200ms, so a quick page never flashes them. */
+  --animate-late: arrive var(--motion-expand) var(--ease-standard) 200ms both;
   /* The corrections column: 12px in from the right. */
   --animate-enter-right: enter-right var(--motion-expand) var(--ease-standard) both;
   /* The working ä: its dots hop in turn, with a rest between rounds. */
@@ -163,6 +167,12 @@
     from {
       opacity: 0;
       transform: translateY(8px);
+    }
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
     }
   }
   @keyframes enter-right {

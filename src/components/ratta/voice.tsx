@@ -107,14 +107,9 @@ export function Voice({ profile }: { profile: Profile | null }) {
 
   return (
     <div className="mx-auto flex w-full max-w-[1104px] flex-col">
-      <header className="flex flex-col gap-[11px] border-b border-border-strong pb-[30px]">
-        <h1 className="font-serif text-[40px] leading-[56px] font-normal text-foreground sm:text-[56px] sm:leading-[76px]">Personalize</h1>
-        <p className="text-[17px] leading-[23px] text-muted-foreground">
-          Share writing samples, give instructions or do both to shape your “Like me” tone.
-        </p>
-      </header>
+      <VoiceHeading />
 
-      <div className="flex flex-col pt-8">
+      <div className="flex animate-arrive flex-col pt-8">
         <div className="flex w-full min-w-0 flex-col lg:w-[626px] lg:shrink-0">
           <section aria-labelledby="voice-samples" className="flex flex-col">
             <h2 id="voice-samples" className={HEADING}>
@@ -195,6 +190,34 @@ export function Voice({ profile }: { profile: Profile | null }) {
 
           {profile && <LikeMeSwitch on={profile.likeMeDefault} />}
         </div>
+      </div>
+    </div>
+  )
+}
+
+function VoiceHeading() {
+  return (
+    <header className="flex flex-col gap-[11px] border-b border-border-strong pb-[30px]">
+      <h1 className="font-serif text-[40px] leading-[56px] font-normal text-foreground sm:text-[56px] sm:leading-[76px]">Personalize</h1>
+      <p className="text-[17px] leading-[23px] text-muted-foreground">
+        Share writing samples, give instructions or do both to shape your “Like me” tone.
+      </p>
+    </header>
+  )
+}
+
+/** While the voice loads: the real headings, with grey lines where the form will be. */
+export function VoiceSkeleton() {
+  const line = "rounded-full bg-foreground/7 motion-safe:animate-pulse"
+  return (
+    <div aria-busy className="mx-auto flex w-full max-w-[1104px] flex-col">
+      <VoiceHeading />
+      <div className="flex animate-late flex-col pt-8 lg:w-[626px]">
+        <div className={cn(line, "mt-2 h-6 w-48")} />
+        <div className={cn(line, "mt-5 h-3 w-[70%]")} />
+        <div className="mt-[26px] h-[124px] rounded-[5px] border border-dashed border-border-strong" />
+        <div className={cn(line, "mt-[93px] h-6 w-72 max-w-full")} />
+        <div className={cn(line, "mt-5 h-3 w-[60%]")} />
       </div>
     </div>
   )

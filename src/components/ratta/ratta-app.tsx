@@ -1,7 +1,7 @@
 "use client"
 
 import Image from "next/image"
-import { Suspense, use, useEffect, useRef, useState, type ReactNode } from "react"
+import { Suspense, use, useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
 
 import { ResultsCard } from "@/components/ratta/results-card"
@@ -12,14 +12,13 @@ import type { Tone } from "@/lib/correction/types"
 import { cn } from "@/lib/utils"
 
 /**
- * `header` is the SiteHeader, rendered on the server (it reads the login
- * session). `start` resolves to whether someone is logged in (unlocks "Like
+ * The Correct page, under the shared header. `start` resolves to whether someone is logged in (unlocks "Like
  * me") and to "like-me" when My voice's "Use as Like me" is on; the page shows
  * at once and both apply when it arrives.
  */
 type StartState = { loggedIn: boolean; tone: Tone | null }
 
-export function RattaApp({ header, start }: { header: ReactNode; start?: Promise<StartState> }) {
+export function RattaApp({ start }: { start?: Promise<StartState> }) {
   // "From print to prose": the results arrive through a view transition, and
   // every way back to the editor reverses it (src/lib/motion.ts).
   const correction = useCorrection({ reveal: withMotion })
@@ -28,8 +27,31 @@ export function RattaApp({ header, start }: { header: ReactNode; start?: Promise
   const shown = correction.draft ?? correction.result
   const showResults = correction.phase === "results" && shown
 
+  // The logo and "Correct" link to "/", where we already are: on results, take
+  // them back to an empty Write screen instead. They sit in the shared header,
+  // so listen on the document, before the link itself does.
+  useEffect(() => {
+    if (!showResults) return
+    function onClick(event: MouseEvent) {
+      // ⌘/Ctrl/Shift-click still opens a new tab or window.
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return
+      if (!(event.target as Element).closest('header a[href="/"]')) return
+      event.preventDefault()
+      let restore: (() => void) | undefined
+      void withMotion(() => {
+        restore = correction.startNew()
+      })
+      toast("Started a new text", {
+        action: { label: "Back to result", onClick: () => restore && withMotion(restore) },
+        duration: 8000,
+      })
+    }
+    document.addEventListener("click", onClick, true)
+    return () => document.removeEventListener("click", onClick, true)
+  })
+
   return (
-    <div className="group/app relative isolate flex min-h-dvh flex-1 flex-col bg-surface-paper">
+    <div className="flex flex-1 flex-col">
       {/* Write has its cut-paper collage in the writing card; results have a
           print in the lower margin (Figma "Print / margin — ä": its render
           of the 221×110 corner that shows, flush bottom left; darken blends
@@ -46,27 +68,6 @@ export function RattaApp({ header, start }: { header: ReactNode; start?: Promise
           className="pointer-events-none fixed bottom-0 left-0 mix-blend-darken max-lg:hidden"
         />
       )}
-      {/* The logo (and "Correct" tab) link to "/", where we already are: on
-          results, take them back to an empty Write screen instead. */}
-      <div
-        className="contents"
-        onClickCapture={(event) => {
-          // ⌘/Ctrl/Shift-click still opens a new tab or window.
-          if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return
-          if (!showResults || !(event.target as Element).closest('a[href="/"]')) return
-          event.preventDefault()
-          let restore: (() => void) | undefined
-          void withMotion(() => {
-            restore = correction.startNew()
-          })
-          toast("Started a new text", {
-            action: { label: "Back to result", onClick: () => restore && withMotion(restore) },
-            duration: 8000,
-          })
-        }}
-      >
-        {header}
-      </div>
       {start && (
         <Suspense>
           <Start
