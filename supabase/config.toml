@@ -1,6 +1,6 @@
 project_id = "ratta"
 
 [auth]
-site_url = "http://localhost:3000"
-additional_redirect_urls = ["http://localhost:3000/auth/confirm"]
+site_url = "https://ratta-six.vercel.app"
+additional_redirect_urls = ["https://ratta-six.vercel.app/auth/confirm", "http://localhost:3000/auth/confirm"]
 minimum_password_length = 8
