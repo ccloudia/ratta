@@ -1,154 +1,174 @@
 ---
 name: Rätta
-description: Find the right (Swedish) words.
+description: Sound like yourself in Swedish.
 colors:
-  brand-burgundy: "#8b0923"
-  burgundy-soft: "#fef4f4"
-  burgundy-line: "#fbb1b0"
   action-lime: "#cfe20c"
   action-lime-hover: "#d9ec2f"
+  action-lime-pressed: "#a7b605"
   highlight-lime: "#edf1b0"
-  underline-lime: "#899603"
-  replacement-olive: "#535b02"
+  lime-faint: "#f9fbe0"
+  brand-burgundy: "#8b0923"
+  burgundy-wash: "#fee9e8"
+  avatar-blush: "#e6cacf"
   ink: "#292824"
   ink-secondary: "#716d65"
   ink-tertiary: "#83807a"
-  page-paper: "#f5f5f2"
-  card-white: "#ffffff"
-  sheet-paper: "#f4f3ef"
-  sunken-paper: "#f2f0ec"
+  paper: "#fbf9f3"
+  menu-white: "#ffffff"
+  menu-selected: "#f5f5f2"
+  gap-grey: "#f2f0ec"
   border-default: "#e4e1da"
   border-strong: "#d1cdc7"
   error-red: "#c2281d"
-  error-red-bg: "#fdf0ee"
-  success-green: "#2f6b2a"
-  success-green-bg: "#eef6ec"
-  warning-amber: "#8a5a00"
-  warning-amber-bg: "#fbf4e3"
 typography:
-  display:
-    fontFamily: "Bricolage Grotesque, sans-serif"
-    fontSize: "42px"
-    fontWeight: 700
-    lineHeight: 1.25
-    letterSpacing: "-0.02em"
-  display-mobile:
-    fontFamily: "Bricolage Grotesque, sans-serif"
-    fontSize: "32px"
-    fontWeight: 700
-    lineHeight: 1.25
-    letterSpacing: "-0.02em"
-  logo:
+  wordmark:
     fontFamily: "Bricolage Grotesque, sans-serif"
     fontSize: "34px"
     fontWeight: 800
     lineHeight: 1
     letterSpacing: "-0.04em"
+  display-write:
+    fontFamily: "Lora, serif"
+    fontSize: "62px"
+    fontWeight: 400
+    lineHeight: "72px"
+    letterSpacing: "-0.03em"
+  display-page:
+    fontFamily: "Lora, serif"
+    fontSize: "56px"
+    fontWeight: 400
+    lineHeight: "76px"
+  display-results:
+    fontFamily: "Lora, serif"
+    fontSize: "54px"
+    fontWeight: 400
+    lineHeight: "74px"
+    letterSpacing: "-0.009em"
+  display-notice:
+    fontFamily: "Lora, serif"
+    fontSize: "44px"
+    fontWeight: 400
+    lineHeight: "60px"
+    letterSpacing: "-0.02em"
+  display-phone:
+    fontFamily: "Lora, serif"
+    fontSize: "40px"
+    fontWeight: 400
+    lineHeight: "48px"
+    letterSpacing: "-0.03em"
+  text-corrected:
+    fontFamily: "Lora, serif"
+    fontSize: "30px"
+    fontWeight: 400
+    lineHeight: "44px"
+  section:
+    fontFamily: "Lora, serif"
+    fontSize: "28px"
+    fontWeight: 400
+    lineHeight: "38px"
+  text-library:
+    fontFamily: "Lora, serif"
+    fontSize: "21px"
+    fontWeight: 400
+    lineHeight: "32px"
+  text-editor:
+    fontFamily: "Lora, serif"
+    fontSize: "18px"
+    fontWeight: 400
+    lineHeight: "28px"
+    letterSpacing: "-0.01em"
   lead:
     fontFamily: "Inter, sans-serif"
-    fontSize: "15px"
+    fontSize: "17px"
     fontWeight: 400
-    lineHeight: 1.6
-  title:
-    fontFamily: "Inter, sans-serif"
-    fontSize: "15px"
-    fontWeight: 600
-    lineHeight: 1.4
-  body-text:
-    fontFamily: "Inter, sans-serif"
-    fontSize: "16px"
-    fontWeight: 400
-    lineHeight: 1.75
+    lineHeight: "27px"
   body:
     fontFamily: "Inter, sans-serif"
+    fontSize: "15px"
+    fontWeight: 400
+    lineHeight: "22px"
+  button:
+    fontFamily: "Inter, sans-serif"
     fontSize: "14px"
-    fontWeight: 500
-    lineHeight: 1.4
+    fontWeight: 600
+    lineHeight: "20px"
   small:
     fontFamily: "Inter, sans-serif"
     fontSize: "13px"
     fontWeight: 400
-    lineHeight: 1.5
-  label:
+    lineHeight: "18px"
+  date:
     fontFamily: "Inter, sans-serif"
-    fontSize: "11px"
-    fontWeight: 600
-    lineHeight: 1.5
-    letterSpacing: "0.08em"
+    fontSize: "12px"
+    fontWeight: 400
+    lineHeight: "18px"
 rounded:
+  sheet: "2px"
+  button: "4px"
   mark: "4px"
-  sm: "6px"
-  md: "8px"
-  lg: "12px"
-  xl: "16px"
-  inset-card: "14px"
-  sheet: "18px"
-  chat: "20px"
-  card: "28px"
+  drop-area: "5px"
+  menu-item: "6px"
+  practice: "12px"
+  menu: "14px"
   full: "9999px"
 spacing:
   xs: "8px"
   sm: "12px"
   md: "16px"
   lg: "20px"
-  xl: "28px"
-  2xl: "32px"
-  card-x: "60px"
-  card-y: "56px"
+  xl: "26px"
+  2xl: "40px"
+  page-x: "48px"
+  page-x-phone: "24px"
+  sheet: "50px"
 components:
   button-primary:
     backgroundColor: "{colors.action-lime}"
     textColor: "{colors.ink}"
-    typography: "{typography.body}"
-    rounded: "{rounded.lg}"
+    typography: "{typography.button}"
+    rounded: "{rounded.button}"
     padding: "0 22px"
     height: "44px"
   button-primary-hover:
     backgroundColor: "{colors.action-lime-hover}"
     textColor: "{colors.ink}"
-  button-ghost-pill:
-    backgroundColor: "{colors.card-white}"
+  button-primary-active:
+    backgroundColor: "{colors.action-lime-pressed}"
     textColor: "{colors.ink}"
-    rounded: "{rounded.lg}"
-    padding: "10px 18px"
-  button-send:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.card-white}"
-    rounded: "{rounded.chat}"
-    size: "40px"
-  card-main:
-    backgroundColor: "{colors.card-white}"
-    rounded: "{rounded.card}"
-    padding: "56px 60px"
-  text-sheet:
-    backgroundColor: "{colors.sheet-paper}"
+  button-primary-disabled:
+    backgroundColor: "{colors.border-default}"
+    textColor: "{colors.ink-tertiary}"
+  button-secondary:
+    textColor: "{colors.brand-burgundy}"
+    typography: "{typography.button}"
+    rounded: "{rounded.button}"
+    height: "40px"
+  button-secondary-hover:
+    backgroundColor: "{colors.lime-faint}"
+    textColor: "{colors.brand-burgundy}"
+  writing-sheet:
+    backgroundColor: "{colors.paper}"
     textColor: "{colors.ink}"
-    typography: "{typography.body-text}"
     rounded: "{rounded.sheet}"
-    padding: "20px 24px"
-  tip-card:
-    backgroundColor: "{colors.sheet-paper}"
-    textColor: "{colors.ink}"
-    typography: "{typography.small}"
-    rounded: "{rounded.inset-card}"
-    padding: "14px 16px"
-  explanation-card:
-    backgroundColor: "{colors.card-white}"
-    textColor: "{colors.ink}"
-    typography: "{typography.small}"
-    rounded: "{rounded.inset-card}"
-    padding: "14px 16px"
-  chat-input:
-    backgroundColor: "{colors.card-white}"
-    textColor: "{colors.ink}"
-    typography: "{typography.body-text}"
-    rounded: "{rounded.chat}"
-    padding: "8px 8px 8px 20px"
+    padding: "50px"
   highlight-mark:
     backgroundColor: "{colors.highlight-lime}"
     textColor: "{colors.ink}"
     rounded: "{rounded.mark}"
     padding: "0 2px"
+  practice-gap:
+    backgroundColor: "{colors.gap-grey}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.practice}"
+    height: "66px"
+  practice-gap-wrong:
+    backgroundColor: "{colors.burgundy-wash}"
+    textColor: "{colors.brand-burgundy}"
+  account-avatar:
+    backgroundColor: "{colors.avatar-blush}"
+    textColor: "{colors.brand-burgundy}"
+    rounded: "{rounded.full}"
+    size: "40px"
 ---
 
 # Design System: Rätta
@@ -157,177 +177,182 @@ components:
 
 **Creative North Star: "The Kind Proofreader"**
 
-Rätta is a warm editor's desk. The page is warm off-white paper, the work sits on clean white cards with big soft corners, and corrections show up the way a kind proofreader would mark them: a lime highlighter on the changed word, a burgundy pen for the brand and its notes. Nothing shouts. One lime button says what to do next; everything else steps back so the user's own Swedish text is the thing on the page.
+Rätta looks like a proofreader's page. Everything sits straight on warm paper: a serif headline, the user's Swedish set like a printed text, and corrections in the margin. A lime marker shows what changed, and a burgundy pen shows what was written before. Thin rules and type do the separating, not boxes.
 
-The feel is soft and calm. The interface is an Operate surface: one task (write → correct → review → copy), done mid-day with a real message about to be sent. Calm comes from a narrow palette, generous padding inside a single card per screen, soft diffuse shadows instead of borders, and motion that only fades and settles. Brand character lives in the details: the lowercase Bricolage "rätta" wordmark, the tight-tracked bold headlines, the printed-matter background art (an offset-print disc and the "Rättelser" paper scan) that sits faintly behind the card.
+The feel is calm and editorial. This is a tool for one task (write, correct, review, copy), used in the middle of a day with a real message about to be sent. There is one lime button on each screen and everything else steps back. The character comes from cut-paper print art in burgundy, black and lime. It has a place on each screen where it helps and stays out of the way of the text.
 
-The Figma file "rätta" (key `YQx163Kn2jn41h2cXM8uCc`) is the source of truth. Its tokens are synced into `src/app/globals.css` and always win. Where Figma has a gap, the code fills it with generated in-between shades (OKLCH) or shadcn defaults, and says so in a comment.
+The Figma file "rätta" (key `YQx163Kn2jn41h2cXM8uCc`) is the source of truth. Its tokens are synced into `src/app/globals.css` and always win. Where Figma has a gap, the code uses a generated in-between shade or the shadcn default, and says so in a comment.
 
 **Key Characteristics:**
-- One main white card per screen, 28px corners, floating on a warm paper page with a faint print-art background.
-- Lime is the action and the highlighter; burgundy is the brand and the correction pen; everything else is warm neutral.
-- Bricolage Grotesque for the wordmark and headlines, Inter for everything else.
-- Depth from soft, wide, low-opacity shadows; almost no borders on the big surfaces.
-- The user's Swedish text is set larger and airier (16px, 1.75 line height) than the interface around it.
+- One warm paper surface on every screen. No white cards, no tinted panels, no shadows on the page.
+- Lora for headlines and all Swedish text, Inter for the interface, Bricolage Grotesque only for the wordmark and the avatar letter.
+- Lime means "do this" or "this is the right word". Burgundy means the brand or the correction pen.
+- Thin rules separate areas. Corners are nearly square (2–4px) apart from menus and Practice.
+- Cut-paper print art, always decorative, mostly on wide screens.
 
 ## Colors
 
-A warm-neutral paper palette with two accents that each do one job: lime for doing and highlighting, burgundy for the brand and for marking a correction.
+Warm paper and ink, with two accents that each have a clear job.
 
-Light mode is the only designed theme. The tokens already carry dark values (`.dark`), but there is no dark design in Figma and the app itself never switches to it; only the `/styleguide` page can preview dark. Treat dark as untested.
+Light mode is the only designed theme. The tokens have dark values, but there is no dark design and the app never switches to it. Treat dark as untested.
 
-The colors live in three layers in `src/app/globals.css`: **primitives** (`--color-burgundy-700`, `--color-lime-300`, `--color-neutral-600`, full 50–950 ramps), **semantic tokens** (`--text-primary`, `--surface-card`, `--action-primary`, … with light and dark values), and the **shadcn variables** mapped onto the semantic layer (`--primary`, `--muted-foreground`, `--accent`, …). Components use the semantic or shadcn layer only. The `/styleguide` page (`src/app/styleguide/`) shows the tokens and components live; check new work against it.
+Colours live in three layers in `src/app/globals.css`: **primitives** (full 50–950 ramps), **semantic tokens** (`--surface-paper`, `--text-correction`, `--action-primary`, …) and the **shadcn variables** mapped onto them. Components use the last two.
 
 ### Primary
-- **Proofreader Lime** (`action-lime`, Tailwind `bg-primary` / `bg-action-primary`): the single main action on a screen ("Correct text", "Log in"), the progress fill and the text caret. Hover goes one step lighter (`action-lime-hover`, `hover:bg-action-primary-hover`).
-- **Highlighter Lime** (`highlight-lime`, `bg-accent` / `bg-surface-highlight`): the wash behind a changed word, ghost-button hover, and the selected state in menus. Text on it is always ink.
-- **Underline Olive-Lime** (`underline-lime`, `decoration-lime-500`): the 2px underline under a corrected word in the text.
-- **Replacement Olive** (`replacement-olive`, `text-lime-700`): the new word in an explanation's "old → new" line.
+- **Proofreader Lime** (`action-lime`, `bg-primary`): the main action on a screen, the text caret, the patch behind the selected number in Learn, and a pinned correction. It is one step lighter on hover and one darker when pressed.
+- **Highlighter Lime** (`highlight-lime`, `bg-surface-highlight` / `bg-accent`): the wash behind a corrected word, and a right answer in Practice.
+- **Faint Lime** (`lime-faint`): hover on secondary buttons. The header's "Log in" uses Highlighter Lime instead, because the faint one barely shows there.
 
 ### Secondary
-- **Rätta Burgundy** (`brand-burgundy`, `text-brand` / `bg-surface-brand`): the "rätta" wordmark, the "TIP" label, links (`text-text-link`), the strikethrough colour on an original word (`decoration-text-correction`), and the focus ring (`ring-ring`).
-- **Correction Blush** (`burgundy-soft` with `burgundy-line`, `bg-correction-bg` / `border-correction-border`): reserved for correction surfaces.
+- **Rätta Burgundy** (`brand-burgundy`, `text-brand` / `text-text-correction`): the wordmark, the current section in the header, the new word in "old → new", the dotted line under an original mistake, text links, secondary buttons, the practice progress bar and the focus ring.
+- **Burgundy Wash** (`burgundy-wash`): the gap after a wrong answer in Practice.
+- **Avatar Blush** (`avatar-blush`, `bg-surface-avatar`): the round account button.
 
 ### Neutral
-- **Ink** (`ink`, `text-foreground` / `text-text-primary`): all primary text, and the chat send button's fill.
-- **Secondary Ink** (`ink-secondary`, `text-muted-foreground`): supporting copy, back links, descriptions, the original word in "old → new".
-- **Tertiary Ink** (`ink-tertiary`, `text-text-tertiary`): placeholders and disabled text only.
-- **Page Paper** (`page-paper`, `bg-background`): the page behind everything; also the selected segment in toggles and the badge background in menus.
-- **Card White** (`card-white`, `bg-card`): the main cards, pills, the chat box and popovers.
-- **Sheet Paper** (`sheet-paper`, `bg-surface-sheet`): the results text sheet. Not in Figma; the user's pick (2026-12-03).
-- **Avatar Blush** (`bg-surface-avatar`, `#e6cacf`, Figma "Avatar" fill): the round account button, with a burgundy user icon.
-- **Sunken Paper** (`sunken-paper`, `bg-muted` / `bg-secondary`): secondary buttons and sunken areas.
-- **Border** (`border-default`, `border-border`) and **Strong Border** (`border-strong`, `border-input`): dividers, explanation-card outlines and input strokes.
+- **Paper** (`paper`, `bg-surface-paper`): the background of every screen and the writing sheet.
+- **Ink** (`ink`, `text-foreground`): headlines, the user's text, explanations.
+- **Secondary Ink** (`ink-secondary`, `text-muted-foreground`): supporting lines, dates, quiet buttons, the old word in "old → new".
+- **Tertiary Ink** (`ink-tertiary`): labels on disabled buttons only.
+- **Strong Border** (`border-strong`, `border-border-strong`): the rules between areas.
+- **Border** (`border-default`): disabled buttons and the progress track.
+- **Gap Grey** (`gap-grey`): an open gap in Practice.
+- **Menu White** (`menu-white`) and **Menu Selected** (`menu-selected`): menus and toasts, the only white surfaces.
 
 ### Feedback
-- **Error** (`error-red` on `error-red-bg`, `text-destructive`), **Success** (`success-green` on `success-green-bg`), **Warning** (`warning-amber` on `warning-amber-bg`). Red, green and amber are partly from Figma; the missing shades in each ramp are generated in between, and the code marks which is which.
+- **Error** (`error-red`): a message or an over-the-limit count. Plain text, no box. Form rules in error use the burgundy `destructive` token.
 
 ### Named Rules
-**The Ink-on-Lime Rule.** Text and icons on lime are always ink (`text-primary-foreground` / `--text-on-action`, neutral-900), never white, in both light and dark mode.
+**The Ink-on-Lime Rule.** Text and icons on lime are ink or a very dark lime, never white.
 
-**The Semantic-Only Rule.** Components never use raw hex values or primitives (`bg-lime-300`, `#cfe20c`). Use the semantic or shadcn utilities: `bg-primary`, `bg-surface-card`, `text-muted-foreground`, `text-brand`. The existing exceptions (`text-lime-700` and `decoration-lime-500` on corrections, `text-white` on the chat send button, the shadow rgba values) are known; don't add new ones. If a colour is missing, add a semantic token in `globals.css` first.
+**The Right-Word Rule.** Lime marks the right word. Burgundy marks the user's original mistake or the pen's note about it. Never mark a mistake in lime.
+
+**The Semantic-Only Rule.** Use semantic or shadcn utilities in components, not raw hex or primitives. The known exceptions are the Practice cues (lime and burgundy ramp steps), the form-field rule (`neutral-500`), the menu shadow and the chartreuse ink layer on the Write collage. Don't add more: add a semantic token instead.
 
 ## Typography
 
-**Display Font:** Bricolage Grotesque (via `next/font`, `font-heading`, with the optical-size axis loaded so headings match Figma's width)
-**Body Font:** Inter (via `next/font`, `font-sans`)
+**Display and text font:** Lora, upright only (`font-serif`)
+**Interface font:** Inter (`font-sans`)
+**Wordmark font:** Bricolage Grotesque (`font-heading`)
 
-**Character:** Bricolage brings a slightly quirky, inky grotesque to the wordmark and headlines; Inter keeps everything else neutral and very readable. `h1`–`h4` default to Bricolage in the base layer; set `font-sans` on a heading that should read as UI (the "Feedback" column title does).
+**Character:** Lora makes the page read like print and gives the Swedish text its own voice. Inter stays quiet around it. `h1`–`h4` default to Bricolage in the base layer, so a new heading needs `font-serif`.
 
 ### Hierarchy
-- **Logo** (800, 34px, line height 1, -0.04em): the lowercase "rätta" wordmark in the header, burgundy.
-- **Display** (700, 42px desktop / 32px phone, -0.02em; line height 1.25, except the writing card's 42px headline, which uses 64px to match Figma): one headline per screen ("Find the right (Swedish) words", "3 changes to sound natural.", "Log in"). The headline states the result in plain words.
-- **Lead** (400, 15px, 24px line height): the line under a display headline, in secondary ink.
-- **Title** (600, 15px, Inter): column titles like "Feedback".
-- **Body text** (400, 16px, line height 1.75): the user's Swedish text, in the editor and the text sheet. Always `lang="sv"`.
-- **Body** (500, 14px): feedback rows, menu items, general UI.
-- **Small** (400–600, 13px, line height 1.5): explanations, examples, tips, hints, action links, copy button.
-- **Label** (600, 11px, 0.08em, uppercase): small section labels such as "TIP", in burgundy.
-- Buttons: 14px medium by default, bold on the lime CTA.
+- **Wordmark** (800, 34px): lowercase "rätta", burgundy.
+- **Display** (Lora 400): one headline per screen. 62px on Write (its second line 66px), 56px on Learn and Personalize, 54px on results and login, 48px on "Password updated", 44px on the empty Learn page and the end of Practice. Phones: 34–40px.
+- **Corrected text** (Lora 400, 30/44; phones 22/34): the user's text on the results screen, both to read and to edit in place.
+- **Practice sentence** (Lora 400, 44/66; phones 30/52).
+- **Section** (Lora 400, 26–28/38): "3 corrections", "Writing samples".
+- **Library sentence** (Lora 400, 21/32; phones 19/30).
+- **Editor text** (Lora 400, 18/28, -0.01em): the text on the Write screen. The instructions field on Personalize is 23/32.
+- **Lead** (Inter 400, 17/27): the line under a headline.
+- **Body** (Inter 400, 15/22): explanations, labels, header links. The new word in "old → new" is 600.
+- **Button** (Inter 600, 14/20; 16px on the wide login buttons).
+- **Small** (Inter 400–600, 13/18): quiet actions, notes, tips, category names.
+- **Date** (Inter 400, 12/18): dates in Learn.
 
 ### Named Rules
-**The Text-Is-the-Hero Rule.** The user's Swedish text is set at 16px with a 1.75 line height, larger and airier than any UI copy around it. UI text stays at 15px or smaller.
+**The Text-Is-the-Hero Rule.** Swedish text is always Lora, always `lang="sv"`, and larger than the interface text around it.
 
-**The Upright Rule.** No italics anywhere: not in headlines ("Your text, corrected."), tips, examples, notes or numbers, even where a Figma frame sets a word in italic. Italic emphasis reads as AI-generated polish. Emphasis comes from colour, weight or size, never from slant, and the italic Lora face is not loaded.
+**The Upright Rule.** No italics anywhere, even where a Figma frame sets a word in italic. Italic emphasis reads as AI-generated polish. Use colour, weight or size. The italic Lora face is not loaded.
 
 ## Layout
 
-- **One card per screen.** The page centres a single main card: the writing card is up to 780px wide, the results card up to 1040px, the login card is narrower (460px) with 48px padding on desktop (32 × 24px on phones) and the same corners, shadow and background art. Inside it, everything is a vertical stack.
-- **Card padding:** 56px top/bottom × 60px sides on desktop (`sm:px-[60px] sm:py-14`), 32 × 24px on phones. The results card is a little tighter (36 × 44px). Vertical gaps inside: 28px in the writing card, 20px in the results card.
-- **Results layout:** from `lg` (1024px) the text sheet and a 340px Feedback column sit side by side, 32px apart, split by a vertical separator and aligned at the top. Below `lg` they stack, sheet first.
-- **Header:** the wordmark left, the account pill right, 48px side padding on desktop (24px on phones) and 32px from the top.
-- **Chat box:** the full width of the results card, sticky 24px from the bottom of the results card.
-- **Background art** is `fixed`, decorative (`aria-hidden`), and scales with the viewport as a unit: a print disc bottom-right on the writing screen, an offset-print strip on the right and a faded print-text scan on the left on results.
-- **Touch:** on coarse pointers (`pointer-coarse:`), small text buttons and toggles grow to at least 36–44px tall without changing their look; keyboard hints (⌘ ↵) are hidden.
-- Common spacing steps: 8, 12, 16, 20, 28, 32px.
+- **Page:** 48px side padding and 32px above the header on desktop, 24px at the sides on phones. The header is the wordmark on the left, the sections in the middle and the account on the right. On phones the sections drop to their own row.
+- **Write:** one sheet, up to 807px wide, 16px from the right of a 1280px frame, with the collage partly under its left edge. Below 1024px the sheet stands alone.
+- **Results:** up to 1098px. A headline over a rule, then the text (618px), a vertical rule and the corrections (397px). Below 1024px they stack, text first.
+- **Learn:** up to 1104px. Numbered sentences (648px), a vertical rule, then the selected sentence's corrections (374px), which stay in view on desktop. On phones the corrections sit below the list: choosing a sentence scrolls to them, and "Back to sentences" returns.
+- **Personalize:** the same 1104px heading and rule, with one 626px column below.
+- **Practice:** no sections in the header. The wordmark, the progress bar (390px) and "Exit practice", then one centred sentence. The last screen has no progress bar.
+- **Log in:** from 1024px the collage fills a 584px column on the left and the form (up to 444px) is centred in the rest. Below that, the form alone.
+- **Nothing jumps.** Controls keep their place between states: the results bar is the same in every state, and controls that don't apply are hidden with their space kept.
+- **Touch:** on coarse pointers, small text buttons grow to about 40–46px tall without looking different. Keyboard hints are hidden, and controls that need a mouse or keyboard get a touch version ("Paste text").
 
 ## Elevation & Depth
 
-Depth comes from soft, wide, low-opacity shadows on the big surfaces, never from heavy borders. The shadows are tinted toward a cool near-black (`rgba(20,20,26,…)`) and are barely there: a card should look like it floats a few millimetres above the paper. Inner surfaces (text sheet, tip card) are flat and separated by a tone shift (Sheet Paper on Card White) instead.
+The page is flat. Areas are separated by rules, space and type. Print art overlaps the writing sheet's edge, and that is the only layering on a page.
 
 ### Shadow Vocabulary
-- **Card float** (`box-shadow: 0px 6px 24px 0px rgba(20,20,26,0.06)`): the writing and login cards.
-- **Card float, large** (`box-shadow: 0px 30px 70px -16px rgba(20,20,26,0.08), 0px 6px 24px 0px rgba(0,0,0,0.06)`): the bigger results card.
-- **Popover** (`box-shadow: 0px 2px 6px 0px rgba(0,0,0,0.06), 0px 20px 44px -8px rgba(20,20,26,0.16)`): menus such as the tone picker.
-- **Chat lift** (`filter: drop-shadow(0px 6px 10px rgba(0,0,0,0.06))`): the sticky chat box.
+- **Menu** (`box-shadow: 0px 2px 6px 0px rgba(0,0,0,0.06), 0px 20px 44px -8px rgba(20,20,26,0.16)`): the tone menu. Toasts use their default shadow.
 
 ### Named Rules
-**The Tone-Not-Line Rule.** Inside a card, separate areas with a surface tone (Sheet Paper on Card White), not a border or a second shadow. Borders appear only on small outlined items (explanation card, inputs, toggles).
+**The Rules-Not-Boxes Rule.** Separate areas with a 1px rule or space. No cards, tinted panels, pills or shadows on the page.
 
 ## Shapes
 
-Soft, generous curves that step down as surfaces get smaller: main cards 28px, the text sheet 18px, inset cards (tip, explanation, menus) 14px, buttons 12px (`rounded-lg`, Figma radius/lg), small toggles 6–8px, and the highlight behind a word 4px. The chat box and its send button are rounder (20px), close to a pill. The Figma radius steps are sm 6, md 8, lg 12, xl 16 and full; bigger card radii are set per component.
+Nearly square, like cut paper: the writing sheet 2px, buttons and word marks 4px, the drop area 5px. Softer corners belong to things above the page (menus 14px) and to Practice, where the gap and buttons are 12px. Circles are for the account avatar, "Try again" and the right/wrong cues. The selected number in Learn sits on a lime patch tilted by 3 degrees.
 
 ## Components
 
 ### Buttons
-Soft, calm, and only one of them loud.
-- **Primary CTA** (`<Button size="cta">`): lime fill, ink text, bold 14px, 44px tall, 12px corners, 22px side padding. Hover goes one lime step lighter; pressing nudges it down 1px. Used once per screen. Can carry a `<Spinner>` and a quiet ⌘ ↵ hint at 55% opacity.
-- **Ghost pill** (header "Log in" / "Log out"): white card fill, ink text, semibold, 10 × 18px padding, 12px corners. Hover only fades the white slightly (`hover:bg-card/80`); it does not turn lime like other ghost buttons.
-- **Ghost** (`variant="ghost"`): no fill; hover in Highlighter Lime. Small ghost buttons (`size="sm"`) carry the per-suggestion actions "Keep mine" and "Undo" (13px).
-- **Copy** (`CopyButton`): a ghost button with the copy icon and a 13px semibold "Copy" label that switches to a check and "Copied". Text links like "← Back" are ghost buttons with no padding, in secondary ink, turning ink on hover.
-- **Send** (chat): a 40px ink circle-ish button (20px corners) with a white arrow-up icon. The only white-on-dark element.
-- **Outline / Secondary**: shadcn defaults mapped to tokens; used sparingly ("Back to log in" after sign-up).
-- **Focus:** every button shows a 3px focus ring in burgundy at 50% (`focus-visible:ring-3 ring-ring/50`). Disabled is 50% opacity with a not-allowed cursor.
+One loud button, and the rest quiet.
+- **Primary** (`<Button size="cta">`): lime, ink label, 44px tall, 4px corners. Practice uses 52 × 200px and login 52px at full width. Disabled is solid grey, not faded lime. While working it stays lime and says so ("Correcting", "Checking") with two ink dots, after the dots of the ä.
+- **Secondary** (`variant="outline"`): transparent with a burgundy outline and label. Used for "Log in" in the header.
+- **Quiet** (Edit, New text, Copy): 13px secondary ink, no box, ink on hover.
+- **Text link** (Keep mine, Undo, login links): burgundy, 600. Underlined on hover, or always under a form.
+- **Focus:** a 3px burgundy ring at 50%. Pressing moves a button down 1px.
 
-### Cards / Containers
-- **Main card** (writing, results, login): Card White, 28px corners, Card float shadow, no ring or border.
-- **Text sheet** (`SuggestionView`): Sheet Paper, 18px corners, 20 × 24px padding, a small toolbar row on top (view toggle left, Copy right).
-- **Tip card**: a soft lime tint (`bg-surface-highlight/60`, no border; user's call 2026-12-09, so it doesn't match the text sheet), 14px corners, 14 × 16px padding, a burgundy uppercase "TIP" label over 13px text.
-- **Explanation card**: Card White with a 1px border, 14px corners, 14 × 16px padding. Title is "old → new" (old in secondary ink with a burgundy strikethrough, new in Replacement Olive), then the explanation, then the Swedish example, then the Keep / Undo actions.
+### Writing sheet
+Paper on paper, with a faint 1px edge and 50px padding (24 × 32px on phones). The writing area sits between two rules with a 2px lime caret that blinks while focused. Below it are the tone on the left and "Correct text" on the right, with a quiet ⌘ ↵ hint.
 
-### Inputs / Fields
-- **Writing editor** (`TextEditor`): borderless, transparent, 16px / 1.75 text, a custom 3px lime caret that blinks while focused and dims to 40% when not.
-- **Form fields** (login, shadcn `<Input>`): 44px tall, 12px corners, 14px side padding, 15px text, strong-border stroke, burgundy focus ring; only the field in error turns red. The password field has an eye toggle inside on the right.
-- **Chat box**: white, 20px corners, a 1px lime border at 80% (`border-action-primary/80`), Chat lift shadow. On focus the border turns lime with a 3px lime ring at 40%.
+### Corrected text
+The signature of the product. A changed word is a button that flows like text.
+- **Corrected view:** the new word on Highlighter Lime.
+- **As written:** the user's word with a dotted burgundy underline.
+- **Kept:** the user's word with a dotted grey underline, in both views.
+- **Hover or focus:** a marker stroke is drawn left to right, on the word and its correction together. A pinned word takes the stronger lime.
+- **Elsewhere in the text:** clicking starts editing in place, at that spot.
+- **View switch:** two text links on the headline's line, with a burgundy underline that slides.
 
-### Highlights in the text
-The signature of the product. A changed word is an inline ghost button that flows like text:
-- **Corrected view:** the new word in ink, with a 2px Underline Olive-Lime underline (4px offset).
-- **Original view:** the original word on a Highlighter Lime wash with the same lime underline (4px corners, 2px side padding cancelled by a -2px margin so words don't move).
-- **Kept:** the user's word with a dotted secondary-ink underline, no wash.
-- **While streaming:** each word fades into its lime wash over 700ms as its suggestion arrives.
+### Corrections column
+Rows between rules: the old word struck through in grey, an arrow and the new word in burgundy, then the reason. Opening a row shows an example and "Keep mine". A kept row fades to 55%. Below are a short note on where corrections are saved and the tip, both as small text with no box.
 
-### Toggles and menus
-- **View toggle** (Corrected / Original): a 26px segmented control, 15%-ink border, white track, 12px semibold; the pressed segment takes Page Paper.
-- **Tone picker**: a "Tone: Neutral" trigger (label in secondary ink, value in semibold ink) with a chevron that turns on open; the menu is a 14px-corner popover with the Popover shadow, each option a name plus a one-line description. Options that need an account show a small "Needs login" badge (11px semibold on Page Paper) and stay visible but unselectable.
+### Form fields
+A 15px label, the text and one rule. No box. The rule turns ink and doubles on focus, and burgundy on error. Passwords have a 24px eye button. Browser autofill is painted over with Paper.
 
-### Logged-in header
-- **Section tabs** (Correct / Learn / Personalize): a white pill (`rounded-xl`, 4px padding, soft card shadow) centred in the header; each tab is 14px, `rounded-[9px]`. The current one is filled ink with paper text (`aria-current="page"`); the others are secondary ink, ink on hover. Below `sm` the pill drops to its own row under the wordmark.
-- **Account**: a 40px Avatar Blush circle on the right; its menu shows the email and "Log out".
+### Header
+Plain 15px links, 45px apart. The current section is burgundy and 600 with a 2px rule under it. The account button is a 40px blush circle with the email's first letter in burgundy Bricolage.
 
-### My library
-- **Tabs** ("To practise" / "Done"): text links with a count badge, the current one underlined 2px in ink, on a 10%-ink hairline. No rounded corners on underlined tabs.
-- **Practise box**: "N cards to practise", a progress bar and a round arrow button.
-- **Cards**: `rounded-[18px]`, white, a 6%-ink hairline, in an auto-fill grid (min 260px). The sentence shows the new words in a lime highlight (`bg-accent`, ink text), as in the corrected text view; burgundy is kept for the original mistake (the underline in Practice); "You wrote: …" and the date sit below in 12px secondary ink.
-- **Empty state**: no container, no button, no background art. The `PaperCorrection` illustration (white rounded sheets, a burgundy marker stroke, a lime highlighter patch and dark pen streaks that draw on), then "No cards yet" (24px bold) and one secondary-ink line. An empty **Done** tab uses the same block with `done`: a lime marker tick draws on last, "Nothing practised yet".
+### Learn
+Numbered sentences with dates (the year only when it isn't this year). The selected one has its mistakes underlined, and its corrections in the margin: category, "old → new", reason. The bin is faint (50%) until hover or focus, and full strength on touch. Removing leaves "Correction removed. Undo" for five seconds.
 
-### Feedback list
-An accordion of rows, 14px medium ink, each showing "old → new" in 13px semibold. Rows fade and slide up 4px into place (300ms) as they stream in. Opening a row shows its explanation card.
+### Practice
+One sentence with a gap. Right: the gap turns lime, a tick lands on its corner and the next sentence comes in. Wrong: the gap turns burgundy wash with a cross, the prompt stays and a hint appears. "Check answer" with nothing typed asks for an answer.
 
-### Messages and notes
-- **Errors** are plain red text (`<Alert variant="destructive">` with its box removed: no border, background or padding), placed right under the thing that failed. No toasts or boxed banners for form or request errors.
-- **Standing notes** ("Log in to save this feedback"): 13px secondary ink with a 14px info icon, `role="note"`. A hint, never an alert. Hidden when logged in (it checks for the account menu's `data-logged-in`).
-- **Waiting:** a small `<Spinner>` next to secondary-ink text ("Checking your text…"), or inside the CTA while it works.
+### Personalize
+A dashed drop area in paper, a list of samples between rules, and an instructions field that is one line over a rule. Adding a pasted text or removing one shows a toast with Undo.
+
+### Tone menu
+"Tone: Original" as plain text with an icon and chevron. The menu is white with 14px corners, and each tone has a one-line description. "Like me" sits below a rule and says "Needs login" when logged out. Choosing it then opens log in.
+
+### Messages
+- **Errors** are plain text right under the thing that failed.
+- **Toasts** (bottom centre) confirm something that happened elsewhere or offer a way back ("Undo", "Back to result").
+- **Empty states** are a print, a serif headline, one line and at most one button.
+
+### Print art
+Cut-paper prints in `public/art/`: the Write collage, the dictionary vignette and corner ä on results, the login collage, the open book on an empty Learn page and the tick at the end of Practice. Always `aria-hidden`. The page art is hidden below 1024px; the two small prints also show on phones.
 
 ### Icons
-Every icon is a Lucide icon through `<Icon name="…" />` (`src/components/ratta/icon.tsx`), never a Figma SVG or another set. Sizes are 12–18px to match Figma, stroke 2, colour from the surrounding text. To add one, add an entry to the `ICONS` map with its Figma size.
+Every icon is from Lucide through `<Icon name="…" />` (`src/components/ratta/icon.tsx`), never a Figma SVG. To add one, add it to the `ICONS` map with its Figma size.
 
 ### Motion
-Motion is only ever a fade or a small settle: rows fade and slide 4px (300ms), highlights fade in (700ms), the chevron rotates, the CTA nudges 1px when pressed. The one exception is the empty-state illustration, whose strokes draw on (`animate-ink-draw`, 0.6s, staggered) like a pen, once. Every animation has a `motion-reduce:` fallback that turns it off.
+"From print to prose": things print, fade or settle. No bounce. Fast 150ms, default 220ms, expanding 280ms, page 600ms; ease `cubic-bezier(0.22, 1, 0.36, 1)`. On a first visit the collage prints in behind a sweeping mask. Going from Write to results, the collage becomes the corner print and the headline and text move into place. With reduced motion, every change is instant.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** take colours from the semantic or shadcn utilities (`bg-primary`, `bg-surface-sheet`, `text-muted-foreground`, `text-brand`, `ring-ring`). Check `src/app/globals.css` before inventing anything.
-- **Do** follow Figma first: when Figma has a token, use it exactly; for gaps, use a generated in-between shade or the shadcn default, and say so in a comment.
-- **Do** keep one lime CTA per screen, built with `<Button size="cta">`.
-- **Do** set the user's Swedish text at 16px / 1.75 with `lang="sv"`.
-- **Do** separate areas inside a card with Sheet Paper, not borders.
-- **Do** use `<Icon>` for every icon and add new Lucide icons to its map.
-- **Do** give touch targets extra height with `pointer-coarse:` and keep a `motion-reduce:` fallback on every animation.
-- **Do** reuse the existing components (`src/components/ui` for shadcn primitives, `src/components/ratta` for Rätta patterns) before making new ones.
+- **Do** follow Figma first. For gaps, use a generated in-between shade or the shadcn default and say so in a comment.
+- **Do** build every screen on `bg-surface-paper` and separate areas with `border-border-strong` rules.
+- **Do** keep one lime button per screen, built with `<Button size="cta">`.
+- **Do** set Swedish text in Lora with `lang="sv"`.
+- **Do** give headings `font-serif`.
+- **Do** offer Undo when something is removed or added by accident.
+- **Do** give touch targets extra height with `pointer-coarse:`.
+- **Do** reuse `src/components/ui` and `src/components/ratta` before making something new.
 
 ### Don't:
-- **Don't** put white text on lime. Text on `bg-primary` is always `text-primary-foreground` (ink).
-- **Don't** write raw hex values or primitive colour classes (`#cfe20c`, `bg-lime-300`, `text-neutral-600`) in components. Add a semantic token if something is missing.
+- **Don't** put content in cards, tinted panels or pills, and don't add shadows to the page.
+- **Don't** use italics.
+- **Don't** put white text on lime.
+- **Don't** use raw hex values or primitive colour classes in new components.
+- **Don't** let controls move when the state changes.

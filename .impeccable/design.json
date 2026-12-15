@@ -1,54 +1,9 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-09T18:17:54.085187+00:00",
+  "generatedAt": "2026-12-15T17:59:04.411693+00:00",
   "title": "Design System: Rätta",
   "extensions": {
     "colorMeta": {
-      "brand-burgundy": {
-        "role": "secondary",
-        "displayName": "Rätta Burgundy",
-        "canonical": "var(--brand)",
-        "tonalRamp": [
-          "#350007",
-          "#570011",
-          "#7b021c",
-          "#8b0923",
-          "#b3444b",
-          "#e78f8f",
-          "#fed2d0",
-          "#fef4f4"
-        ]
-      },
-      "burgundy-soft": {
-        "role": "secondary",
-        "displayName": "Correction Blush",
-        "canonical": "var(--correction-bg)",
-        "tonalRamp": [
-          "#350007",
-          "#570011",
-          "#7b021c",
-          "#8b0923",
-          "#b3444b",
-          "#e78f8f",
-          "#fed2d0",
-          "#fef4f4"
-        ]
-      },
-      "burgundy-line": {
-        "role": "secondary",
-        "displayName": "Correction Blush Line",
-        "canonical": "var(--correction-border)",
-        "tonalRamp": [
-          "#350007",
-          "#570011",
-          "#7b021c",
-          "#8b0923",
-          "#b3444b",
-          "#e78f8f",
-          "#fed2d0",
-          "#fef4f4"
-        ]
-      },
       "action-lime": {
         "role": "primary",
         "displayName": "Proofreader Lime",
@@ -66,8 +21,23 @@
       },
       "action-lime-hover": {
         "role": "primary",
-        "displayName": "Proofreader Lime Hover",
+        "displayName": "Proofreader Lime, hover",
         "canonical": "var(--action-primary-hover)",
+        "tonalRamp": [
+          "#181a08",
+          "#2a2f06",
+          "#3e4501",
+          "#6c7602",
+          "#899603",
+          "#cfe20c",
+          "#edf1b0",
+          "#f9fbe0"
+        ]
+      },
+      "action-lime-pressed": {
+        "role": "primary",
+        "displayName": "Proofreader Lime, pressed",
+        "canonical": "var(--action-primary-pressed)",
         "tonalRamp": [
           "#181a08",
           "#2a2f06",
@@ -94,10 +64,10 @@
           "#f9fbe0"
         ]
       },
-      "underline-lime": {
+      "lime-faint": {
         "role": "primary",
-        "displayName": "Underline Olive-Lime",
-        "canonical": "var(--color-lime-500)",
+        "displayName": "Faint Lime",
+        "canonical": "var(--action-secondary-hover)",
         "tonalRamp": [
           "#181a08",
           "#2a2f06",
@@ -109,19 +79,49 @@
           "#f9fbe0"
         ]
       },
-      "replacement-olive": {
-        "role": "primary",
-        "displayName": "Replacement Olive",
-        "canonical": "var(--color-lime-700)",
+      "brand-burgundy": {
+        "role": "secondary",
+        "displayName": "Rätta Burgundy",
+        "canonical": "var(--brand)",
         "tonalRamp": [
-          "#181a08",
-          "#2a2f06",
-          "#3e4501",
-          "#6c7602",
-          "#899603",
-          "#cfe20c",
-          "#edf1b0",
-          "#f9fbe0"
+          "#350007",
+          "#570011",
+          "#7b021c",
+          "#8b0923",
+          "#b3444b",
+          "#e78f8f",
+          "#fed2d0",
+          "#fef4f4"
+        ]
+      },
+      "burgundy-wash": {
+        "role": "secondary",
+        "displayName": "Burgundy Wash",
+        "canonical": "var(--color-burgundy-100)",
+        "tonalRamp": [
+          "#350007",
+          "#570011",
+          "#7b021c",
+          "#8b0923",
+          "#b3444b",
+          "#e78f8f",
+          "#fed2d0",
+          "#fef4f4"
+        ]
+      },
+      "avatar-blush": {
+        "role": "secondary",
+        "displayName": "Avatar Blush",
+        "canonical": "var(--surface-avatar)",
+        "tonalRamp": [
+          "#350007",
+          "#570011",
+          "#7b021c",
+          "#8b0923",
+          "#b3444b",
+          "#e78f8f",
+          "#fed2d0",
+          "#fef4f4"
         ]
       },
       "ink": {
@@ -169,10 +169,10 @@
           "#ffffff"
         ]
       },
-      "page-paper": {
+      "paper": {
         "role": "neutral",
-        "displayName": "Page Paper",
-        "canonical": "var(--surface-page)",
+        "displayName": "Paper",
+        "canonical": "var(--surface-paper)",
         "tonalRamp": [
           "#181611",
           "#292824",
@@ -184,9 +184,9 @@
           "#ffffff"
         ]
       },
-      "card-white": {
+      "menu-white": {
         "role": "neutral",
-        "displayName": "Card White",
+        "displayName": "Menu White",
         "canonical": "var(--surface-card)",
         "tonalRamp": [
           "#181611",
@@ -199,10 +199,10 @@
           "#ffffff"
         ]
       },
-      "sheet-paper": {
+      "menu-selected": {
         "role": "neutral",
-        "displayName": "Sheet Paper",
-        "canonical": "var(--surface-sheet)",
+        "displayName": "Menu Selected",
+        "canonical": "var(--surface-page)",
         "tonalRamp": [
           "#181611",
           "#292824",
@@ -214,10 +214,10 @@
           "#ffffff"
         ]
       },
-      "sunken-paper": {
+      "gap-grey": {
         "role": "neutral",
-        "displayName": "Sunken Paper",
-        "canonical": "var(--surface-sunken)",
+        "displayName": "Gap Grey",
+        "canonical": "var(--color-neutral-100)",
         "tonalRamp": [
           "#181611",
           "#292824",
@@ -273,163 +273,117 @@
           "#fccdc7",
           "#fdf0ee"
         ]
-      },
-      "error-red-bg": {
-        "role": "feedback",
-        "displayName": "Error Wash",
-        "canonical": "var(--feedback-error-bg)",
-        "tonalRamp": [
-          "#3a1512",
-          "#591b17",
-          "#9e251d",
-          "#c2281d",
-          "#e1695e",
-          "#f0857b",
-          "#fccdc7",
-          "#fdf0ee"
-        ]
-      },
-      "success-green": {
-        "role": "feedback",
-        "displayName": "Success",
-        "canonical": "var(--feedback-success)",
-        "tonalRamp": [
-          "#16271a",
-          "#1c3d22",
-          "#2f6b2a",
-          "#468240",
-          "#74b26c",
-          "#8ccb83",
-          "#cee8c9",
-          "#eef6ec"
-        ]
-      },
-      "success-green-bg": {
-        "role": "feedback",
-        "displayName": "Success Wash",
-        "canonical": "var(--feedback-success-bg)",
-        "tonalRamp": [
-          "#16271a",
-          "#1c3d22",
-          "#2f6b2a",
-          "#468240",
-          "#74b26c",
-          "#8ccb83",
-          "#cee8c9",
-          "#eef6ec"
-        ]
-      },
-      "warning-amber": {
-        "role": "feedback",
-        "displayName": "Warning",
-        "canonical": "var(--feedback-warning)",
-        "tonalRamp": [
-          "#2e2410",
-          "#4a3610",
-          "#8a5a00",
-          "#a1701e",
-          "#cf9e48",
-          "#e6b65c",
-          "#f3e0b8",
-          "#fbf4e3"
-        ]
-      },
-      "warning-amber-bg": {
-        "role": "feedback",
-        "displayName": "Warning Wash",
-        "canonical": "var(--feedback-warning-bg)",
-        "tonalRamp": [
-          "#2e2410",
-          "#4a3610",
-          "#8a5a00",
-          "#a1701e",
-          "#cf9e48",
-          "#e6b65c",
-          "#f3e0b8",
-          "#fbf4e3"
-        ]
       }
     },
     "typographyMeta": {
-      "display": {
-        "displayName": "Display",
-        "purpose": "One headline per screen, stating the result in plain words."
-      },
-      "display-mobile": {
-        "displayName": "Display (phone)",
-        "purpose": "The display headline below the sm breakpoint."
-      },
-      "logo": {
+      "wordmark": {
         "displayName": "Wordmark",
-        "purpose": "The lowercase 'rätta' in the header, burgundy."
+        "purpose": "The lowercase 'rätta' in the header."
+      },
+      "display-write": {
+        "displayName": "Display write",
+        "purpose": "The Write headline."
+      },
+      "display-page": {
+        "displayName": "Display page",
+        "purpose": "Learn and Personalize headlines."
+      },
+      "display-results": {
+        "displayName": "Display results",
+        "purpose": "Results and login headlines."
+      },
+      "display-notice": {
+        "displayName": "Display notice",
+        "purpose": "Empty Learn page and the end of Practice."
+      },
+      "display-phone": {
+        "displayName": "Display phone",
+        "purpose": "Headlines on phones."
+      },
+      "text-corrected": {
+        "displayName": "Text corrected",
+        "purpose": "The user's text on the results screen."
+      },
+      "section": {
+        "displayName": "Section",
+        "purpose": "Headings such as '3 corrections'."
+      },
+      "text-library": {
+        "displayName": "Text library",
+        "purpose": "Sentences in Learn."
+      },
+      "text-editor": {
+        "displayName": "Text editor",
+        "purpose": "The text on the Write screen."
       },
       "lead": {
         "displayName": "Lead",
-        "purpose": "The line under a display headline, secondary ink."
-      },
-      "title": {
-        "displayName": "Title",
-        "purpose": "Column titles such as 'Feedback', in Inter."
-      },
-      "body-text": {
-        "displayName": "Body text",
-        "purpose": "The user's Swedish text in the editor and text sheet."
+        "purpose": "The line under a headline."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Feedback rows, menu items, general UI."
+        "purpose": "Explanations, labels, header links."
+      },
+      "button": {
+        "displayName": "Button",
+        "purpose": "Button labels."
       },
       "small": {
         "displayName": "Small",
-        "purpose": "Explanations, examples, tips, hints, action links."
+        "purpose": "Quiet actions, notes, tips."
       },
-      "label": {
-        "displayName": "Label",
-        "purpose": "Uppercase section labels such as 'TIP', burgundy."
+      "date": {
+        "displayName": "Date",
+        "purpose": "Dates in Learn."
       }
     },
     "shadows": [
       {
-        "name": "card-float",
-        "value": "0px 6px 24px 0px rgba(20,20,26,0.06)",
-        "purpose": "Writing and login cards."
-      },
-      {
-        "name": "card-float-large",
-        "value": "0px 30px 70px -16px rgba(20,20,26,0.08), 0px 6px 24px 0px rgba(0,0,0,0.06)",
-        "purpose": "The results card."
-      },
-      {
         "name": "popover",
         "value": "0px 2px 6px 0px rgba(0,0,0,0.06), 0px 20px 44px -8px rgba(20,20,26,0.16)",
         "purpose": "Menus such as the tone picker."
-      },
-      {
-        "name": "chat-lift",
-        "value": "drop-shadow(0px 6px 10px rgba(0,0,0,0.06))",
-        "purpose": "The sticky chat box (filter, not box-shadow)."
       }
     ],
     "motion": [
       {
-        "name": "row-in",
-        "value": "300ms fade + 4px slide up",
-        "purpose": "Feedback rows streaming in."
+        "name": "fast",
+        "value": "150ms",
+        "purpose": "Colour and label changes."
       },
       {
-        "name": "highlight-in",
-        "value": "700ms fade",
-        "purpose": "A word's lime wash appearing while streaming."
+        "name": "default",
+        "value": "220ms",
+        "purpose": "Text and rows fading in; the marker stroke."
       },
       {
-        "name": "caret-blink",
-        "value": "1.06s step-end infinite",
-        "purpose": "The custom lime caret in the editor."
+        "name": "expand",
+        "value": "280ms",
+        "purpose": "The corrections column arriving."
       },
       {
-        "name": "press",
-        "value": "translateY(1px)",
-        "purpose": "Buttons when pressed."
+        "name": "page",
+        "value": "600ms",
+        "purpose": "Screen changes and the first-visit intro."
+      },
+      {
+        "name": "illustration",
+        "value": "700ms",
+        "purpose": "The collage becoming the corner print."
+      },
+      {
+        "name": "stagger",
+        "value": "50ms",
+        "purpose": "Rows following each other."
+      },
+      {
+        "name": "ease-standard",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Default easing."
+      },
+      {
+        "name": "ease-exit",
+        "value": "cubic-bezier(0.4, 0, 1, 1)",
+        "purpose": "Things leaving."
       }
     ],
     "breakpoints": [
@@ -449,115 +403,128 @@
   },
   "components": [
     {
-      "name": "Primary CTA",
+      "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "The one lime action per screen ('Correct text').",
-      "html": "<button class=\"ds-btn-cta\">Correct text <kbd class=\"ds-kbd\">⌘ ↵</kbd></button>",
-      "css": ".ds-btn-cta{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 22px;border:0;border-radius:12px;background:var(--action-primary,#cfe20c);color:var(--text-on-action,#292824);font:700 14px/1 Inter,sans-serif;cursor:pointer;transition:background .15s,transform .1s}.ds-btn-cta:hover{background:var(--action-primary-hover,#d9ec2f)}.ds-btn-cta:active{transform:translateY(1px)}.ds-btn-cta:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(139,9,35,.5)}.ds-kbd{font:500 12px Inter,sans-serif;opacity:.55}"
+      "description": "The one lime action per screen.",
+      "html": "<button class=\"ds-cta\">Correct text</button>",
+      "css": ".ds-cta{height:44px;padding:0 22px;border:0;border-radius:4px;background:var(--action-primary,#cfe20c);color:var(--text-on-action,#292824);font:600 14px/20px Inter,sans-serif;cursor:pointer;transition:background .15s}.ds-cta:hover{background:var(--action-primary-hover,#d9ec2f)}.ds-cta:active{background:var(--action-primary-pressed,#a7b605);transform:translateY(1px)}.ds-cta:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(139,9,35,.5)}"
     },
     {
-      "name": "Ghost Pill",
+      "name": "Secondary Button",
       "kind": "button",
-      "refersTo": "button-ghost-pill",
-      "description": "Header 'Log in' / 'Log out'.",
-      "html": "<button class=\"ds-btn-pill\">Log in</button>",
-      "css": ".ds-btn-pill{height:auto;padding:10px 18px;border:0;border-radius:12px;background:var(--surface-card,#fff);color:var(--text-primary,#292824);font:600 14px/1.2 Inter,sans-serif;cursor:pointer;transition:background .15s}.ds-btn-pill:hover{background:rgba(255,255,255,.8)}.ds-btn-pill:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(139,9,35,.5)}"
+      "refersTo": "button-secondary",
+      "description": "Header 'Log in'.",
+      "html": "<button class=\"ds-sec\">Log in</button>",
+      "css": ".ds-sec{height:40px;width:88px;border:1px solid var(--border-secondary-action,#8b0923);border-radius:4px;background:transparent;color:var(--text-secondary-action,#8b0923);font:600 14px/20px Inter,sans-serif;cursor:pointer}.ds-sec:hover{background:var(--surface-highlight,#edf1b0)}.ds-sec:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(139,9,35,.5)}"
     },
     {
-      "name": "Main Card",
-      "kind": "card",
-      "refersTo": "card-main",
-      "description": "The single white card each screen sits in.",
-      "html": "<div class=\"ds-card\"><h1 class=\"ds-display\">Find the right (Swedish) words</h1><p class=\"ds-lead\">Write or paste a text.</p></div>",
-      "css": ".ds-card{background:var(--surface-card,#fff);border-radius:28px;padding:56px 60px;box-shadow:0px 6px 24px 0px rgba(20,20,26,.06);max-width:780px}.ds-display{margin:0;font:700 42px/1.25 'Bricolage Grotesque',sans-serif;letter-spacing:-.02em;color:var(--text-primary,#292824)}.ds-lead{margin:8px 0 0;font:400 15px/24px Inter,sans-serif;color:var(--text-secondary,#716d65)}"
-    },
-    {
-      "name": "Text Sheet with Highlights",
-      "kind": "custom",
-      "refersTo": "text-sheet",
-      "description": "The user's corrected text with lime-marked changes.",
-      "html": "<div class=\"ds-sheet\"><p lang=\"sv\">Jag <span class=\"ds-mark-corrected\">skulle vilja</span> boka ett möte på <span class=\"ds-mark-original\">torsdag</span>.</p></div>",
-      "css": ".ds-sheet{background:var(--surface-sheet,#f4f3ef);border-radius:18px;padding:20px 24px}.ds-sheet p{margin:0;font:400 16px/1.75 Inter,sans-serif;color:var(--text-primary,#292824)}.ds-mark-corrected{text-decoration:underline 2px #899603;text-underline-offset:4px;cursor:pointer}.ds-mark-original{background:var(--surface-highlight,#edf1b0);border-radius:4px;padding:0 2px;margin:0 -2px;text-decoration:underline 2px #899603;text-underline-offset:4px;cursor:pointer}"
-    },
-    {
-      "name": "Tip Card",
-      "kind": "card",
-      "refersTo": "tip-card",
-      "description": "A short learning tip under the feedback.",
-      "html": "<div class=\"ds-tip\"><div class=\"ds-tip-label\">Tip</div><p>Use 'skulle vilja' for polite requests at work.</p></div>",
-      "css": ".ds-tip{background:var(--surface-sheet,#f4f3ef);border-radius:14px;padding:14px 16px}.ds-tip-label{font:600 11px/1.5 Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--brand,#8b0923)}.ds-tip p{margin:4px 0 0;font:400 13px/1.5 Inter,sans-serif;color:var(--text-primary,#292824)}"
-    },
-    {
-      "name": "Explanation Card",
-      "kind": "card",
-      "refersTo": "explanation-card",
-      "description": "Why one change was made: old → new, reason, example.",
-      "html": "<div class=\"ds-expl\"><div class=\"ds-expl-title\"><s>vill</s> → <b>skulle vilja</b></div><p>Softer and more polite when asking a colleague.</p><p class=\"ds-ex\">Jag skulle vilja ha en kopp kaffe.</p></div>",
-      "css": ".ds-expl{background:var(--surface-card,#fff);border:1px solid var(--border-default,#e4e1da);border-radius:14px;padding:14px 16px;font:400 13px/1.5 Inter,sans-serif;color:var(--text-primary,#292824)}.ds-expl-title{font-weight:600;color:var(--text-secondary,#716d65)}.ds-expl-title s{text-decoration-color:var(--text-correction,#8b0923)}.ds-expl-title b{font-weight:600;color:#535b02}.ds-expl p{margin:8px 0 0}.ds-ex{font-style:italic;color:var(--text-secondary,#716d65)}"
-    },
-    {
-      "name": "Chat Box",
-      "kind": "input",
-      "refersTo": "chat-input",
-      "description": "Sticky box on results for a new text or a tone change.",
-      "html": "<div class=\"ds-chat\"><input placeholder=\"Paste a new text or ask for a tone…\"><button class=\"ds-send\" aria-label=\"Send\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m5 12 7-7 7 7\"/><path d=\"M12 19V5\"/></svg></button></div>",
-      "css": ".ds-chat{display:flex;align-items:center;gap:8px;max-width:620px;background:var(--surface-card,#fff);border:1px solid var(--border-default,#e4e1da);border-radius:20px;padding:8px 8px 8px 20px;filter:drop-shadow(0px 6px 10px rgba(0,0,0,.06));transition:box-shadow .15s,border-color .15s}.ds-chat:focus-within{border-color:var(--action-primary,#cfe20c);box-shadow:0 0 0 3px rgba(207,226,12,.4)}.ds-chat input{flex:1;border:0;outline:none;background:transparent;font:400 16px Inter,sans-serif;color:var(--text-primary,#292824)}.ds-chat input::placeholder{color:var(--text-tertiary,#83807a)}.ds-send{display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:20px;background:var(--text-primary,#292824);color:#fff;cursor:pointer}.ds-send:hover{opacity:.85}"
-    },
-    {
-      "name": "View Toggle",
-      "kind": "chip",
+      "name": "Quiet Button",
+      "kind": "button",
       "refersTo": null,
-      "description": "Corrected / Original segmented control on the text sheet.",
-      "html": "<div class=\"ds-toggle\"><button aria-pressed=\"true\">Corrected</button><button aria-pressed=\"false\">Original</button></div>",
-      "css": ".ds-toggle{display:inline-flex;height:26px;padding:2px;border:1px solid rgba(41,40,36,.15);border-radius:8px;background:var(--surface-card,#fff)}.ds-toggle button{border:0;background:transparent;border-radius:6px;padding:0 8px;font:600 12px Inter,sans-serif;color:var(--text-secondary,#716d65);cursor:pointer}.ds-toggle button:hover{color:var(--text-primary,#292824)}.ds-toggle button[aria-pressed=true]{background:var(--surface-page,#f5f5f2);color:var(--text-primary,#292824)}"
+      "description": "Edit, New text, Copy.",
+      "html": "<button class=\"ds-quiet\">New text</button>",
+      "css": ".ds-quiet{border:0;padding:0;background:transparent;color:var(--text-secondary,#716d65);font:500 13px/18px Inter,sans-serif;cursor:pointer}.ds-quiet:hover{color:var(--text-primary,#292824)}.ds-quiet:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(139,9,35,.5)}"
+    },
+    {
+      "name": "Section Links",
+      "kind": "nav",
+      "refersTo": null,
+      "description": "The header's three sections.",
+      "html": "<nav class=\"ds-nav\"><a aria-current=\"page\" href=\"#\">Correct</a><a href=\"#\">Learn</a><a href=\"#\">Personalize</a></nav>",
+      "css": ".ds-nav{display:flex;gap:45px}.ds-nav a{padding:4px 0;color:var(--text-primary,#292824);font:400 15px/20px Inter,sans-serif;text-decoration:none}.ds-nav a:hover{color:var(--text-correction,#8b0923)}.ds-nav a[aria-current]{color:var(--text-correction,#8b0923);font-weight:600;border-bottom:2px solid}.ds-nav a:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(139,9,35,.5)}"
+    },
+    {
+      "name": "Underline Field",
+      "kind": "input",
+      "refersTo": null,
+      "description": "Login fields: a label, the text and one rule.",
+      "html": "<label class=\"ds-field\">Email address<input type=\"email\" value=\"anna@example.com\"></label>",
+      "css": ".ds-field{display:block;color:var(--text-primary,#292824);font:400 15px/18px Inter,sans-serif}.ds-field input{display:block;width:100%;height:50px;margin-top:8px;padding:0;border:0;border-bottom:1px solid #83807a;background:transparent;color:inherit;font:400 18px Inter,sans-serif;outline:none}.ds-field input:focus-visible{border-color:var(--text-primary,#292824);box-shadow:inset 0 -1px 0 var(--text-primary,#292824)}"
+    },
+    {
+      "name": "Corrected Text",
+      "kind": "custom",
+      "refersTo": "highlight-mark",
+      "description": "The user's text with the changed words marked.",
+      "html": "<p class=\"ds-text\" lang=\"sv\">Igår <button>gick jag</button> hem.</p>",
+      "css": ".ds-text{margin:0;color:var(--text-primary,#292824);font:400 30px/44px Lora,Georgia,serif}.ds-text button{margin:0 -2px;padding:0 2px;border:0;border-radius:4px;background:var(--surface-highlight,#edf1b0);color:inherit;font:inherit;cursor:pointer}.ds-text button:hover{background:var(--action-primary-hover,#d9ec2f)}.ds-text button:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(139,9,35,.5)}"
+    },
+    {
+      "name": "Correction Row",
+      "kind": "custom",
+      "refersTo": null,
+      "description": "One correction in the margin: old → new, and why.",
+      "html": "<div class=\"ds-row\"><p lang=\"sv\"><s>jag gick</s> <b>→ gick jag</b></p><p>The verb comes second in a Swedish main clause.</p></div>",
+      "css": ".ds-row{padding:16px 0;border-bottom:1px solid var(--border-strong,#d1cdc7);color:var(--text-primary,#292824);font:400 15px/22px Inter,sans-serif}.ds-row p{margin:0 0 6px}.ds-row s{color:var(--text-secondary,#716d65)}.ds-row b{color:var(--text-correction,#8b0923);font-weight:600}"
+    },
+    {
+      "name": "Practice Gap",
+      "kind": "custom",
+      "refersTo": "practice-gap",
+      "description": "The open gap in a practice sentence.",
+      "html": "<p class=\"ds-gap\" lang=\"sv\">Igår <input aria-label=\"Your answer\"> hem.</p>",
+      "css": ".ds-gap{margin:0;color:var(--text-primary,#292824);font:400 44px/66px Lora,Georgia,serif}.ds-gap input{width:202px;height:66px;border:0;border-bottom:2px solid var(--text-correction,#8b0923);border-radius:12px;background:#f2f0ec;color:inherit;font:400 42px Lora,Georgia,serif;text-align:center;outline:none}"
     }
   ],
   "narrative": {
     "northStar": "The Kind Proofreader",
-    "overview": "Rätta is a warm editor's desk. The page is warm off-white paper, the work sits on clean white cards with big soft corners, and corrections show up the way a kind proofreader would mark them: a lime highlighter on the changed word, a burgundy pen for the brand and its notes. Nothing shouts. One lime button says what to do next; everything else steps back so the user's own Swedish text is the thing on the page.\n\nThe feel is soft and calm. The interface is an Operate surface: one task (write → correct → review → copy), done mid-day with a real message about to be sent. Calm comes from a narrow palette, generous padding inside a single card per screen, soft diffuse shadows instead of borders, and motion that only fades and settles. Brand character lives in the details: the lowercase Bricolage \"rätta\" wordmark, the tight-tracked bold headlines, the printed-matter background art (an offset-print disc and the \"Rättelser\" paper scan) that sits faintly behind the card.\n\nThe Figma file \"rätta\" (key `YQx163Kn2jn41h2cXM8uCc`) is the source of truth. Its tokens are synced into `src/app/globals.css` and always win. Where Figma has a gap, the code fills it with generated in-between shades (OKLCH) or shadcn defaults, and says so in a comment.",
+    "overview": "Rätta looks like a proofreader's page. Everything sits straight on warm paper: a serif headline, the user's Swedish set like a printed text, and corrections in the margin. A lime marker shows what changed, and a burgundy pen shows what was written before. Thin rules and type do the separating, not boxes.\n\nThe feel is calm and editorial. This is a tool for one task (write, correct, review, copy), used in the middle of a day with a real message about to be sent. There is one lime button on each screen and everything else steps back. The character comes from cut-paper print art in burgundy, black and lime. It has a place on each screen where it helps and stays out of the way of the text.\n\nThe Figma file \"rätta\" (key `YQx163Kn2jn41h2cXM8uCc`) is the source of truth. Its tokens are synced into `src/app/globals.css` and always win. Where Figma has a gap, the code uses a generated in-between shade or the shadcn default, and says so in a comment.",
     "keyCharacteristics": [
-      "One main white card per screen, 28px corners, floating on a warm paper page with a faint print-art background.",
-      "Lime is the action and the highlighter; burgundy is the brand and the correction pen; everything else is warm neutral.",
-      "Bricolage Grotesque for the wordmark and headlines, Inter for everything else.",
-      "Depth from soft, wide, low-opacity shadows; almost no borders on the big surfaces.",
-      "The user's Swedish text is set larger and airier (16px, 1.75 line height) than the interface around it."
+      "One warm paper surface on every screen. No white cards, no tinted panels, no shadows on the page.",
+      "Lora for headlines and all Swedish text, Inter for the interface, Bricolage Grotesque only for the wordmark and the avatar letter.",
+      "Lime means \"do this\" or \"this is the right word\". Burgundy means the brand or the correction pen.",
+      "Thin rules separate areas. Corners are nearly square (2–4px) apart from menus and Practice.",
+      "Cut-paper print art, always decorative, mostly on wide screens."
     ],
     "rules": [
       {
         "name": "The Ink-on-Lime Rule",
-        "body": "Text and icons on lime are always ink (`text-primary-foreground` / `--text-on-action`, neutral-900), never white, in both light and dark mode.",
+        "body": "Text and icons on lime are ink or a very dark lime, never white.",
+        "section": "colors"
+      },
+      {
+        "name": "The Right-Word Rule",
+        "body": "Lime marks the right word. Burgundy marks the user's original mistake or the pen's note about it. Never mark a mistake in lime.",
         "section": "colors"
       },
       {
         "name": "The Semantic-Only Rule",
-        "body": "Components never use raw hex values or primitives (`bg-lime-300`, `#cfe20c`). Use the semantic or shadcn utilities: `bg-primary`, `bg-surface-card`, `text-muted-foreground`, `text-brand`. The existing exceptions (`text-lime-700` and `decoration-lime-500` on corrections, the shadow rgba values) are known; don't add new ones. If a colour is missing, add a semantic token in `globals.css` first.",
+        "body": "Use semantic or shadcn utilities in components, not raw hex or primitives. The known exceptions are the Practice cues (lime and burgundy ramp steps), the form-field rule (`neutral-500`), the menu shadow and the chartreuse ink layer on the Write collage. Don't add more: add a semantic token instead.",
         "section": "colors"
       },
       {
         "name": "The Text-Is-the-Hero Rule",
-        "body": "The user's Swedish text is set at 16px with a 1.75 line height, larger and airier than any UI copy around it. UI text stays at 15px or smaller.",
+        "body": "Swedish text is always Lora, always `lang=\"sv\"`, and larger than the interface text around it.",
         "section": "typography"
       },
       {
-        "name": "The Tone-Not-Line Rule",
-        "body": "Inside a card, separate areas with a surface tone (Sheet Paper on Card White), not a border or a second shadow. Borders appear only on small outlined items (explanation card, inputs, toggles).",
+        "name": "The Upright Rule",
+        "body": "No italics anywhere, even where a Figma frame sets a word in italic. Italic emphasis reads as AI-generated polish. Use colour, weight or size. The italic Lora face is not loaded.",
+        "section": "typography"
+      },
+      {
+        "name": "The Rules-Not-Boxes Rule",
+        "body": "Separate areas with a 1px rule or space. No cards, tinted panels, pills or shadows on the page.",
         "section": "elevation"
       }
     ],
     "dos": [
-      "**Do** take colours from the semantic or shadcn utilities (`bg-primary`, `bg-surface-sheet`, `text-muted-foreground`, `text-brand`, `ring-ring`). Check `src/app/globals.css` before inventing anything.",
-      "**Do** follow Figma first: when Figma has a token, use it exactly; for gaps, use a generated in-between shade or the shadcn default, and say so in a comment.",
-      "**Do** keep one lime CTA per screen, built with `<Button size=\"cta\">`.",
-      "**Do** set the user's Swedish text at 16px / 1.75 with `lang=\"sv\"`.",
-      "**Do** separate areas inside a card with Sheet Paper, not borders.",
-      "**Do** use `<Icon>` for every icon and add new Lucide icons to its map.",
-      "**Do** give touch targets extra height with `pointer-coarse:` and keep a `motion-reduce:` fallback on every animation.",
-      "**Do** reuse the existing components (`src/components/ui` for shadcn primitives, `src/components/ratta` for Rätta patterns) before making new ones."
+      "**Do** follow Figma first. For gaps, use a generated in-between shade or the shadcn default and say so in a comment.",
+      "**Do** build every screen on `bg-surface-paper` and separate areas with `border-border-strong` rules.",
+      "**Do** keep one lime button per screen, built with `<Button size=\"cta\">`.",
+      "**Do** set Swedish text in Lora with `lang=\"sv\"`.",
+      "**Do** give headings `font-serif`.",
+      "**Do** offer Undo when something is removed or added by accident.",
+      "**Do** give touch targets extra height with `pointer-coarse:`.",
+      "**Do** reuse `src/components/ui` and `src/components/ratta` before making something new."
     ],
     "donts": [
-      "**Don't** put white text on lime. Text on `bg-primary` is always `text-primary-foreground` (ink).",
-      "**Don't** write raw hex values or primitive colour classes (`#cfe20c`, `bg-lime-300`, `text-neutral-600`) in components. Add a semantic token if something is missing."
+      "**Don't** put content in cards, tinted panels or pills, and don't add shadows to the page.",
+      "**Don't** use italics.",
+      "**Don't** put white text on lime.",
+      "**Don't** use raw hex values or primitive colour classes in new components.",
+      "**Don't** let controls move when the state changes."
     ]
   }
 }

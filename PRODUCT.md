@@ -23,30 +23,36 @@ Every change is explained: a short reason, a fuller explanation and an example, 
 - Core flow: write → "Correct text" → review the streamed suggestions → copy the corrected text.
 - Used on desktop and phone, typically mid-task, with a real text the user is about to send.
 - Results stream in over roughly 4–10 seconds; the interface has to feel calm while it waits.
-- A chat box on the results screen takes a new text or a tone change.
+- On the results screen, the text can be edited in place and corrected again, or cleared for a new one.
+- Logged in, corrections are saved to Learn and can be practised.
 
 ## Capabilities and Constraints
 
 - Suggestions are applied by default; "Keep mine" puts the user's words back, with undo. There is no Accept button.
-- Two views of the text: Corrected (default, plain, copy-ready) and Original (corrected words highlighted and clickable).
-- Tones: Original, Neutral, Professional, Warm, and "Like me" (locked until login exists). Changing tone re-runs the correction.
+- Two views of the text: Corrected (default, copy-ready, new words highlighted) and As written (the user's words, mistakes underlined).
+- Tones: Original, Neutral, Warm, Professional, and "Like me" (needs login). Changing tone re-runs the correction.
+- Accounts: email and password (Supabase), with email confirmation and password reset. Correcting works without an account.
+- Learn (logged in): corrections are saved automatically, grouped by sentence. Tone rewordings aren't saved, and "Keep mine" takes a correction out.
+- Practice: fill the gap where the mistake was. A right answer on the first try takes the correction off the list; a miss or "Show answer" brings it back next time.
+- Personalize (logged in): writing samples (pasted or .txt, up to 20) and the user's own instructions shape the "Like me" tone. The instructions take priority.
+- Capital letters alone are never corrected or marked wrong.
 - Detects text that isn't Swedish and says so.
 - Texts up to 5,000 characters.
-- Terminology: "suggestion", "Feedback" (the column of suggestion rows), "Keep mine", "tip", "tone".
-- Not built yet: login and accounts, profiles ("Like me"), saved feedback history.
+- Terminology: "correction", "Keep mine", "tip", "tone". Sections: "Correct", "Learn", "Personalize". Spelling: "practise" (verb), "practice" (noun), "Personalize" with a z.
+- Not built yet: Word and PDF samples, a limit on how much one person can correct.
 - Stack: Next.js 16 (App Router, breaking changes; see AGENTS.md), Tailwind, shadcn-style components, Lucide icons, OpenAI on the server.
 
 ## Brand Commitments
 
 - Name: Rätta (logo set in lowercase, "rätta").
-- Headline: "Find the right (Swedish) words".
+- Headline: "Sound like yourself in Swedish."
 - The Figma file "rätta" (key `YQx163Kn2jn41h2cXM8uCc`) is the design source; its tokens win, synced into `src/app/globals.css`. See HANDOFF.md for where the code deliberately differs.
 - All icons come from Lucide via `src/components/ratta/icon.tsx`.
 - UI copy is in English; the user's text is in Swedish.
 
 ## Evidence on Hand
 
-- Background art exported from Figma: `public/art/` (the print disc and the "Rättelser" paper scan).
+- Cut-paper print art exported from Figma: `public/art/`.
 - A sample learner text in HANDOFF.md.
 - No user research, testimonials, customer names or metrics yet. Don't invent them.
 
