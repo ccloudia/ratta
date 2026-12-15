@@ -472,7 +472,7 @@
     "overview": "Rätta looks like a proofreader's page. Everything sits straight on warm paper: a serif headline, the user's Swedish set like a printed text, and corrections in the margin. A lime marker shows what changed, and a burgundy pen shows what was written before. Thin rules and type do the separating, not boxes.\n\nThe feel is calm and editorial. This is a tool for one task (write, correct, review, copy), used in the middle of a day with a real message about to be sent. There is one lime button on each screen and everything else steps back. The character comes from cut-paper print art in burgundy, black and lime. It has a place on each screen where it helps and stays out of the way of the text.\n\nThe Figma file \"rätta\" (key `YQx163Kn2jn41h2cXM8uCc`) is the source of truth. Its tokens are synced into `src/app/globals.css` and always win. Where Figma has a gap, the code uses a generated in-between shade or the shadcn default, and says so in a comment.",
     "keyCharacteristics": [
       "One warm paper surface on every screen. No white cards, no tinted panels, no shadows on the page.",
-      "Lora for headlines and all Swedish text, Inter for the interface, Bricolage Grotesque only for the wordmark and the avatar letter.",
+      "Lora for headlines and all Swedish text, Inter for the interface, Bricolage Grotesque only for the logo: the wordmark, the avatar letter and the working ä.",
       "Lime means \"do this\" or \"this is the right word\". Burgundy means the brand or the correction pen.",
       "Thin rules separate areas. Corners are nearly square (2–4px) apart from menus and Practice.",
       "Cut-paper print art, always decorative, mostly on wide screens."

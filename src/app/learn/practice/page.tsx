@@ -42,7 +42,7 @@ function PracticeSkeleton() {
   return (
     <div aria-busy className="flex min-h-dvh flex-1 flex-col bg-surface-paper">
       <header className="grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-5 px-6 pt-8 sm:grid-cols-[1fr_auto_1fr] sm:px-12">
-        <span className="font-heading text-[34px] leading-none font-extrabold tracking-[-0.04em] text-brand">rätta</span>
+        <span className="font-logo text-[34px] leading-none font-extrabold tracking-[-0.04em] text-brand">rätta</span>
         <div className={cn(line, "col-span-2 row-start-2 h-[5px] sm:col-span-1 sm:col-start-2 sm:row-start-1 sm:w-[430px]")} />
       </header>
       <div className="flex flex-col items-center gap-[58px] px-6 pt-20 sm:pt-[164px]">

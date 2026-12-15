@@ -140,7 +140,7 @@ export function WorkingA({ label }: { label: string }) {
   return (
     <span className="absolute inset-0 grid place-items-center">
       <span className="sr-only">{label}</span>
-      <span aria-hidden className="relative top-px font-heading text-[26px] leading-none font-extrabold">
+      <span aria-hidden className="relative top-px font-logo text-[26px] leading-none font-extrabold">
         <span className="block [clip-path:inset(6.5px_-4px_-4px_-4px)]">ä</span>
         <span className={cn(dot, "[clip-path:inset(-6px_50%_calc(100%-6.5px)_-4px)]")}>ä</span>
         <span className={cn(dot, "[animation-delay:140ms] [clip-path:inset(-6px_-4px_calc(100%-6.5px)_50%)]")}>ä</span>

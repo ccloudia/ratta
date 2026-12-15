@@ -24,7 +24,7 @@ export function Wordmark() {
   return (
     <Link
       href="/"
-      className="group/logo relative w-fit rounded-md font-heading text-[34px] leading-none font-extrabold tracking-[-0.04em] text-brand outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+      className="group/logo relative w-fit rounded-md font-logo text-[34px] leading-none font-extrabold tracking-[-0.04em] text-brand outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
     >
       <span className={cn("block", WITHOUT_DOTS)}>rätta</span>
       {DOTS.map((dot) => (

@@ -542,7 +542,9 @@
 
   /* Fonts as used on the Figma "final" page (not yet Figma variables) */
   --font-sans: var(--font-inter);
-  --font-heading: var(--font-bricolage);
+  --font-heading: var(--font-lora);
+  /* The logo and its parts only: wordmark, avatar letter, working ä. */
+  --font-logo: var(--font-bricolage);
   --font-serif: var(--font-lora);
 
   /* Radius: sm–xl and full from Figma Primitives; 2xl+ are shadcn defaults */

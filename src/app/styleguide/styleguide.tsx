@@ -433,7 +433,7 @@ export function Styleguide() {
                     <div key={shade.step} className="flex flex-col gap-1">
                       <div className={`h-12 rounded-md border ${shade.className}`} />
                       <span className="text-xs font-medium">{shade.step}</span>
-                      <span className="font-mono text-[10px] text-muted-foreground">
+                      <span className="font-sans text-[10px] text-muted-foreground">
                         {values[variable]}
                       </span>
                     </div>
@@ -466,7 +466,7 @@ function Block({ title, file, children }: { title: string; file: string; childre
     <div className="flex flex-col gap-4">
       <div className="flex items-baseline justify-between gap-4">
         <h3 className="text-lg font-semibold">{title}</h3>
-        <code className="text-xs text-muted-foreground">{file}</code>
+        <code className="font-sans text-xs text-muted-foreground">{file}</code>
       </div>
       <div className="rounded-xl border bg-card p-6">{children}</div>
     </div>
@@ -476,7 +476,7 @@ function Block({ title, file, children }: { title: string; file: string; childre
 function Row({ label, children }: { label?: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-wrap items-center gap-3">
-      {label && <span className="w-24 font-mono text-xs text-muted-foreground">{label}</span>}
+      {label && <span className="w-24 font-sans text-xs text-muted-foreground">{label}</span>}
       {children}
     </div>
   )
@@ -513,8 +513,8 @@ function SwatchGroup({ group, values }: { group: TokenGroup; values: Record<stri
               style={{ background: `var(${token})` }}
             />
             <div className="flex min-w-0 flex-col">
-              <span className="truncate font-mono text-xs">{token}</span>
-              <span className="font-mono text-[10px] text-muted-foreground">{values[token]}</span>
+              <span className="truncate font-sans text-xs">{token}</span>
+              <span className="font-sans text-[10px] text-muted-foreground">{values[token]}</span>
             </div>
           </div>
         ))}

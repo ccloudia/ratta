@@ -185,7 +185,7 @@ The Figma file "rätta" (key `YQx163Kn2jn41h2cXM8uCc`) is the source of truth. I
 
 **Key Characteristics:**
 - One warm paper surface on every screen. No white cards, no tinted panels, no shadows on the page.
-- Lora for headlines and all Swedish text, Inter for the interface, Bricolage Grotesque only for the wordmark and the avatar letter.
+- Lora for headlines and all Swedish text, Inter for the interface, Bricolage Grotesque only for the logo: the wordmark, the avatar letter and the working ä.
 - Lime means "do this" or "this is the right word". Burgundy means the brand or the correction pen.
 - Thin rules separate areas. Corners are nearly square (2–4px) apart from menus and Practice.
 - Cut-paper print art, always decorative, mostly on wide screens.
@@ -232,9 +232,9 @@ Colours live in three layers in `src/app/globals.css`: **primitives** (full 50�
 
 **Display and text font:** Lora, upright only (`font-serif`)
 **Interface font:** Inter (`font-sans`)
-**Wordmark font:** Bricolage Grotesque (`font-heading`)
+**Logo font:** Bricolage Grotesque (`font-logo`)
 
-**Character:** Lora makes the page read like print and gives the Swedish text its own voice. Inter stays quiet around it. `h1`–`h4` default to Bricolage in the base layer, so a new heading needs `font-serif`.
+**Character:** Lora makes the page read like print and gives the Swedish text its own voice. Inter stays quiet around it. `h1`–`h4` default to Lora in the base layer, so interface text inside a heading, such as the correction rows, needs `font-sans`.
 
 ### Hierarchy
 - **Wordmark** (800, 34px): lowercase "rätta", burgundy.

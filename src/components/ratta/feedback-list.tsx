@@ -129,7 +129,7 @@ export function FeedbackRow({ suggestion, delay = 0, highlighted = false, onHigh
         // While rows stream in they can't be opened yet, so they don't look clickable (F12).
         // A rejected (kept) correction steps back.
         className={cn(
-          "group flex-col items-start gap-1.5 rounded-none border-0 py-4 font-normal transition-opacity duration-(--motion-fast) hover:no-underline data-disabled:pointer-events-none",
+          "group flex-col items-start gap-1.5 rounded-none border-0 py-4 font-sans font-normal transition-opacity duration-(--motion-fast) hover:no-underline data-disabled:pointer-events-none",
           kept && "opacity-55"
         )}
       >
