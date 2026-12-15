@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
   const type = searchParams.get("type") as EmailOtpType | null
   // Password reset links carry ?next=/login/new-password. Only paths on this site.
   const next = searchParams.get("next")
-  const home = next && new URL(next, request.url).origin === request.nextUrl.origin ? next : "/"
+  const home = next && URL.canParse(next, request.url) && new URL(next, request.url).origin === request.nextUrl.origin ? next : "/"
 
   const supabase = await createSupabaseServerClient()
   if (supabase) {

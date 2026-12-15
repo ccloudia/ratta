@@ -30,8 +30,8 @@ type ResultsCardProps = {
   onSelect: (id: string) => void
   onKeep: (id: string) => void
   onUndo: (id: string) => void
-  /** Correct this text in place (edited in place), in `tone` if given. */
-  onNewText: (text: string, tone?: Tone) => void
+  /** Correct this text in place (edited in place), in `tone` if given. Resolves to whether it worked. */
+  onNewText: (text: string, tone?: Tone) => Promise<boolean>
   loading: boolean
   error?: string | null
   isLoggedIn?: boolean
@@ -83,11 +83,14 @@ export function ResultsCard({
   if (done && toggleRow !== hasChanges) setToggleRow(hasChanges)
 
   /** Correct text again from the editor: checking happens in place, then the result. */
-  function correctEdited() {
+  async function correctEdited() {
     if (!editText.trim() || unchanged || loading) return
     setEditing(null)
     setFresh(false)
-    onNewText(editText)
+    if (await onNewText(editText)) return
+    // It failed: back to the editor with what was typed, ready to try again.
+    setFresh(fresh)
+    setEditing({ text: editText, caret: editText.length })
   }
 
   // Figma "02 / Your text, corrected" (331:432): heading over a rule, then
@@ -189,7 +192,8 @@ export function ResultsCard({
             <div className="flex items-center gap-5 max-sm:w-full max-sm:justify-end max-sm:gap-4">
             {/* Quiet but always there; while editing, Copy takes the text as it now reads. */}
             {done && !blank && (
-              <div className="flex items-center gap-5 max-sm:gap-4">
+              // Narrow phones: words only, so the row fits.
+              <div className="flex items-center gap-5 max-sm:gap-4 max-[420px]:gap-3 max-[420px]:[&_svg]:hidden">
                 {/* Clicking the text edits it too; this says so (critique F2). Hidden, not removed, while editing. */}
                 <Button
                   variant="ghost"

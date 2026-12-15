@@ -96,7 +96,7 @@ const immediately = (change: () => void) => change()
  * presentational. `reveal` runs the switch from the writing screen to the
  * results (e.g. as a view transition); by default it just happens.
  */
-const DRAFT_KEY = "ratta-draft"
+export const DRAFT_KEY = "ratta-draft"
 
 export function useCorrection({ reveal = immediately }: { reveal?: (change: () => void) => void } = {}) {
   const [phase, setPhase] = useState<CorrectionPhase>("writing")
@@ -228,17 +228,17 @@ export function useCorrection({ reveal = immediately }: { reveal?: (change: () =
    * goes back to the tone the suggestions on screen were made with.
    */
   const correctNew = useCallback(
-    (next: string, withTone?: Tone) => {
-      if (!next.trim()) return
+    async (next: string, withTone?: Tone): Promise<boolean> => {
+      if (!next.trim()) return false
       const previous = tone
       const nextTone = withTone ?? tone
       setText(next)
       setTone(nextTone)
       const request = run(next, nextTone, "results")
       const id = requestId.current
-      void request.then((applied) => {
-        if (!applied && requestId.current === id) setTone(previous)
-      })
+      const applied = await request
+      if (!applied && requestId.current === id) setTone(previous)
+      return applied
     },
     [run, tone]
   )
@@ -254,7 +254,7 @@ export function useCorrection({ reveal = immediately }: { reveal?: (change: () =
       const previous = tone
       setTone(next)
       if (phase !== "results") return
-      const request = run(text, next, "results", result)
+      const request = run(result?.originalText ?? text, next, "results", result)
       const id = requestId.current // run() bumps it before its first await
       void request.then((applied) => {
         // Only if no newer request (another tone, "New text") has taken over.

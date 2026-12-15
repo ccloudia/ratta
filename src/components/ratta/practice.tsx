@@ -83,7 +83,15 @@ function PracticeSession({ cards: sessionCards }: { cards: PracticeCard[] }) {
 
   useEffect(() => () => {
     if (timer.current) clearTimeout(timer.current)
+    advancing.current = false
+    setLeaving(false)
   }, [])
+
+  // A right answer moves on by itself; also when the page was left meanwhile and is shown again (Back).
+  useEffect(() => {
+    if (status !== "right") return
+    timer.current = setTimeout(advance, HOLD_MS)
+  }, [status])
 
   // Keyboard flow: type → Enter checks → right moves on by itself; shown → Enter on Next.
   // On touch screens the first card waits for a tap, so the keyboard doesn't cover it at once.
@@ -103,10 +111,9 @@ function PracticeSession({ cards: sessionCards }: { cards: PracticeCard[] }) {
       field.current?.focus()
       return
     }
-    if (isRightAnswer(answer, card.answers)) {
+    if (isRightAnswer(answer, card.answers, card)) {
       setStatus("right")
       if (!missed) markMastered(card.id).catch(() => setSaveError(true))
-      timer.current = setTimeout(advance, HOLD_MS)
     } else {
       setStatus("wrong")
       setMissed(true)

@@ -14,8 +14,8 @@ import { openaiKey } from "@/lib/openai/client"
 import { countUse } from "@/lib/usage"
 import { getVoiceProfile } from "@/lib/voice"
 
-// A correction usually takes 8–10 s; leave room for a slow one.
-export const maxDuration = 60
+// A correction usually takes 8–10 s; 5,000 characters full of mistakes took 55 s.
+export const maxDuration = 120
 
 // Spacing between mock suggestions, so the streaming UI is visible without a key.
 const MOCK_STEP_MS = 250

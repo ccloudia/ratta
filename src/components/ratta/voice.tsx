@@ -140,7 +140,7 @@ export function Voice({ profile }: { profile: Profile | null }) {
                 {texts.map((t, i) => (
                   <li key={i} className="flex items-center gap-3 border-b border-border-strong py-3">
                     <p className="min-w-0 flex-1 truncate text-[15px] text-foreground">{t.name}</p>
-                    <p className="shrink-0 text-[13px] text-muted-foreground">{words(t.text).toLocaleString("en")} words</p>
+                    <p className="shrink-0 text-[13px] text-muted-foreground">{words(t.text).toLocaleString("en")} {words(t.text) === 1 ? "word" : "words"}</p>
                     <button
                       type="button"
                       aria-label={`Remove ${t.name}`}

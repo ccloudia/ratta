@@ -135,7 +135,7 @@ export async function openaiCorrect(
     voice?: string
   } = {}
 ): Promise<CorrectionResult> {
-  // 45 s stays under the route's maxDuration (60 s). Typical texts take 8–10 s.
+  // 45 s for OpenAI to start answering; the rest streams within the route's maxDuration.
   const client = openaiClient(apiKey, 45_000)
 
   // Suggestions are placed as they arrive; streamed and final results share

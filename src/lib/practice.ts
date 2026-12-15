@@ -43,11 +43,14 @@ export function fixedAround(card: Change, all: Change[]) {
   }
 }
 
-/** Case, spacing, commas, quote marks and the final . ! ? don't matter. */
+/** Case and spacing don't matter. */
+function loosely(text: string) {
+  return text.normalize("NFC").toLowerCase().replace(/\s+/g, " ").trim()
+}
+
+/** Nor do commas, quote marks and the final . ! ? */
 function normalise(text: string) {
-  return text
-    .normalize("NFC")
-    .toLowerCase()
+  return loosely(text)
     .replace(/[,"“”„«»]/g, " ")
     .replace(/\s+/g, " ")
     .trim()
@@ -55,7 +58,9 @@ function normalise(text: string) {
     .trim()
 }
 
-export function isRightAnswer(answer: string, answers: string[]) {
-  const given = normalise(answer)
-  return answers.some((right) => normalise(right) === given)
+export function isRightAnswer(answer: string, answers: string[], card: Pick<Change, "original" | "replacement">) {
+  // When the punctuation is the correction, it does matter.
+  const compare = normalise(card.original) === normalise(card.replacement) ? loosely : normalise
+  const given = compare(answer)
+  return answers.some((right) => compare(right) === given)
 }

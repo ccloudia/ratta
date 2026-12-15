@@ -86,14 +86,21 @@ export function AuthForm() {
   const copy = COPY[mode]
 
   // Figma "Password reset / 02 — Check your email" (460:955) and "Link resent" (460:1025).
-  if (state?.notice && mode !== "reset") {
+  if (state?.notice && state !== dismissed && mode !== "reset") {
     return (
       <div className="flex flex-col gap-6">
         <h1 className={TITLE}>Check your email</h1>
         <p role="status" className="text-[15px] leading-6 text-muted-foreground">
           {state.notice}
         </p>
-        <Button variant="outline" className="h-[50px] w-full" onClick={() => setMode("login")}>
+        <Button
+          variant="outline"
+          className="h-[50px] w-full"
+          onClick={() => {
+            setDismissed(state)
+            setMode("login")
+          }}
+        >
           Back to log in
         </Button>
       </div>

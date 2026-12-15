@@ -1,7 +1,7 @@
 "use client"
 
 import Image from "next/image"
-import { Suspense, use, useEffect, useState, type ReactNode } from "react"
+import { Suspense, use, useEffect, useRef, useState, type ReactNode } from "react"
 import { toast } from "sonner"
 
 import { ResultsCard } from "@/components/ratta/results-card"
@@ -69,7 +69,12 @@ export function RattaApp({ header, start }: { header: ReactNode; start?: Promise
       </div>
       {start && (
         <Suspense>
-          <Start state={start} onTone={correction.changeTone} onLoggedIn={setIsLoggedIn} />
+          <Start
+            state={start}
+            // Never on results: there a new tone checks the text again.
+            onTone={(tone) => correction.phase === "writing" && correction.changeTone(tone)}
+            onLoggedIn={setIsLoggedIn}
+          />
         </Suspense>
       )}
       <main
@@ -129,10 +134,13 @@ function Start({
   onLoggedIn: (loggedIn: boolean) => void
 }) {
   const resolved = use(state)
-  // Once, on arrival: later tone picks are the user's.
+  // Once, on arrival: later tone picks are the user's. Coming back from Learn
+  // resolves it again, so only a changed default counts.
+  const applied = useRef<Tone | null>(null)
   useEffect(() => {
     onLoggedIn(resolved.loggedIn)
-    if (resolved.tone) onTone(resolved.tone)
+    if (resolved.tone && resolved.tone !== applied.current) onTone(resolved.tone)
+    applied.current = resolved.tone
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [resolved])
   return null

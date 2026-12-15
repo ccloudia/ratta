@@ -157,8 +157,8 @@ export async function setNewPassword(_prev: AuthFormState, formData: FormData): 
   return { notice: "Your new password is saved, and you’re logged in." }
 }
 
+/** Ends the session; the account menu then loads the page afresh. */
 export async function logOut() {
   const supabase = await createSupabaseServerClient()
   await supabase?.auth.signOut()
-  redirect("/")
 }

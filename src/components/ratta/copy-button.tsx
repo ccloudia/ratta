@@ -22,6 +22,7 @@ export function CopyButton({ text }: { text: string }) {
 
   useEffect(() => () => {
     if (timer.current) clearTimeout(timer.current)
+    setCopied(false)
   }, [])
 
   async function copy() {
