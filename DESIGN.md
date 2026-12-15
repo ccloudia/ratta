@@ -304,7 +304,7 @@ The signature of the product. A changed word is a button that flows like text.
 - **View switch:** two text links on the headline's line, with a burgundy underline that slides.
 
 ### Corrections column
-Rows between rules: the old word struck through in grey, an arrow and the new word in burgundy, then the reason. Opening a row shows an example and "Keep mine". A kept row fades to 55%. Below are a short note on where corrections are saved and the tip, both as small text with no box.
+Rows between rules: the old word struck through in grey, an arrow and the new word in burgundy, then the reason. Opening a row shows an example and "Keep mine". A kept row fades to 55%. Below are, when logged in, a short note on where corrections are saved, and the tip, both as small text with no box.
 
 ### Form fields
 A 15px label, the text and one rule. No box. The rule turns ink and doubles on focus, and burgundy on error. Passwords have a 24px eye button. Browser autofill is painted over with Paper.

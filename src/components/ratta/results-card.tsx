@@ -261,10 +261,10 @@ export function ResultsCard({
                     ? `${changes} ${changes === 1 ? "correction" : "corrections"}`
                     : "No changes needed"}
               </h2>
-              {/* Editing: the corrections stay, read-only, under a note on how to check the changes. */}
-              {isEditing && !unrecognised && (
+              {/* A new text: nothing here yet, so say what to do. While editing, the corrections just stay, read-only. */}
+              {fresh && (
                 <p className="pt-2 pb-1 text-[15px] leading-[22px] text-muted-foreground">
-                  {fresh ? "Select “Correct text” to check your text." : "Select “Correct text” to check your changes."}
+                  Select “Correct text” to check your text.
                 </p>
               )}
               {fresh ? null : done && !unrecognised && !hasChanges ? (
@@ -289,25 +289,14 @@ export function ResultsCard({
                   onUndo={onUndo}
                 />
               )}
-              {/* Where these corrections go (critique F3). */}
-              {done && hasChanges && !blank && (
+              {/* Where these corrections go (critique F3); logged out, nothing (user's call, 2026-12-15). */}
+              {done && hasChanges && !blank && isLoggedIn && (
                 <p role="note" className="pt-3 text-[13px] leading-[18px] text-muted-foreground">
-                  {isLoggedIn ? (
-                    <>
-                      Saved to{" "}
-                      <Link href="/learn" className="font-medium text-foreground underline-offset-4 hover:underline">
-                        Learn
-                      </Link>{" "}
-                      for practice.
-                    </>
-                  ) : (
-                    <>
-                      <Link href="/login" className="font-medium text-foreground underline-offset-4 hover:underline">
-                        Log in
-                      </Link>{" "}
-                      to practise these later.
-                    </>
-                  )}
+                  Saved to{" "}
+                  <Link href="/learn" className="font-medium text-foreground underline-offset-4 hover:underline">
+                    Learn
+                  </Link>{" "}
+                  for practice.
                 </p>
               )}
               {result.tip && done && !blank && <TipCard body={result.tip} />}
