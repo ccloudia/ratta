@@ -336,7 +336,7 @@ Cut-paper prints in `public/art/`: the Write collage, the dictionary vignette an
 Every icon is from Lucide through `<Icon name="…" />` (`src/components/ratta/icon.tsx`), never a Figma SVG. To add one, add it to the `ICONS` map with its Figma size.
 
 ### Motion
-"From print to prose": things print, fade or settle. No bounce. Fast 150ms, default 220ms, expanding 280ms, page 600ms; ease `cubic-bezier(0.22, 1, 0.36, 1)`. On a first visit the collage prints in behind a sweeping mask. Going from Write to results, the collage becomes the corner print and the headline and text move into place. With reduced motion, every change is instant.
+"From print to prose": things print, fade or settle. No bounce. Fast 150ms, default 220ms, expanding 280ms, page 600ms; ease `cubic-bezier(0.22, 1, 0.36, 1)`. On a first visit the collage prints in behind a sweeping mask. Going from Write to results, the collage becomes the corner print and the headline and text move into place. Hovering the wordmark draws a pen line under it (300ms, back in 200ms) and the dots of the ä hop 2.5px, 60ms apart. With reduced motion, every change is instant.
 
 ## Do's and Don'ts
 

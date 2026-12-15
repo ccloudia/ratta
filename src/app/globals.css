@@ -148,6 +148,9 @@
 @theme {
   --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  /* The logo's dots: a flicked spring, up, back and a hair past. It peaks at 250
+     times the distance, so a move of 0.01px hops 2.5px and ends in place. */
+  --ease-ink-hop: linear(0, 112, 188, 232, 249, 246, 227, 198, 164, 128, 93, 61, 34, 12, -4, -15, -21, -23, -22, -19, -14, -10, -6, -2, 1);
 
   /* Headline and editor arriving: fade with an 8px rise. */
   --animate-rise: rise var(--motion-page) var(--ease-standard) both;

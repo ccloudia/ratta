@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react"
 
 import { markMastered } from "@/app/learn/practice/actions"
 import { Icon } from "@/components/ratta/icon"
+import { Wordmark } from "@/components/ratta/wordmark"
 import { Button, buttonVariants } from "@/components/ui/button"
 import type { LibraryCard } from "@/lib/library"
 import { isRightAnswer } from "@/lib/practice"
@@ -148,12 +149,7 @@ function PracticeSession({ cards: sessionCards }: { cards: PracticeCard[] }) {
     <div className="flex min-h-dvh flex-1 flex-col bg-surface-paper">
       {/* The header stays put while sentences change under it. */}
       <header className="grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-5 px-6 pt-8 sm:grid-cols-[1fr_auto_1fr] sm:px-12">
-        <Link
-          href="/"
-          className="w-fit rounded-md font-heading text-[34px] leading-none font-extrabold tracking-[-0.04em] text-brand outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-        >
-          rätta
-        </Link>
+        <Wordmark />
         {/* Done: no progress to show (user's call, 2026-12-15); the space stays so nothing shifts. */}
         <div className={cn(done && "invisible", "col-span-2 row-start-2 flex items-center gap-5 sm:col-span-1 sm:col-start-2 sm:row-start-1")}>
           <div

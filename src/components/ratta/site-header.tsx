@@ -2,6 +2,7 @@ import Link from "next/link"
 import { Suspense } from "react"
 
 import { AccountMenu } from "@/components/ratta/account-menu"
+import { Wordmark } from "@/components/ratta/wordmark"
 import { buttonVariants } from "@/components/ui/button"
 import { getCurrentUser } from "@/lib/auth"
 import { cn } from "@/lib/utils"
@@ -23,12 +24,7 @@ export function SiteHeader({ showAccount = true, current = "correct" }: { showAc
     // Phones: the tabs drop to their own row under the wordmark. From sm up:
     // wordmark, centred tabs, account, as in Figma.
     <header className="relative z-10 flex flex-wrap items-center justify-between gap-y-4 px-6 pt-8 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:px-12">
-      <Link
-        href="/"
-        className="rounded-md font-heading text-[34px] leading-none font-extrabold tracking-[-0.04em] text-brand outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-      >
-        rätta
-      </Link>
+      <Wordmark />
       {showAccount && (
         // The session is read at request time, so it streams in. The
         // placeholder holds the button's space so nothing shifts.
