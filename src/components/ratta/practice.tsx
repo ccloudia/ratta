@@ -29,7 +29,7 @@ function promptFor(card: PracticeCard) {
   if (card.category === "word-order" && words.length === 2) return `Put “${words[0]}” and “${words[1]}” in order`
   if (card.category === "word-order") return `Put “${card.original.trim()}” in order`
   if (card.category === "spelling") return `Spell “${card.original.trim()}” the right way`
-  return `Fix “${card.original.trim()}”`
+  return `You wrote “${card.original.trim()}”. What should it be?`
 }
 
 /** After a wrong answer: a nudge, not the answer. */
