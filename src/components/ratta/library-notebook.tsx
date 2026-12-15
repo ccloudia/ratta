@@ -25,7 +25,8 @@ const number = (index: number) => `${String(index + 1).padStart(2, "0")}.`
 
 /**
  * The sentences on the left; the selected one (the newest at first) shows
- * its mistakes underlined, and its corrections fill the margin on the right.
+ * its mistakes underlined, and its corrections fill the white panel on the
+ * right, styled like the writing box (user's call, 2026-12-15).
  */
 export function LibraryNotebook({ sentences }: { sentences: LibrarySentence[] }) {
   const [selected, setSelected] = useState(0)
@@ -66,8 +67,8 @@ export function LibraryNotebook({ sentences }: { sentences: LibrarySentence[] })
   }
 
   return (
-    <div className="flex flex-col gap-10 pt-[31px] lg:flex-row lg:gap-0">
-      <ol ref={list} className="flex flex-col gap-[5px] lg:w-[648px] lg:shrink-0">
+    <div className="flex flex-col gap-10 pt-8 lg:flex-row lg:gap-12">
+      <ol ref={list} className="-mt-4 flex min-w-0 flex-col lg:flex-1">
         {sentences.map((entry, i) => {
           const active = i === index
           return (
@@ -77,7 +78,7 @@ export function LibraryNotebook({ sentences }: { sentences: LibrarySentence[] })
                 aria-pressed={active}
                 aria-controls="library-notes"
                 onClick={() => select(i)}
-                className="group/row grid w-full cursor-pointer grid-cols-[40px_1fr_auto] rounded-sm pb-[26px] text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50 sm:min-h-[90px]"
+                className="group/row grid w-full cursor-pointer grid-cols-[40px_1fr_auto] rounded-sm py-4 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
               >
                 {/* Selected: the number on a slightly tilted patch of lime ink (Figma "Selected number / lime ink").
                     Hover: a paler patch, a preview of selecting. */}
@@ -90,7 +91,11 @@ export function LibraryNotebook({ sentences }: { sentences: LibrarySentence[] })
                     {number(i)}
                   </span>
                 </span>
-                <span lang="sv" className="font-serif text-[19px] leading-[30px] text-foreground sm:text-[21px] sm:leading-8">
+                {/* Two lines at most; the selected one shows in full, so its mistakes are never cut off. */}
+                <span
+                  lang="sv"
+                  className={`min-w-0 font-serif text-[19px] leading-[30px] break-words text-foreground sm:text-[21px] sm:leading-8 ${active ? "font-medium" : "line-clamp-2"}`}
+                >
                   {active ? <Marked sentence={entry} /> : entry.text}
                 </span>
                 <span className="pt-[7px] pl-5 text-xs leading-[18px] whitespace-nowrap text-muted-foreground">{entry.date}</span>
@@ -100,14 +105,12 @@ export function LibraryNotebook({ sentences }: { sentences: LibrarySentence[] })
         })}
       </ol>
 
-      <div aria-hidden className="hidden w-px shrink-0 self-stretch bg-border-strong lg:mt-[2px] lg:mr-10 lg:ml-[41px] lg:block" />
-
       <section
         ref={notes}
         id="library-notes"
         aria-labelledby="library-notes-heading"
         // Desktop: stays in view beside a long list.
-        className="flex scroll-mt-6 flex-col gap-[23px] lg:sticky lg:top-8 lg:-mt-1 lg:w-[374px] lg:shrink-0 lg:self-start"
+        className="flex scroll-mt-6 flex-col gap-5 rounded-[16px] border border-border-default bg-surface-card p-6 shadow-[0px_4px_16px_0px_#2e24140a] sm:p-7 lg:sticky lg:top-8 lg:w-[408px] lg:shrink-0 lg:self-start"
       >
         {/* Empty state once every correction here is removed; the Undo lines stay below. */}
         <div className="flex flex-col gap-2">
@@ -119,7 +122,7 @@ export function LibraryNotebook({ sentences }: { sentences: LibrarySentence[] })
           )}
         </div>
         {/* Keyed by sentence: another sentence's notes fade in. */}
-        <ul key={sentence.text} className="flex animate-in flex-col gap-[14px] duration-(--motion-default) fade-in-0">
+        <ul key={sentence.text} className="flex animate-in flex-col gap-6 duration-(--motion-default) fade-in-0">
           {sentence.corrections.map((correction) => (
             <li key={correction.id}>
               <Note correction={correction} onRemovedChange={(isRemoved) => markRemoved(correction.id, isRemoved)} />
@@ -140,7 +143,7 @@ export function LibraryNotebook({ sentences }: { sentences: LibrarySentence[] })
   )
 }
 
-/** The sentence as written, its mistakes dotted in burgundy, as in Correct's "As written". */
+/** The sentence as written, its mistakes dotted in burgundy, as in Correct's "Original". */
 function Marked({ sentence: { text, corrections } }: { sentence: LibrarySentence }) {
   const parts: React.ReactNode[] = []
   let at = 0
@@ -235,7 +238,7 @@ function Note({
   }
 
   return (
-    <article className="group/note relative flex min-h-[118px] flex-col">
+    <article className="group/note relative flex flex-col">
       {correction.category && <p className="text-[13px] leading-[18px] text-muted-foreground">{correction.category}</p>}
       <p lang="sv" className="mt-2 flex flex-wrap items-baseline gap-x-3 pr-11 text-base leading-[22px]">
         <s className="text-muted-foreground">{correction.original}</s>

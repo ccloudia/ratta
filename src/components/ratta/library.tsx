@@ -2,6 +2,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { redirect } from "next/navigation"
 
+import { Icon } from "@/components/ratta/icon"
 import { LibraryNotebook, type LibrarySentence } from "@/components/ratta/library-notebook"
 import { buttonVariants } from "@/components/ui/button"
 import { SUGGESTION_CATEGORIES } from "@/lib/correction/types"
@@ -31,7 +32,7 @@ export async function Library() {
 
   return (
     <div className="mx-auto flex w-full max-w-[1104px] flex-col">
-      <LibraryHeading practise={cards.length > 0} />
+      <LibraryHeading exercises={cards.length} />
       <div className="animate-arrive">
         {cards.length > 0 ? <LibraryNotebook sentences={bySentence(cards)} /> : <NoCardsYet />}
       </div>
@@ -39,16 +40,20 @@ export async function Library() {
   )
 }
 
-/** "Learn" over a rule, with the way into Practice on the right. */
-function LibraryHeading({ practise }: { practise: boolean }) {
+/** "Learn" and a line about it over a rule, as on Personalize, with the way into Practice on the right. */
+function LibraryHeading({ exercises }: { exercises: number }) {
   return (
-    <header className="flex items-center justify-between gap-6 border-b border-border-strong pb-[19px]">
+    <header className="grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-[11px] border-b border-border-strong pb-[30px]">
       <h1 className="font-serif text-[40px] leading-[56px] font-normal text-foreground sm:text-[56px] sm:leading-[76px]">Learn</h1>
-      {practise && (
-        <Link href="/learn/practice" className={cn(buttonVariants({ size: "cta" }), "sm:w-[136px]")}>
-          Practise
+      {exercises > 0 && (
+        <Link href="/learn/practice" className={cn(buttonVariants({ size: "cta" }), "sm:min-w-[136px]")}>
+          Practise ({exercises})
+          <Icon name="arrow-right" />
         </Link>
       )}
+      <p className="col-span-full text-[17px] leading-[23px] text-muted-foreground">
+        Revisit your corrections and practise what you’ve learned.
+      </p>
     </header>
   )
 }
@@ -86,9 +91,9 @@ export function LibrarySkeleton() {
   const line = "rounded-full bg-foreground/7 motion-safe:animate-pulse"
   return (
     <div aria-busy className="mx-auto flex w-full max-w-[1104px] flex-col">
-      <LibraryHeading practise={false} />
-      <div className="flex animate-late flex-col gap-10 pt-[31px] lg:flex-row">
-        <div className="flex flex-col gap-[63px] lg:w-[648px]">
+      <LibraryHeading exercises={0} />
+      <div className="flex animate-late flex-col gap-10 pt-8 lg:flex-row lg:gap-12">
+        <div className="flex flex-col gap-9 lg:flex-1">
           {[["w-[90%]", "w-[60%]"], ["w-[45%]"], ["w-[55%]"]].map((widths, i) => (
             <div key={i} className="flex flex-col gap-4 pt-2 pl-10">
               {widths.map((width) => (
@@ -97,8 +102,7 @@ export function LibrarySkeleton() {
             </div>
           ))}
         </div>
-        <div className="hidden w-px self-stretch bg-border-strong lg:block" />
-        <div className="flex flex-col gap-4 pt-2 lg:w-[374px]">
+        <div className="flex flex-col gap-4 rounded-[16px] border border-border-default bg-surface-card p-6 sm:p-7 lg:w-[408px]">
           <div className={cn(line, "h-6 w-40")} />
           <div className={cn(line, "mt-4 h-3 w-24")} />
           <div className={cn(line, "h-4 w-36")} />
