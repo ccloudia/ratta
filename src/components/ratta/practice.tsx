@@ -46,6 +46,18 @@ const HINTS: Record<string, string> = {
 }
 
 /**
+ * Idioms and word choice have no rule to point at, so the hint is the card's
+ * own explanation with the answer blanked out.
+ */
+function hintFor(card: PracticeCard) {
+  if (card.category !== "idiom" && card.category !== "word-choice") return null
+  const answer = card.replacement.trim()
+  if (!answer || !card.explanation) return null
+  const escaped = answer.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+  return card.explanation.replace(new RegExp(escaped, "gi"), "…")
+}
+
+/**
  * One session (Figma "Practice / 01 Word order": Write, Review, Try again):
  * each sentence with a gap where the mistake was. Right: the gap turns lime,
  * a pen tick is drawn at its corner and the next sentence comes in. Wrong: the
@@ -149,7 +161,7 @@ function PracticeSession({ cards: sessionCards }: { cards: PracticeCard[] }) {
     }, LEAVE_MS)
   }
 
-  const hint = card && (HINTS[card.category] ?? "Look again at the words in the gap.")
+  const hint = card && (hintFor(card) ?? HINTS[card.category] ?? "Look again at the words in the gap.")
   const locked = status === "right" || status === "shown"
 
   return (

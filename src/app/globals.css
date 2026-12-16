@@ -580,6 +580,11 @@
 }
 
 @layer base {
+  /* Edge adds its own eye to password fields; ours is the only one. */
+  input::-ms-reveal,
+  input::-ms-clear {
+    display: none;
+  }
   :root {
     color-scheme: light;
   }
