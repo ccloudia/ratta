@@ -1,3 +1,4 @@
+import { recurring, typosThatRepeat, word } from "./typos"
 import { SUGGESTION_CATEGORIES } from "./types"
 import type { CorrectionResult, Suggestion, SuggestionCategory, Tone } from "./types"
 
@@ -31,6 +32,8 @@ const TIME_ADVERBS = "Igår|I går|Idag|I dag|Nu|Imorgon|I morgon|Ofta|Ibland"
 const SUBJECTS = "jag|du|han|hon|vi|ni|de|man|det"
 const ETT_NOUNS = "projekt|hus|jobb|barn|land|kontor|möte|företag|rum|språk|liv|år"
 const ADJECTIVES = "rolig|trevlig|svår|viktig|tråkig|konstig|underbar|härlig|jobbig"
+/** Mistyped → right. */
+const SLIPS: Record<string, string> = { ohc: "och", jga: "jag", ocks: "också", mde: "med", inet: "inte" }
 
 const rules: Rule[] = [
   {
@@ -124,9 +127,22 @@ const rules: Rule[] = [
         }
       }),
   },
+  {
+    // A few slips of the keys, to drive typos: "Jga tycker ohc…".
+    category: "typo",
+    label: SUGGESTION_CATEGORIES.typo,
+    explanation: "A letter is missing or out of place in this word.",
+    tip: "",
+    find: (text) =>
+      [...text.matchAll(new RegExp(`\\b(${Object.keys(SLIPS).join("|")})\\b`, "giu"))].map((m) => {
+        const right = SLIPS[m[0].toLowerCase()]
+        const replacement = m[0][0] === m[0][0].toUpperCase() ? right[0].toUpperCase() + right.slice(1) : right
+        return { start: m.index, end: m.index + m[0].length, original: m[0], replacement, summary: `${m[0]} → ${replacement}` }
+      }),
+  },
 ]
 
-export async function mockCorrect(text: string, tone: Tone): Promise<CorrectionResult> {
+export async function mockCorrect(text: string, tone: Tone, slips: string[] = []): Promise<CorrectionResult> {
   void tone
   await new Promise((resolve) => setTimeout(resolve, 600))
 
@@ -151,10 +167,14 @@ export async function mockCorrect(text: string, tone: Tone): Promise<CorrectionR
     cursor = match.end
   }
 
-  // The tip covers the most instructive pattern: word order first, if present.
-  const tipRule =
-    rules.find((r) => r.category === "word-order" && suggestions.some((s) => s.category === r.category)) ??
-    rules.find((r) => suggestions.some((s) => s.category === r.category))
+  // Slips that come back are spelling mistakes, as with OpenAI.
+  const slippedBefore = new Set(slips.map(word))
+  const checked = typosThatRepeat(suggestions.map((s) => recurring(s, slippedBefore)))
 
-  return { originalText: text, suggestions, tip: tipRule?.tip }
+  // The tip covers the most instructive pattern: word order first, if present. Never a typo or punctuation.
+  const tipRule =
+    rules.find((r) => r.category === "word-order" && checked.some((s) => s.category === r.category)) ??
+    rules.find((r) => r.category !== "typo" && r.category !== "punctuation" && checked.some((s) => s.category === r.category))
+
+  return { originalText: text, suggestions: checked, tip: tipRule?.tip }
 }

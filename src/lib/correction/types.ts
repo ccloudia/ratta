@@ -14,12 +14,27 @@ export const SUGGESTION_CATEGORIES = {
   spelling: "Spelling",
   "word-choice": "Word choice",
   idiom: "Idiom",
+  /** Minor marks (a missing full stop): shown, not explained or learnt from (user's call, 2026-12-16). */
   punctuation: "Punctuation",
   /** Tone-driven rewording, not an error. */
   style: "Tone",
+  /**
+   * A slip of the keys in a word the writer clearly knows ("ohc" → "och").
+   * Corrected and highlighted, but not explained, never on a card, in Practice
+   * or a count. A slip that comes back (twice in a text, or slipped on before)
+   * is a spelling mistake instead (user's call, 2026-12-16).
+   */
+  typo: "Typo",
 } as const
 
 export type SuggestionCategory = keyof typeof SUGGESTION_CATEGORIES
+
+/** A typo: corrected in the text, but not a mistake to learn from. */
+export const isTypo = (suggestion: { category: string }) => suggestion.category === "typo"
+
+/** Typos and minor punctuation: highlighted for transparency, but no explanation, tip, card or Practice. */
+export const isMechanical = (suggestion: { category: string }) =>
+  suggestion.category === "typo" || suggestion.category === "punctuation"
 
 export type Suggestion = {
   id: string

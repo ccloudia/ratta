@@ -25,9 +25,12 @@ export type LibraryCard = {
  * or null when nobody is logged in. Call it before the response starts
  * streaming, while the request's cookies are still at hand.
  *
- * Tone rewordings ("style") aren't mistakes, so they aren't saved. Saving
- * the same change twice (the same text corrected again, even after small
- * edits to the sentence) adds nothing.
+ * Tone rewordings ("style") and minor punctuation aren't mistakes to learn
+ * from, so they aren't saved. Typos are
+ * saved but never shown (getLibrary leaves them out): they're only kept so a
+ * slip that comes back can be told apart (getSlips). Saving the same change
+ * twice (the same text corrected again, even after small edits to the
+ * sentence) adds nothing.
  */
 export async function libraryWriter() {
   const user = await getCurrentUser()
@@ -36,7 +39,7 @@ export async function libraryWriter() {
 
   return async (result: CorrectionResult) => {
     const rows = result.suggestions
-      .filter((s) => s.category !== "style")
+      .filter((s) => s.category !== "style" && s.category !== "punctuation")
       .map((s) => {
         const { sentence, offset } = sentenceAround(result.originalText, s.start, s.end)
         return {
@@ -80,6 +83,8 @@ export async function getLibrary(): Promise<LibraryCard[] | null> {
   const { data, error } = await supabase
     .from("saved_changes")
     .select("id, sentence, change_start, original, replacement, category, explanation, example, mastered_at, created_at")
+    // Typos and punctuation aren't mistakes to learn from: no card, no Practice, no count.
+    .not("category", "in", "(typo,punctuation)")
     .order("created_at", { ascending: false })
   if (error) throw new Error(`Couldn't load your library: ${error.message}`)
 
@@ -95,6 +100,29 @@ export async function getLibrary(): Promise<LibraryCard[] | null> {
     masteredAt: row.mastered_at,
     createdAt: row.created_at,
   }))
+}
+
+/**
+ * Words the logged-in user has mistyped before (as they should be spelt),
+ * most recent first; empty when logged out. Mistyped again, they count as
+ * spelling mistakes. Slips from sentences that are in `text` don't count:
+ * correcting the same text again (a new tone) isn't slipping again.
+ */
+export async function getSlips(text: string): Promise<string[]> {
+  const user = await getCurrentUser()
+  const supabase = await createSupabaseServerClient()
+  if (!user || !supabase) return []
+
+  const { data, error } = await supabase
+    .from("saved_changes")
+    .select("sentence, replacement")
+    .eq("category", "typo")
+    .order("created_at", { ascending: false })
+    .limit(200)
+  if (error) return []
+  const here = letters(text)
+  const before = data.filter((row) => !here.includes(letters(row.sentence)))
+  return [...new Set(before.map((row) => row.replacement.trim()).filter(Boolean))]
 }
 
 /**
@@ -121,7 +149,11 @@ export function sentenceAround(text: string, start: number, end: number) {
 
 /** One sentence is an edit of the other: same letters once spaces and punctuation go, one inside the other. */
 function sameSentence(a: string, b: string) {
-  const letters = (text: string) => text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "")
   const [x, y] = [letters(a), letters(b)]
   return x.includes(y) || y.includes(x)
+}
+
+/** Only the letters and digits, lower case: spacing and punctuation edits don't count. */
+function letters(text: string) {
+  return text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "")
 }

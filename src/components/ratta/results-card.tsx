@@ -64,6 +64,7 @@ export function ResultsCard({
   const [editing, setEditing] = useState<Edit | null>(null)
   /** Changes left in the tab that isn't open: switching tabs never loses them (user's call, 2026-12-15). */
   const [otherEdit, setOtherEdit] = useState<Edit | null>(null)
+  /** Every change is shown and counted, typos and punctuation too, for transparency (user's call, 2026-12-16). */
   const changes = result.suggestions.length
   const hasChanges = changes > 0
   const { notSwedish } = result
@@ -267,7 +268,7 @@ export function ResultsCard({
               >
                 {streaming || blank
                   ? "Corrections"
-                  : hasChanges
+                  : changes > 0
                     ? `${changes} ${changes === 1 ? "correction" : "corrections"}`
                     : "No changes needed"}
               </h2>
@@ -277,7 +278,7 @@ export function ResultsCard({
                   Select “Correct text” to check your text.
                 </p>
               )}
-              {fresh ? null : done && !unrecognised && !hasChanges ? (
+              {fresh ? null : done && !unrecognised && changes === 0 ? (
                 <p role="status" className="mt-2 text-base leading-6 text-muted-foreground">
                   Well done, this was perfect.
                 </p>

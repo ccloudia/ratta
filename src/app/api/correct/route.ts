@@ -9,7 +9,7 @@ import {
   type Suggestion,
   type Tone,
 } from "@/lib/correction/types"
-import { libraryWriter } from "@/lib/library"
+import { getSlips, libraryWriter } from "@/lib/library"
 import { openaiKey } from "@/lib/openai/client"
 import { countUse } from "@/lib/usage"
 import { getVoiceProfile } from "@/lib/voice"
@@ -61,6 +61,8 @@ export async function POST(request: Request) {
   // My voice: the user's own instructions, as written, win over the style read from their texts.
   const profile = tone === "like-me" ? await getVoiceProfile().catch(() => null) : null
   const voice = profile ? voiceFor(profile.description, profile.styleGuide) : undefined
+  // Words the user has mistyped before: mistyped again, they're spelling mistakes to learn, not typos.
+  const slips = await getSlips(input).catch(() => [])
 
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
@@ -79,8 +81,9 @@ export async function POST(request: Request) {
               onSuggestion,
               signal: request.signal,
               voice,
+              slips,
             })
-          : await streamMock(input, tone as Tone, onSuggestion)
+          : await streamMock(input, tone as Tone, onSuggestion, slips)
         // Saved before `done`, while the stream is still open.
         await saveToLibrary?.(result).catch((error) => console.error("[library] save failed", error))
         send({ type: "done", result })
@@ -103,8 +106,8 @@ export async function POST(request: Request) {
   })
 }
 
-async function streamMock(text: string, tone: Tone, onSuggestion: (s: Suggestion) => void) {
-  const result = await mockCorrect(text, tone)
+async function streamMock(text: string, tone: Tone, onSuggestion: (s: Suggestion) => void, slips: string[]) {
+  const result = await mockCorrect(text, tone, slips)
   for (const suggestion of result.suggestions) {
     onSuggestion(suggestion)
     await new Promise((resolve) => setTimeout(resolve, MOCK_STEP_MS))

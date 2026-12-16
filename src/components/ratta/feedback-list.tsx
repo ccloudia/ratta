@@ -8,7 +8,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion"
 import { Spinner } from "@/components/ui/spinner"
-import type { Suggestion } from "@/lib/correction/types"
+import { isMechanical, type Suggestion } from "@/lib/correction/types"
 import { MOTION } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
@@ -119,7 +119,12 @@ export function FeedbackRow({ suggestion, delay = 0, highlighted = false, onHigh
         className="group flex-col items-start gap-1.5 rounded-none border-0 py-4 font-sans font-normal hover:no-underline data-disabled:pointer-events-none"
       >
         <Summary suggestion={suggestion} marked={highlighted} />
-        <span className="text-[15px] leading-[21px] text-foreground">{suggestion.explanation}</span>
+        {/* Typos and minor punctuation are only named, not explained: nothing to learn there. */}
+        {isMechanical(suggestion) ? (
+          <span className="text-[15px] leading-[21px] text-muted-foreground">{suggestion.label}</span>
+        ) : (
+          <span className="text-[15px] leading-[21px] text-foreground">{suggestion.explanation}</span>
+        )}
       </AccordionTrigger>
     </AccordionItem>
   )
