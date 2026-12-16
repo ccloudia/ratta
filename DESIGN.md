@@ -254,7 +254,7 @@ Colours live in three layers in `src/app/globals.css`: **primitives** (full 50â€
 ### Named Rules
 **The Text-Is-the-Hero Rule.** Swedish text is always Lora, always `lang="sv"`, and larger than the interface text around it.
 
-**The Upright Rule.** No italics anywhere, even where a Figma frame sets a word in italic. Italic emphasis reads as AI-generated polish. Use colour, weight or size. The italic Lora face is not loaded.
+**The Upright Rule.** No italics anywhere, even where a Figma frame sets a word in italic. Italic emphasis reads as AI-generated polish. Use colour, weight or size. One exception: the burgundy tagline "One mistake at a time." under the Write headline (Lora italic 34/44, phones 26/34; user's call, 2026-12-16). The italic Lora face is loaded for that line only.
 
 ## Layout
 

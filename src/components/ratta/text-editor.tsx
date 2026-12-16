@@ -26,7 +26,7 @@ type TextEditorProps = {
 export const TEXT =
   "font-serif text-[20px] leading-7 tracking-[-0.01em] whitespace-pre-wrap break-words sm:text-[24px] sm:leading-[35px] md:text-[24px]"
 const BOX = {
-  write: "h-[252px] lg:h-[284px]",
+  write: "h-[196px] lg:h-[220px]", // lower since the tagline and lead went in, so the button stays above the fold
   // As tall as its text, like the corrected text it replaces, so nothing below moves (2026-12-14).
   // Height is set from the text in the layout effect below (CSS field-sizing isn't in every browser).
   page: "min-h-0 lg:min-h-[256px]",

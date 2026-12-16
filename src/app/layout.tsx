@@ -20,7 +20,7 @@ const bricolage = Bricolage_Grotesque({
 const lora = Lora({
   variable: "--font-lora",
   subsets: ["latin"],
-  style: ["normal"],
+  style: ["normal", "italic"], // italic: the Write screen's "One mistake at a time." only
 });
 
 export const metadata: Metadata = {
@@ -32,6 +32,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      // Browser extensions (e.g. Scribe) add attributes to <html> before React loads; ignore those here only.
+      suppressHydrationWarning
       className={`${inter.variable} ${bricolage.variable} ${lora.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">

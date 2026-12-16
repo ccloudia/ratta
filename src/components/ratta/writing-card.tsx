@@ -45,17 +45,18 @@ export function WritingCard({
       <div className="relative w-full max-w-[860px] lg:max-w-[min(860px,67.2vw)]">
         <CutPaperArt intro={intro} />
         <div className="relative flex flex-col gap-[30px] px-2 sm:px-6 lg:p-[50px]">
-          {/* Intro: headline, then 60ms later the editor. */}
-          <h1
-            className={cn(
-              "font-serif text-[36px] leading-[46px] font-normal tracking-[-0.03em] text-foreground sm:text-[56px] sm:leading-[72px] lg:[view-transition-name:ratta-title]",
-              intro && "animate-rise"
-            )}
-          >
-            Sound like yourself
-            <br />
-            in Swedish.
-          </h1>
+          {/* Intro: headline and tagline, then 60ms later the editor. */}
+          <div className={cn("flex flex-col", intro && "animate-rise")}>
+            <h1 className="font-serif text-[36px] leading-[46px] font-normal tracking-[-0.03em] text-foreground sm:text-[56px] sm:leading-[72px] lg:[view-transition-name:ratta-title]">
+              Sound like yourself
+              <br />
+              in Swedish.
+            </h1>
+            {/* The one italic on the site (user's call, 2026-12-16). */}
+            <p className="mt-1 font-serif text-[26px] leading-[34px] tracking-[-0.02em] text-brand italic sm:text-[34px] sm:leading-[44px]">
+              One mistake at a time.
+            </p>
+          </div>
 
           {/* Figma "Swedish text editor": the writing area, then the actions. "ratta-box": it becomes the box on the results page. */}
           <div
@@ -147,7 +148,8 @@ export function WorkingA({ label }: { label: string }) {
 
 /**
  * The cut-paper collage (Figma "image 11"), 656 square, cut off straight where
- * the words and editor begin. Intro: it prints onto the page behind a sweeping mask.
+ * the words and editor begin. Its cut right edge ends level with the bottom of the
+ * editor: the art stops 58px above the image's foot, the column has 50px of padding. Intro: it prints onto the page behind a sweeping mask.
  */
 function CutPaperArt({ intro }: { intro: boolean }) {
   return (
@@ -155,7 +157,7 @@ function CutPaperArt({ intro }: { intro: boolean }) {
       aria-hidden
       style={{ viewTransitionName: "ratta-print" }}
       className={cn(
-        "pointer-events-none absolute top-[32px] left-[-523px] h-[656px] w-[523px] overflow-clip max-lg:hidden",
+        "pointer-events-none absolute bottom-[-8px] left-[-523px] h-[656px] w-[523px] overflow-clip max-lg:hidden",
         intro && "animate-ink-reveal"
       )}
     >
