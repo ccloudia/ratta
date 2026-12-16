@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 
+import { saveCorrection } from "@/app/learn/actions"
 import { applySuggestions } from "@/lib/correction/apply"
 import { MAX_TEXT_LENGTH } from "@/lib/correction/types"
 import type {
@@ -71,6 +72,8 @@ const immediately = (change: () => void) => change()
  * results (e.g. as a view transition); by default it just happens.
  */
 export const DRAFT_KEY = "ratta-draft"
+/** The last result, kept so a correction made before logging in is saved to Learn after. */
+export const RESULT_KEY = "ratta-result"
 
 export function useCorrection({ reveal = immediately }: { reveal?: (change: () => void) => void } = {}) {
   const [phase, setPhase] = useState<CorrectionPhase>("writing")
@@ -80,6 +83,12 @@ export function useCorrection({ reveal = immediately }: { reveal?: (change: () =
     const saved = sessionStorage.getItem(DRAFT_KEY)
     // eslint-disable-next-line react-hooks/set-state-in-effect -- read once after hydration; the server has no sessionStorage
     if (saved) setText((current) => current || saved)
+    const unsaved = sessionStorage.getItem(RESULT_KEY)
+    if (unsaved) {
+      void saveCorrection(JSON.parse(unsaved))
+        .then((done) => done && sessionStorage.removeItem(RESULT_KEY))
+        .catch(() => {})
+    }
   }, [])
   useEffect(() => {
     if (text) sessionStorage.setItem(DRAFT_KEY, text)
@@ -153,6 +162,7 @@ export function useCorrection({ reveal = immediately }: { reveal?: (change: () =
           )
         })
         if (!isCurrent()) return false // a newer request won
+        sessionStorage.setItem(RESULT_KEY, JSON.stringify(next))
         if (!revealed) {
           revealed = revealsResult = true
           reveal(() => {
