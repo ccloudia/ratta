@@ -197,7 +197,8 @@ function PracticeSession({ cards: sessionCards }: { cards: PracticeCard[] }) {
         </Link>
       </header>
 
-      <main className="flex flex-1 flex-col items-center px-6 pt-20 pb-16 text-center sm:pt-[164px]">
+      {/* The gaps shrink with the window, so the buttons stay in view without scrolling. */}
+      <main className="flex flex-1 flex-col items-center px-6 pt-[min(80px,10svh)] pb-[min(64px,5svh)] text-center sm:pt-[min(164px,14svh)]">
         {done ? (
           <SessionEnd total={total} saveError={saveError} />
         ) : (
@@ -220,7 +221,7 @@ function PracticeSession({ cards: sessionCards }: { cards: PracticeCard[] }) {
                 {promptFor(card)}
               </p>
 
-              <p lang="sv" className="mt-10 font-serif text-[30px] leading-[52px] text-foreground sm:mt-[58px] sm:text-[44px] sm:leading-[66px]">
+              <p lang="sv" className="mt-10 font-serif text-[30px] leading-[52px] text-foreground sm:mt-[min(58px,5svh)] sm:text-[44px] sm:leading-[66px]">
                 {card.fixed.before}
                 <span className="relative mx-1 inline-block max-w-[80vw] min-w-[2.3em] align-bottom">
                   {/* Unseen: makes the field as wide as the answer or the mistake, whichever is longer, plus a little room. */}
@@ -267,7 +268,7 @@ function PracticeSession({ cards: sessionCards }: { cards: PracticeCard[] }) {
               </p>
 
               {/* Hint after a miss; the answer's explanation after "Show answer". */}
-              <div className="mt-10 flex min-h-[52px] max-w-[620px] flex-col gap-2 sm:mt-[69px]">
+              <div className="mt-[min(40px,5svh)] flex min-h-[52px] max-w-[620px] flex-col gap-2 sm:mt-[min(69px,6svh)]">
                 {empty && (
                   <p className="text-[17px] leading-[26px] text-muted-foreground animate-in fade-in-0 duration-200">Type your answer first.</p>
                 )}
@@ -295,7 +296,7 @@ function PracticeSession({ cards: sessionCards }: { cards: PracticeCard[] }) {
 
             <div
               className={cn(
-                "mt-[54px] flex flex-col items-center gap-[25px] transition-opacity duration-200",
+                "mt-[min(54px,5svh)] flex flex-col items-center gap-[25px] transition-opacity duration-200",
                 (status === "right" || leaving) && "pointer-events-none opacity-0"
               )}
             >

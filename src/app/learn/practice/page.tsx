@@ -45,7 +45,7 @@ function PracticeSkeleton() {
         <span className="font-logo text-[34px] leading-none font-extrabold tracking-[-0.04em] text-brand">rätta</span>
         <div className={cn(line, "col-span-2 row-start-2 h-[5px] sm:col-span-1 sm:col-start-2 sm:row-start-1 sm:w-[430px]")} />
       </header>
-      <div className="flex flex-col items-center gap-[58px] px-6 pt-20 sm:pt-[164px]">
+      <div className="flex flex-col items-center gap-[min(58px,5svh)] px-6 pt-[min(80px,10svh)] sm:pt-[min(164px,14svh)]">
         <div className={cn(line, "h-4 w-56")} />
         <div className={cn(line, "h-10 w-[min(520px,80vw)]")} />
       </div>
