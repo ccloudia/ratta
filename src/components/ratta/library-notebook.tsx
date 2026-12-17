@@ -18,8 +18,8 @@ export type LibraryCorrection = {
 
 export type LibrarySentence = { text: string; date: string; corrections: LibraryCorrection[] }
 
-/** How long "Undo" stays before a correction is really deleted. */
-const UNDO_MS = 5000
+/** How long "Correction removed. Undo" stays before the correction is really deleted (user's call, 2026-12-17). */
+const UNDO_MS = 3000
 
 const number = (index: number) => `${String(index + 1).padStart(2, "0")}.`
 
@@ -124,7 +124,7 @@ export function LibraryNotebook({ sentences }: { sentences: LibrarySentence[] })
         {/* Keyed by sentence: another sentence's notes fade in. */}
         <ul key={sentence.text} className="flex animate-in flex-col gap-6 duration-(--motion-default) fade-in-0">
           {sentence.corrections.map((correction) => (
-            <li key={correction.id}>
+            <li key={correction.id} className="empty:hidden">
               <Note correction={correction} onRemovedChange={(isRemoved) => markRemoved(correction.id, isRemoved)} />
             </li>
           ))}
@@ -178,13 +178,17 @@ function Note({
   onRemovedChange: (removed: boolean) => void
 }) {
   const [removed, setRemoved] = useState(false)
+  /** Undo has run out: nothing shows while the server deletes it. */
+  const [gone, setGone] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const undoButton = useRef<HTMLButtonElement>(null)
 
   function commit() {
     timer.current = null
+    setGone(true)
     removeCard(correction.id).catch(() => {
+      setGone(false)
       setRemoved(false)
       onRemovedChange(false)
       setError("Couldn’t remove the correction. Try again.")
@@ -220,6 +224,8 @@ function Note({
     setRemoved(false)
     onRemovedChange(false)
   }
+
+  if (gone) return null
 
   if (removed) {
     return (
