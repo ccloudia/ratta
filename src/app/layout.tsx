@@ -36,6 +36,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
       className={`${inter.variable} ${bricolage.variable} ${lora.variable} h-full antialiased`}
     >
+      <head>
+        {/* Before the first paint: whoever has started (STARTED_KEY) never sees the server's welcome page flash by (globals.css). */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(localStorage.getItem("ratta-started"))document.documentElement.dataset.started=""}catch{}`,
+          }}
+        />
+      </head>
       <body className="min-h-full flex flex-col">
         {children}
         <Toaster position="bottom-center" />

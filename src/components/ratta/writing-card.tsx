@@ -41,7 +41,7 @@ export function WritingCard({
     // Figma "01 / Write — White rounded editor" (536:960), laid out on its 1280
     // frame: the words and editor sit 16px from the right, the collage runs up
     // to their left edge. Phones and tablets: no collage.
-    <div className="flex w-full justify-center lg:max-w-[1280px] lg:justify-end lg:pr-4">
+    <div data-welcome className="flex w-full justify-center lg:max-w-[1280px] lg:justify-end lg:pr-4">
       <div className="relative w-full max-w-[860px] lg:max-w-[min(860px,67.2vw)]">
         <CutPaperArt intro={intro} />
         <div className="relative flex flex-col gap-[30px] px-2 sm:px-6 lg:p-[50px]">

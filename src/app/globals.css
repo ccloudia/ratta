@@ -585,6 +585,10 @@
   input::-ms-clear {
     display: none;
   }
+  /* The welcome page, for someone who has already started: hidden until the corrections page takes its place (app/layout.tsx). */
+  html[data-started] [data-welcome] {
+    visibility: hidden;
+  }
   :root {
     color-scheme: light;
   }

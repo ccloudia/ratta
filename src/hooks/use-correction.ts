@@ -72,8 +72,10 @@ const immediately = (change: () => void) => change()
  * results (e.g. as a view transition); by default it just happens.
  */
 export const DRAFT_KEY = "ratta-draft"
-/** The last result made while logged out, with its tone: after logging in it's saved to Learn and shown again. */
+/** The last result with its tone, shown again after a reload or logging in. Made while logged out, it's saved to Learn once logged in (`saved`). */
 export const RESULT_KEY = "ratta-result"
+/** Set from the first correction or login on, in this browser: the welcome page is not shown again (user's call, 2026-12-17). */
+export const STARTED_KEY = "ratta-started"
 
 export function useCorrection({
   reveal = immediately,
@@ -86,12 +88,19 @@ export function useCorrection({
     const saved = sessionStorage.getItem(DRAFT_KEY)
     // eslint-disable-next-line react-hooks/set-state-in-effect -- read once after hydration; the server has no sessionStorage
     if (saved) setText((current) => current || saved)
-    const unsaved = sessionStorage.getItem(RESULT_KEY)
-    if (unsaved) {
-      void saveCorrection(JSON.parse(unsaved))
-        .then((done) => done && sessionStorage.removeItem(RESULT_KEY))
+    restoreResult()
+    const last = sessionStorage.getItem(RESULT_KEY)
+    if (last && !JSON.parse(last).saved) {
+      void saveCorrection(JSON.parse(last))
+        .then((done) => {
+          // Unless a newer result has taken its place.
+          if (done && sessionStorage.getItem(RESULT_KEY) === last)
+            sessionStorage.setItem(RESULT_KEY, JSON.stringify({ ...JSON.parse(last), saved: true }))
+        })
         .catch(() => {})
     }
+    // On arrival only.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   useEffect(() => {
     if (text) sessionStorage.setItem(DRAFT_KEY, text)
@@ -165,7 +174,7 @@ export function useCorrection({
           )
         })
         if (!isCurrent()) return false // a newer request won
-        if (!isLoggedIn) sessionStorage.setItem(RESULT_KEY, JSON.stringify({ ...next, tone: withTone }))
+        sessionStorage.setItem(RESULT_KEY, JSON.stringify({ ...next, tone: withTone, saved: isLoggedIn }))
         if (!revealed) {
           revealed = revealsResult = true
           reveal(() => {
@@ -219,10 +228,13 @@ export function useCorrection({
       const request = run(next, nextTone, "results")
       const id = requestId.current
       const applied = await request
-      if (!applied && requestId.current === id) setTone(previous)
+      if (!applied && requestId.current === id) {
+        setTone(previous)
+        setPhase(phase) // a new text that failed is still a new text
+      }
       return applied
     },
-    [run, tone]
+    [phase, run, tone]
   )
 
   /**
@@ -256,7 +268,7 @@ export function useCorrection({
   }, [])
 
   /**
-   * Logo on results: an empty editor. The result stays in memory, so
+   * Logo or "New text" on results: an empty editor. The result stays in memory, so
    * the returned function brings it back (the toast's "Back to result"),
    * as long as no new correction has started since.
    */
@@ -272,7 +284,7 @@ export function useCorrection({
     }
   }, [backToWriting, text])
 
-  /** Back from logging in: the result that was on screen, unless a new text was started since (user's call, 2026-12-17). */
+  /** Back from logging in or a reload: the result that was on screen, unless a new text was started since (user's call, 2026-12-17). */
   function restoreResult() {
     const saved = sessionStorage.getItem(RESULT_KEY)
     if (!saved || result || loading) return
@@ -303,9 +315,7 @@ export function useCorrection({
     submit,
     correctNew,
     startNew,
-    restoreResult,
     loading,
     error,
-    backToWriting,
   }
 }

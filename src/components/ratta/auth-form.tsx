@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label"
 import { Spinner } from "@/components/ui/spinner"
 import { logIn, sendResetLink, setNewPassword, signUp } from "@/app/login/actions"
 import { MIN_PASSWORD_LENGTH } from "@/app/login/rules"
+import { STARTED_KEY } from "@/hooks/use-correction"
 
 type Mode = "login" | "signup" | "reset"
 
@@ -155,7 +156,7 @@ export function AuthForm() {
 
       {/* key: switching modes starts a fresh form, so the browser's
           password manager sees "new password" vs "current password". */}
-      <form key={mode} action={{ login: loginAction, signup: signupAction, reset: resetAction }[mode]} className={`${mode === "reset" ? "mt-[62px]" : "mt-[54px]"} flex flex-col gap-[30px]`} noValidate>
+      <form key={mode} onSubmit={() => mode !== "reset" && localStorage.setItem(STARTED_KEY, "1")} action={{ login: loginAction, signup: signupAction, reset: resetAction }[mode]} className={`${mode === "reset" ? "mt-[62px]" : "mt-[54px]"} flex flex-col gap-[30px]`} noValidate>
         <div className="flex flex-col">
           <Label htmlFor="email" className={LABEL}>
             Email address

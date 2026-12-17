@@ -1,12 +1,12 @@
 "use client"
 
 import Image from "next/image"
-import { Suspense, use, useEffect, useRef, useState } from "react"
+import { Suspense, use, useEffect, useRef, useState, useSyncExternalStore } from "react"
 import { toast } from "sonner"
 
 import { ResultsCard } from "@/components/ratta/results-card"
 import { WritingCard } from "@/components/ratta/writing-card"
-import { useCorrection } from "@/hooks/use-correction"
+import { STARTED_KEY, useCorrection } from "@/hooks/use-correction"
 import { withMotion } from "@/lib/motion"
 import type { Tone } from "@/lib/correction/types"
 import { cn } from "@/lib/utils"
@@ -16,6 +16,9 @@ import { cn } from "@/lib/utils"
  * me") and to "like-me" when My voice's "Use as Like me" is on; the page shows
  * at once and both apply when it arrives.
  */
+const NOTHING = { originalText: "", suggestions: [] }
+const noSubscription = () => () => {}
+
 type StartState = { loggedIn: boolean; tone: Tone | null }
 
 export function RattaApp({ start }: { start?: Promise<StartState> }) {
@@ -24,14 +27,21 @@ export function RattaApp({ start }: { start?: Promise<StartState> }) {
   const [isLoggedIn, setIsLoggedIn] = useState(false)
   const correction = useCorrection({ reveal: withMotion, isLoggedIn })
   // While a correction streams in, show it; otherwise the last complete one.
-  const shown = correction.draft ?? correction.result
-  const showResults = correction.phase === "results" && shown
+  const shown = correction.phase === "results" ? (correction.draft ?? correction.result) : null
+  // Write is the welcome page, until the first correction or login. After that
+  // a new text starts on the corrections page (user's call, 2026-12-17).
+  // layout.tsx hides the server's Write page for those who've started.
+  const started = useSyncExternalStore(noSubscription, () => localStorage.getItem(STARTED_KEY) !== null, () => false)
+  const showResults = shown !== null || started
+  useEffect(() => {
+    if (correction.result || isLoggedIn) localStorage.setItem(STARTED_KEY, "1")
+  }, [correction.result, isLoggedIn])
 
-  // The logo and "Correct" link to "/", where we already are: on results, take
-  // them back to an empty Write screen instead. They sit in the shared header,
+  // The logo and "Correct" link to "/", where we already are: on results, they
+  // start a new text instead. They sit in the shared header,
   // so listen on the document, before the link itself does.
   useEffect(() => {
-    if (!showResults) return
+    if (!shown) return
     function onClick(event: MouseEvent) {
       // ⌘/Ctrl/Shift-click still opens a new tab or window.
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return
@@ -74,10 +84,7 @@ export function RattaApp({ start }: { start?: Promise<StartState> }) {
             state={start}
             // Never on results: there a new tone checks the text again.
             onTone={(tone) => correction.phase === "writing" && correction.changeTone(tone)}
-            onLoggedIn={(loggedIn) => {
-              setIsLoggedIn(loggedIn)
-              if (loggedIn) correction.restoreResult()
-            }}
+            onLoggedIn={setIsLoggedIn}
           />
         </Suspense>
       )}
@@ -94,7 +101,11 @@ export function RattaApp({ start }: { start?: Promise<StartState> }) {
       >
         {showResults ? (
           <ResultsCard
-            result={shown!}
+            result={shown ?? NOTHING}
+            fresh={!shown}
+            text={correction.text}
+            onTextChange={correction.setText}
+            onStartNew={correction.startNew}
             streaming={correction.draft !== null}
             appliedText={correction.appliedText}
             tone={correction.tone}

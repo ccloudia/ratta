@@ -20,6 +20,12 @@ import { cn } from "@/lib/utils"
 
 type ResultsCardProps = {
   result: CorrectionResult
+  /** A new text, not corrected yet: `text`, typed right here. */
+  fresh: boolean
+  text: string
+  onTextChange: (text: string) => void
+  /** "New text": the text and the corrections are cleared, right here (user's call, 2026-12-14). */
+  onStartNew: () => void
   /** Suggestions are still arriving: rows appear one by one, nothing is interactive yet. */
   streaming: boolean
   appliedText: string
@@ -42,6 +48,10 @@ const QUIET =
 
 export function ResultsCard({
   result,
+  fresh,
+  text,
+  onTextChange,
+  onStartNew,
   streaming,
   appliedText,
   tone,
@@ -71,14 +81,12 @@ export function ResultsCard({
   const done = !streaming
   /** Not Swedish: the text opens for editing right away, with the reason beside it ("Correct / Unrecognised input"). */
   const unrecognised = done && Boolean(notSwedish)
-  const isEditing = editing !== null || unrecognised
-  /** "New text": the text and the corrections are cleared, right here (user's call, 2026-12-14). */
-  const [fresh, setFresh] = useState(false)
+  const isEditing = editing !== null || unrecognised || fresh
   /** The result's text and corrections are hidden: not Swedish, or a new text. */
   const blank = unrecognised || fresh
   /** The open tab's text: what you edit (user's call, 2026-12-15). */
-  const shownText = mode === "original" ? result.originalText : appliedText
-  const editText = editing?.text ?? shownText
+  const shownText = fresh ? "" : mode === "original" ? result.originalText : appliedText
+  const editText = fresh ? text : (editing?.text ?? shownText)
   /** Nothing to correct until the text differs from the one shown. */
   const unchanged = editText.trim() === shownText.trim()
   /** Whether the last finished result had corrections: keeps the toggle's row while re-checking. */
@@ -99,14 +107,12 @@ export function ResultsCard({
   async function correctEdited() {
     if (!editText.trim() || unchanged || loading) return
     setEditing(null)
-    setFresh(false)
     setMode("corrected")
     if (await onNewText(editText)) {
       setOtherEdit(null)
       return
     }
     // It failed: back to the editor with what was typed, ready to try again.
-    setFresh(fresh)
     setMode(mode)
     setEditing({ text: editText, caret: editText.length, marks: editing?.marks ?? [] })
   }
@@ -154,7 +160,12 @@ export function ResultsCard({
           {/* "ratta-text": the editor widens into this on Correct text (src/lib/motion.ts). */}
           {/* The empty space under a short text edits too, at its end. */}
           <div
-            className={cn("grow lg:min-h-[256px] lg:[view-transition-name:ratta-text]", done && "cursor-text")}
+            className={cn(
+              "grow lg:min-h-[256px] lg:[view-transition-name:ratta-text]",
+              done && "cursor-text",
+              // A new text on phones: as tall as on Write.
+              fresh && "max-lg:[&_textarea]:min-h-[196px]"
+            )}
             onClick={(event) => {
               if (done && !isEditing && event.target === event.currentTarget && getSelection()?.isCollapsed !== false)
                 startEditing(shownText.length)
@@ -163,7 +174,7 @@ export function ResultsCard({
             {isEditing ? (
               // Esc drops the edit and shows the result again.
               <div
-                key={mode}
+                key={fresh ? "new" : mode}
                 className="animate-in duration-(--motion-fast) fade-in-0"
                 onKeyDown={(event) => {
                   // Only when nothing was changed: Esc never throws an edit away (critique F35).
@@ -173,15 +184,15 @@ export function ResultsCard({
                 <TextEditor
                   variant="page"
                   value={editText}
-                  onChange={(text) => setEditing((current) => ({
+                  onChange={fresh ? onTextChange : (text) => setEditing((current) => ({
                       text,
                       caret: current?.caret ?? text.length,
                       marks: current ? moveMarks(current.marks, current.text, text) : [],
                     }))}
                   onSubmit={correctEdited}
                   disabled={loading}
-                  marks={editing?.marks}
-                  initialCaret={editing?.caret ?? editText.length}
+                  marks={fresh ? undefined : editing?.marks}
+                  initialCaret={fresh ? editText.length : (editing?.caret ?? editText.length)}
                 />
               </div>
             ) : (
@@ -213,7 +224,7 @@ export function ResultsCard({
                 <TonePicker
                   value={tone}
                   onChange={onToneChange}
-                  disabled={loading || isEditing || otherEdit !== null}
+                  disabled={loading || (!fresh && (isEditing || otherEdit !== null))}
                   isLoggedIn={isLoggedIn}
                   className="rounded-[8px] border-transparent bg-transparent px-2.5 hover:bg-surface-sunken data-popup-open:bg-surface-sunken max-[420px]:px-0 max-[420px]:[&>span:first-of-type]:hidden dark:bg-transparent"
                 />
@@ -228,9 +239,9 @@ export function ResultsCard({
                 <Button
                   variant="ghost"
                   onClick={() => {
-                    setFresh(true)
                     setOtherEdit(null)
-                    setEditing({ text: "", caret: 0, marks: [] })
+                    setEditing(null)
+                    onStartNew()
                   }}
                   className={QUIET}
                 >
