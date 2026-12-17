@@ -137,7 +137,7 @@ function SelectItem({
         {children}
       </SelectPrimitive.ItemText>
       {trailing ? (
-        <span className="pointer-events-none absolute right-2 flex items-center">{trailing}</span>
+        <span className="pointer-events-none absolute top-1.5 right-2 flex items-center">{trailing}</span>
       ) : (
         <SelectPrimitive.ItemIndicator
           render={
