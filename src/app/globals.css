@@ -229,6 +229,38 @@
   }
 }
 
+/* The marker stroke by itself (2026-12-17). marker-in: a word lights up while
+   checking; only the ink moves, the word stays. marker-arrive: the correction
+   takes its place under a bright stroke that dries to the resting lime. */
+@property --marker {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+@theme {
+  --animate-marker-in: marker-in var(--motion-expand) var(--ease-standard) backwards;
+  --animate-marker-arrive: marker-arrive 700ms var(--ease-standard) backwards;
+
+  @keyframes marker-in {
+    from {
+      background-size: 0% 100%;
+    }
+  }
+  @keyframes marker-arrive {
+    from {
+      background-size: 0% 100%;
+    }
+    45% {
+      background-size: 100% 100%;
+      --marker: var(--action-primary-hover);
+    }
+    to {
+      background-size: 100% 100%;
+      --marker: var(--surface-highlight);
+    }
+  }
+}
+
 /* Write ⇄ Corrections as one view transition (src/lib/motion.ts). Named
    parts, wide screens only: ratta-print (the collage ⇄ the corner
    print), ratta-title (the headline), ratta-box (the white box) and ratta-text (the words in it).

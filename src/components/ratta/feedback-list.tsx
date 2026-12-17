@@ -7,7 +7,6 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion"
-import { Spinner } from "@/components/ui/spinner"
 import { isMechanical, type Suggestion } from "@/lib/correction/types"
 import { MOTION } from "@/lib/motion"
 import { cn } from "@/lib/utils"
@@ -81,8 +80,8 @@ export function FeedbackList({
         ))}
       </Accordion>
       {streaming && (
-        <p role="status" className="flex items-center gap-2 py-2.5 text-sm text-muted-foreground">
-          <Spinner aria-hidden className="size-3.5" />
+        // No spinner: the ä on the button is already at work.
+        <p role="status" className="py-2.5 text-sm text-muted-foreground">
           {suggestions.length === 0 ? "Checking your Swedish…" : "Checking for more…"}
         </p>
       )}

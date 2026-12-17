@@ -1,10 +1,13 @@
 "use client"
 
+import { useState } from "react"
+
 import { TEXT } from "@/components/ratta/text-editor"
 import type { ViewMode } from "@/components/ratta/view-toggle"
 import { Button } from "@/components/ui/button"
 import { toSegments } from "@/lib/correction/apply"
 import type { Suggestion } from "@/lib/correction/types"
+import { MOTION } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
 type SuggestionViewProps = {
@@ -43,6 +46,15 @@ export function SuggestionView({
   onEditAt,
   busy,
 }: SuggestionViewProps) {
+  /** The tabs were used: the corrections have been seen, so their strokes don't draw again until the next check. */
+  const [shownMode, setShownMode] = useState(mode)
+  const [seen, setSeen] = useState(false)
+  if (mode !== shownMode) {
+    setShownMode(mode)
+    setSeen(true)
+  }
+  if (busy && seen) setSeen(false)
+
   return (
     // Keyed by view: switching Corrected / Original cross-fades the text.
     <p
@@ -60,11 +72,12 @@ export function SuggestionView({
         segment.kind === "text" ? (
           segment.text
         ) : busy ? (
-          // Streaming (F30): the word as written lights up softly as its
-          // suggestion arrives. Not clickable until every suggestion is in.
+          // Streaming (F30): a soft marker stroke draws under the word as written as
+          // its suggestion arrives. Not clickable until every suggestion is in.
           <span
             key={segment.suggestion.id ?? index}
-            className="-mx-0.5 rounded-[4px] bg-accent px-0.5 animate-in duration-700 fade-in-0 motion-reduce:animate-none"
+            data-marked
+            className="-mx-0.5 animate-marker-in rounded-[4px] px-0.5 marker-stroke [--marker:var(--surface-highlight)]"
           >
             {segment.suggestion.original}
           </span>
@@ -73,6 +86,8 @@ export function SuggestionView({
             key={segment.suggestion.id ?? index}
             suggestion={segment.suggestion}
             mode={mode}
+            // In reading order, 50ms apart; a long list doesn't keep anyone waiting.
+            arriveDelay={seen ? undefined : 150 + Math.min(suggestions.indexOf(segment.suggestion), 8) * MOTION.stagger}
             active={segment.suggestion.id === activeId}
             highlighted={segment.suggestion.id === highlightId}
             onClick={() => onSelect(segment.suggestion.id)}
@@ -108,6 +123,8 @@ function caretIndexAt(paragraph: HTMLElement, x: number, y: number): number {
 type ChangeMarkProps = {
   suggestion: Suggestion
   mode: ViewMode
+  /** Draws the stroke once as the correction arrives, after this many ms; left out: no stroke. */
+  arriveDelay?: number
   active: boolean
   highlighted?: boolean
   onClick: () => void
@@ -122,7 +139,7 @@ type ChangeMarkProps = {
  * to right; the open (pinned) one keeps the stronger lime, like its row.
  * Mouse only for hover: on touch, a tap pins it instead.
  */
-export function ChangeMark({ suggestion, mode, active, highlighted = false, onClick, onHighlight }: ChangeMarkProps) {
+export function ChangeMark({ suggestion, mode, arriveDelay, active, highlighted = false, onClick, onHighlight }: ChangeMarkProps) {
   const { original, replacement, label } = suggestion
   const description =
     mode === "corrected"
@@ -143,13 +160,15 @@ export function ChangeMark({ suggestion, mode, active, highlighted = false, onCl
       onPointerLeave={(event) => event.pointerType === "mouse" && onHighlight?.(false)}
       onFocus={() => onHighlight?.(true)}
       onBlur={() => onHighlight?.(false)}
+      style={{ animationDelay: `${arriveDelay ?? 0}ms` }}
       // Flows inside the paragraph like text: inline, wrapping, inheriting type.
       className={cn(
         // -mx cancels the px, so the highlight doesn't push words apart.
         "-mx-0.5 inline h-auto cursor-pointer rounded-[4px] border-0 box-decoration-clone px-0.5 py-[0.09em] align-baseline text-[length:inherit] leading-[inherit] font-normal whitespace-normal text-foreground select-text marker-stroke active:not-aria-[haspopup]:translate-y-0 aria-expanded:[--marker:var(--action-primary)]",
         mode === "original"
           ? "underline decoration-text-correction decoration-dotted underline-offset-[0.2em] [--marker:var(--surface-highlight)] hover:bg-transparent aria-expanded:bg-transparent"
-          : "bg-surface-highlight [--marker:var(--action-primary-hover)] hover:bg-surface-highlight aria-expanded:bg-surface-highlight"
+          : "bg-surface-highlight [--marker:var(--action-primary-hover)] hover:bg-surface-highlight aria-expanded:bg-surface-highlight",
+        mode === "corrected" && arriveDelay !== undefined && "animate-marker-arrive"
       )}
     >
       {mode === "original" ? original : replacement}

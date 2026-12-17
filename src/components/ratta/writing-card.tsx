@@ -130,14 +130,14 @@ export function WritingCard({
  * hopping in turn (user's call, 2026-12-15). It sits over the hidden label, so
  * the button keeps its size. Like the Wordmark, the letter is laid out three
  * times in the same place, each copy clipped to its part. Screen readers get
- * the words.
+ * the words, and so does everyone with reduced motion, where the ä would stand still.
  */
 export function WorkingA({ label }: { label: string }) {
   const dot = "absolute inset-0 animate-ink-dot"
   return (
     <span className="absolute inset-0 grid place-items-center">
-      <span className="sr-only">{label}</span>
-      <span aria-hidden className="relative top-px font-logo text-[26px] leading-none font-extrabold">
+      <span className="motion-safe:sr-only">{label}</span>
+      <span aria-hidden className="motion-reduce:hidden relative top-px font-logo text-[26px] leading-none font-extrabold">
         <span className="block [clip-path:inset(6.5px_-4px_-4px_-4px)]">ä</span>
         <span className={cn(dot, "[clip-path:inset(-6px_50%_calc(100%-6.5px)_-4px)]")}>ä</span>
         <span className={cn(dot, "[animation-delay:140ms] [clip-path:inset(-6px_-4px_calc(100%-6.5px)_50%)]")}>ä</span>
