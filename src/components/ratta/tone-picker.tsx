@@ -122,7 +122,7 @@ export function TonePicker({
                 <span className={cn("font-medium", locked && "text-muted-foreground")}>
                   {option.label}
                   {locked && (
-                    <Badge className="-my-1 ml-1.5 h-auto rounded-sm bg-background px-[7px] py-[3px] text-[11px] font-semibold text-muted-foreground">
+                    <Badge className="absolute top-1/2 right-3 h-auto -translate-y-1/2 rounded-sm bg-background px-[7px] py-[3px] text-[11px] font-semibold text-muted-foreground">
                       Needs login
                     </Badge>
                   )}
