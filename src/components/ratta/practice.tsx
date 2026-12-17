@@ -222,7 +222,13 @@ function PracticeSession({ cards: sessionCards }: { cards: PracticeCard[] }) {
 
               <p lang="sv" className="mt-10 font-serif text-[30px] leading-[52px] text-foreground sm:mt-[58px] sm:text-[44px] sm:leading-[66px]">
                 {card.fixed.before}
-                <span className="relative mx-1 inline-block align-bottom">
+                <span className="relative mx-1 inline-block max-w-[80vw] min-w-[2.3em] align-bottom">
+                  {/* Unseen: makes the field as wide as the answer or the mistake, whichever is longer, plus a little room. */}
+                  {[card.replacement, card.original].map((words, i) => (
+                    <span key={i} aria-hidden className="invisible block h-0 overflow-hidden px-[calc(0.75rem+0.25em)] text-[28px] whitespace-pre sm:text-[42px]">
+                      {words}
+                    </span>
+                  ))}
                   <input
                     ref={field}
                     lang="sv"
@@ -246,10 +252,8 @@ function PracticeSession({ cards: sessionCards }: { cards: PracticeCard[] }) {
                       if (status === "wrong") retry()
                       else check()
                     }}
-                    // Sized to the answer (Figma: 202px for "gick jag" at 42px).
-                    style={{ width: `${Math.max(card.replacement.length, 3) * 0.5 + 0.8}em` }}
                     className={cn(
-                      "block h-[52px] max-w-[80vw] rounded-lg px-3 text-center font-serif text-[28px] text-foreground outline-none transition-colors duration-200 sm:h-[66px] sm:text-[42px]",
+                      "block h-[52px] w-0 min-w-full rounded-lg px-3 text-center font-serif text-[28px] text-foreground outline-none transition-colors duration-200 sm:h-[66px] sm:text-[42px]",
                       status === "asking" && "bg-neutral-100",
                       (status === "right" || status === "shown") && "bg-lime-100/70",
                       status === "wrong" && "bg-burgundy-100 text-text-correction"
