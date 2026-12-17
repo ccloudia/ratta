@@ -54,7 +54,16 @@ export function WritingCard({
             </h1>
             {/* The one italic on the site (user's call, 2026-12-16). */}
             <p className="mt-1 font-serif text-[26px] leading-[34px] tracking-[-0.02em] text-brand italic sm:text-[34px] sm:leading-[44px]">
-              One mistake at a time.
+              {/* Marked once the collage has printed in, like a correction (user's call, 2026-12-17). */}
+              <span
+                data-marked
+                className={cn(
+                  "-mx-1 rounded-[4px] px-1 marker-stroke [--marker:var(--surface-highlight)]",
+                  intro && "animate-marker-arrive [animation-delay:600ms]"
+                )}
+              >
+                One mistake at a time.
+              </span>
             </p>
           </div>
 
