@@ -116,13 +116,10 @@ function SelectItem({
   className,
   children,
   indicator,
-  trailing,
   ...props
 }: SelectPrimitive.Item.Props & {
   /** Replaces the default check shown on the selected item. */
   indicator?: React.ReactNode
-  /** Shown at the end of the item instead of the selection indicator (e.g. a tag). */
-  trailing?: React.ReactNode
 }) {
   return (
     <SelectPrimitive.Item
@@ -136,17 +133,13 @@ function SelectItem({
       <SelectPrimitive.ItemText className="flex flex-1 shrink-0 gap-2 whitespace-nowrap">
         {children}
       </SelectPrimitive.ItemText>
-      {trailing ? (
-        <span className="pointer-events-none absolute top-1.5 right-2 flex items-center">{trailing}</span>
-      ) : (
-        <SelectPrimitive.ItemIndicator
-          render={
-            <span className="pointer-events-none absolute right-2 flex size-4 items-center justify-center" />
-          }
-        >
-          {indicator ?? <CheckIcon className="pointer-events-none" />}
-        </SelectPrimitive.ItemIndicator>
-      )}
+      <SelectPrimitive.ItemIndicator
+        render={
+          <span className="pointer-events-none absolute right-2 flex size-4 items-center justify-center" />
+        }
+      >
+        {indicator ?? <CheckIcon className="pointer-events-none" />}
+      </SelectPrimitive.ItemIndicator>
     </SelectPrimitive.Item>
   )
 }

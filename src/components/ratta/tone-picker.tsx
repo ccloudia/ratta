@@ -115,17 +115,17 @@ export function TonePicker({
               key={option.tone}
               value={option.tone}
               indicator={<Icon name="check" />}
-              trailing={
-                locked && (
-                  <Badge className="h-auto rounded-sm bg-background px-[7px] py-[3px] text-[11px] font-semibold text-muted-foreground">
-                    Needs login
-                  </Badge>
-                )
-              }
               className="cursor-pointer py-2 pr-10 pl-3 text-foreground not-last:mb-0.5 focus:bg-background focus:text-foreground not-data-[variant=destructive]:focus:**:text-inherit data-disabled:pointer-events-auto data-disabled:cursor-not-allowed data-disabled:opacity-100 data-highlighted:bg-background data-selected:bg-background"
             >
               <span className="flex flex-col gap-0.5">
-                <span className={cn("font-medium", locked && "text-muted-foreground")}>{option.label}</span>
+                <span className={cn("font-medium", locked && "text-muted-foreground")}>
+                  {option.label}
+                  {locked && (
+                    <Badge className="-my-1 ml-1.5 h-auto rounded-sm bg-background px-[7px] py-[3px] text-[11px] font-semibold text-muted-foreground">
+                      Needs login
+                    </Badge>
+                  )}
+                </span>
                 <span className="text-xs font-normal text-muted-foreground">{option.description}</span>
               </span>
             </SelectItem>,
