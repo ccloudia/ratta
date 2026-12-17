@@ -72,10 +72,13 @@ const immediately = (change: () => void) => change()
  * results (e.g. as a view transition); by default it just happens.
  */
 export const DRAFT_KEY = "ratta-draft"
-/** The last result, kept so a correction made before logging in is saved to Learn after. */
+/** The last result made while logged out, with its tone: after logging in it's saved to Learn and shown again. */
 export const RESULT_KEY = "ratta-result"
 
-export function useCorrection({ reveal = immediately }: { reveal?: (change: () => void) => void } = {}) {
+export function useCorrection({
+  reveal = immediately,
+  isLoggedIn = false,
+}: { reveal?: (change: () => void) => void; isLoggedIn?: boolean } = {}) {
   const [phase, setPhase] = useState<CorrectionPhase>("writing")
   const [text, setText] = useState("")
   // The text survives a reload or a detour to log in, for this tab only (critique F22).
@@ -162,7 +165,7 @@ export function useCorrection({ reveal = immediately }: { reveal?: (change: () =
           )
         })
         if (!isCurrent()) return false // a newer request won
-        sessionStorage.setItem(RESULT_KEY, JSON.stringify(next))
+        if (!isLoggedIn) sessionStorage.setItem(RESULT_KEY, JSON.stringify({ ...next, tone: withTone }))
         if (!revealed) {
           revealed = revealsResult = true
           reveal(() => {
@@ -190,7 +193,7 @@ export function useCorrection({ reveal = immediately }: { reveal?: (change: () =
         }
       }
     },
-    [reveal]
+    [isLoggedIn, reveal]
   )
 
   /** Checked here too, so an over-long text never leaves the writing screen (F11). */
@@ -269,6 +272,18 @@ export function useCorrection({ reveal = immediately }: { reveal?: (change: () =
     }
   }, [backToWriting, text])
 
+  /** Back from logging in: the result that was on screen, unless a new text was started since (user's call, 2026-12-17). */
+  function restoreResult() {
+    const saved = sessionStorage.getItem(RESULT_KEY)
+    if (!saved || result || loading) return
+    const { tone: madeWith, ...previous } = JSON.parse(saved) as CorrectionResult & { tone?: Tone }
+    if (sessionStorage.getItem(DRAFT_KEY)?.normalize("NFC") !== previous.originalText) return
+    setText(previous.originalText)
+    if (madeWith) setTone(madeWith)
+    setResult(previous)
+    setPhase("results")
+  }
+
   const appliedText = useMemo(
     () => (result ? applySuggestions(result.originalText, result.suggestions) : ""),
     [result]
@@ -288,6 +303,7 @@ export function useCorrection({ reveal = immediately }: { reveal?: (change: () =
     submit,
     correctNew,
     startNew,
+    restoreResult,
     loading,
     error,
     backToWriting,

@@ -21,8 +21,8 @@ type StartState = { loggedIn: boolean; tone: Tone | null }
 export function RattaApp({ start }: { start?: Promise<StartState> }) {
   // "From print to prose": the results arrive through a view transition, and
   // every way back to the editor reverses it (src/lib/motion.ts).
-  const correction = useCorrection({ reveal: withMotion })
   const [isLoggedIn, setIsLoggedIn] = useState(false)
+  const correction = useCorrection({ reveal: withMotion, isLoggedIn })
   // While a correction streams in, show it; otherwise the last complete one.
   const shown = correction.draft ?? correction.result
   const showResults = correction.phase === "results" && shown
@@ -74,7 +74,10 @@ export function RattaApp({ start }: { start?: Promise<StartState> }) {
             state={start}
             // Never on results: there a new tone checks the text again.
             onTone={(tone) => correction.phase === "writing" && correction.changeTone(tone)}
-            onLoggedIn={setIsLoggedIn}
+            onLoggedIn={(loggedIn) => {
+              setIsLoggedIn(loggedIn)
+              if (loggedIn) correction.restoreResult()
+            }}
           />
         </Suspense>
       )}
@@ -137,8 +140,9 @@ function Start({
   // resolves it again, so only a changed default counts.
   const applied = useRef<Tone | null>(null)
   useEffect(() => {
-    onLoggedIn(resolved.loggedIn)
     if (resolved.tone && resolved.tone !== applied.current) onTone(resolved.tone)
+    // After the tone: a result brought back from before logging in keeps its own.
+    onLoggedIn(resolved.loggedIn)
     applied.current = resolved.tone
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [resolved])
