@@ -66,7 +66,7 @@ function LibraryHeading({ exercises }: { exercises: number }) {
           <Icon name="arrow-right" />
         </Link>
       )}
-      <p className="max-sm:col-span-full text-[17px] leading-[23px] text-muted-foreground">
+      <p className="max-sm:col-span-full sm:col-start-1 text-[17px] leading-[23px] text-muted-foreground">
         Revisit your corrections and practise what you’ve learned.
       </p>
     </header>
