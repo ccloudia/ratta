@@ -97,7 +97,7 @@ export function useCorrection({
     if (text) sessionStorage.setItem(DRAFT_KEY, text)
     else sessionStorage.removeItem(DRAFT_KEY)
   }, [text])
-  const [tone, setTone] = useState<Tone>("neutral")
+  const [tone, setTone] = useState<Tone>("original")
   const [result, setResult] = useState<CorrectionResult | null>(null)
   /**
    * The correction while it streams in: the text plus the suggestions so far.

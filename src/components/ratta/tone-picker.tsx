@@ -26,12 +26,13 @@ export const TONE_OPTIONS: {
   description: string
   requiresLogin?: boolean
 }[] = [
-  // "My tone" is gone: it and "Like me" were too alike (user's call, 2026-12-16). "Like me" needs a
-  // login and is the default once logged in; without a My voice profile it fixes only mistakes.
+  // The starting tone when logged out. Was "My tone", too close to "Like me" (user's call, 2026-12-17).
+  { tone: "original", label: "Unchanged", description: "Just corrections, in your own tone" },
   { tone: "neutral", label: "Neutral", description: "Plain, everyday Swedish" },
   { tone: "warm", label: "Warm", description: "Friendly, as to a colleague you like" },
   { tone: "professional", label: "Professional", description: "Polished, for work email" },
-  { tone: "like-me", label: "Like me", description: "Your own voice. Only mistakes are fixed", requiresLogin: true },
+  // The default once logged in; without a My voice profile it fixes only mistakes.
+  { tone: "like-me", label: "Like me", description: "Learns from your past texts", requiresLogin: true },
 ]
 
 type TonePickerProps = {
