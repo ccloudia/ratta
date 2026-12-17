@@ -10,7 +10,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { logOut } from "@/app/login/actions"
-import { DRAFT_KEY, RESULT_KEY } from "@/hooks/use-correction"
+import { DRAFT_KEY, RESULT_KEY, STARTED_KEY } from "@/hooks/use-correction"
 
 /** The round avatar in the logged-in header (Figma "Avatar"): the email's first letter in the logo's Bricolage, opening a small account menu. */
 export function AccountMenu({ email }: { email: string }) {
@@ -19,6 +19,7 @@ export function AccountMenu({ email }: { email: string }) {
     await logOut()
     sessionStorage.removeItem(DRAFT_KEY)
     sessionStorage.removeItem(RESULT_KEY)
+    localStorage.removeItem(STARTED_KEY) // back to the welcome page (user's call, 2026-12-17)
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- the full load is the point
     window.location.assign("/")
   }

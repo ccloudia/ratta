@@ -33,9 +33,13 @@ export function RattaApp({ start }: { start?: Promise<StartState> }) {
   // layout.tsx hides the server's Write page for those who've started.
   const started = useSyncExternalStore(noSubscription, () => localStorage.getItem(STARTED_KEY) !== null, () => false)
   const showResults = shown !== null || started
+  // Apart, so logging out with a result on screen doesn't set it again.
   useEffect(() => {
-    if (correction.result || isLoggedIn) localStorage.setItem(STARTED_KEY, "1")
-  }, [correction.result, isLoggedIn])
+    if (correction.result) localStorage.setItem(STARTED_KEY, "1")
+  }, [correction.result])
+  useEffect(() => {
+    if (isLoggedIn) localStorage.setItem(STARTED_KEY, "1")
+  }, [isLoggedIn])
 
   // The logo and "Correct" link to "/", where we already are: on results, they
   // start a new text instead. They sit in the shared header,
