@@ -40,7 +40,7 @@ export async function Library() {
   )
 }
 
-/** "Learn" and a line about it over a rule, as on Personalize, with the way into Practice on the right. */
+/** "Learn" and a line about it over a rule, as on Personalize, with the way into Practice on the right, centred on both (phones: on the title). */
 function LibraryHeading({ exercises }: { exercises: number }) {
   return (
     <header className="grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-[11px] border-b border-border-strong pb-[30px]">
@@ -61,12 +61,12 @@ function LibraryHeading({ exercises }: { exercises: number }) {
         )}
       </div>
       {exercises > 0 && (
-        <Link href="/learn/practice" className={cn(buttonVariants({ size: "cta" }), "sm:min-w-[136px]")}>
+        <Link href="/learn/practice" className={cn(buttonVariants({ size: "cta" }), "sm:row-span-2 sm:min-w-[136px]")}>
           Practise ({exercises})
           <Icon name="arrow-right" />
         </Link>
       )}
-      <p className="col-span-full text-[17px] leading-[23px] text-muted-foreground">
+      <p className="max-sm:col-span-full text-[17px] leading-[23px] text-muted-foreground">
         Revisit your corrections and practise what you’ve learned.
       </p>
     </header>
